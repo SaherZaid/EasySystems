@@ -117,13 +117,13 @@ This creates a professional workflow where customer requests, project tracking, 
 
 EasySystems includes three project packages:
 
-### Starter — 4,900 kr
+### Starter 
 For small businesses starting online.
 
-### Business — 9,900 kr
+### Business
 For growing businesses that need a complete online store.
 
-### Premium — 19,900 kr
+### Premium 
 For brands that need a premium custom solution.
 
 When a customer chooses a package from the pricing page, the create-store form automatically adapts to the selected package and updates the budget.
@@ -187,22 +187,6 @@ The goal was not only to create a website, but to build a real workflow for a se
 The system combines customer-facing pages, authentication, dashboards, CRM tools, email automation, PDF invoices, role management, and responsive UI.
 
 During development, the project evolved from a simple service website into a full internal operating system for managing online store projects.
-
----
-
-## 🚀 Future Improvements
-
-Planned improvements could include:
-
-- Online payment integration
-- Stripe or Swish payment links
-- Invoice email sending
-- Admin activity timeline
-- Customer messaging system
-- File upload for project assets
-- Project deadlines and reminders
-- Advanced analytics
-- Notification bell inside admin dashboard
 
 ---
 
