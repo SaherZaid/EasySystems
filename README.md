@@ -190,12 +190,22 @@ During development, the project evolved from a simple service website into a ful
 
 ---
 
-## 🤝 Contact
+## 👨‍💻 Developers
 
-If you'd like to see more, collaborate, or discuss the project, feel free to reach out.
+Built by Saher Zaid and Samer Zaid
 
-📧 Email: Saherzaid1997@gmail.com  
-🔗 LinkedIn: **https://www.linkedin.com/in/saher-zaid-4584842a7/**  
-📞 Phone: +46 738 785 036
+📧 [Saherzaid1997@gmail.com](mailto:Saherzaid1997@gmail.com)
+
+📧 [Smooory2012@gmail.com](mailto:Smooory2012@gmail.com)
+
+🔗 LinkedIn:
+
+https://www.linkedin.com/in/saher-zaid-4584842a7/
+
+https://www.linkedin.com/in/samer-zaid-32370a289/
+
+📞 +46 738 785 036
+
+📞 +46 738 785 236
 
 ---
