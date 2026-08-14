@@ -1,0 +1,906 @@
+﻿@page "/admin/pricing"
+@rendermode InteractiveServer
+@using System.Net.Http.Headers
+@inject HttpClient Http
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<PageTitle>Pricing Manager | EasySystems</PageTitle>
+
+<div class="pricing-admin-page">
+
+    <section class="pricing-admin-hero">
+        <div>
+            <p class="eyebrow">Admin Pricing</p>
+            <h1>Pricing Manager</h1>
+            <p>Manage packages, discounts, visibility, badges, and package features.</p>
+        </div>
+
+        <div class="pricing-admin-hero-actions">
+            <button class="admin-refresh" @onclick="LoadPackages">
+                Refresh
+            </button>
+
+            <button class="add-package-btn" @onclick="OpenCreatePackage">
+                + Add Package
+            </button>
+        </div>
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="admin-message">@message</div>
+    }
+
+    <section class="pricing-admin-stats">
+        <div>
+            <span>@packages.Count</span>
+            <p>Total Packages</p>
+        </div>
+
+        <div>
+            <span>@packages.Count(x => x.IsVisible)</span>
+            <p>Visible</p>
+        </div>
+
+        <div>
+            <span>@packages.Count(x => x.IsFeatured)</span>
+            <p>Featured</p>
+        </div>
+
+        <div>
+            <span>@packages.Count(x => x.ShowDiscount)</span>
+            <p>Offers Active</p>
+        </div>
+    </section>
+
+    @if (isLoading)
+    {
+        <div class="admin-message">
+            Loading packages...
+        </div>
+    }
+    else
+    {
+        <section class="pricing-admin-list">
+
+            @foreach (var package in packages.OrderBy(x => x.SortOrder))
+            {
+                <article class="pricing-admin-card">
+
+                    <div class="pricing-admin-card-top">
+
+                        <div>
+                            <div class="pricing-admin-title-row">
+                                <h2>@package.Name</h2>
+
+                                @if (package.IsFeatured)
+                                {
+                                    <span class="pricing-status-badge featured">
+                                        Featured
+                                    </span>
+                                }
+
+                                @if (!package.IsVisible)
+                                {
+                                    <span class="pricing-status-badge hidden">
+                                        Hidden
+                                    </span>
+                                }
+
+                                @if (package.ShowDiscount)
+                                {
+                                    <span class="pricing-status-badge offer">
+                                        Offer
+                                    </span>
+                                }
+                            </div>
+
+                            <p>@package.Description</p>
+                        </div>
+
+                        <div class="pricing-admin-actions">
+                            <button class="pricing-edit-btn"
+                                    @onclick="() => EditPackage(package)">
+                                Edit Package
+                            </button>
+
+                            <button class="pricing-delete-btn"
+                                    @onclick="() => DeletePackage(package)">
+                                Delete
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="pricing-admin-summary">
+
+                        <div>
+                            <span>Current Price</span>
+                            <strong>@package.Price.ToString("N0") @package.Currency</strong>
+                        </div>
+
+                        <div>
+                            <span>Original Price</span>
+                            <strong>
+                                @(package.OriginalPrice.HasValue
+                                    ? $"{package.OriginalPrice.Value:N0} {package.Currency}"
+                                    : "—")
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Discount</span>
+                            <strong>
+                                @(GetDiscountPercentage(package) > 0
+                                    ? $"{GetDiscountPercentage(package)}%"
+                                    : "—")
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Sort Order</span>
+                            <strong>@package.SortOrder</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="pricing-feature-section">
+
+                        <div class="pricing-feature-header">
+                            <div>
+                                <h3>Package Features</h3>
+                                <p>@package.Features.Count feature(s)</p>
+                            </div>
+
+                            <button class="feature-add-btn"
+                                    @onclick="() => OpenAddFeature(package)">
+                                + Add Feature
+                            </button>
+                        </div>
+
+                        <div class="pricing-feature-list">
+
+                            @foreach (var feature in package.Features.OrderBy(x => x.SortOrder))
+                            {
+                                <div class="pricing-feature-row">
+
+                                    <div class="pricing-feature-text">
+                                        <span class="feature-check">✓</span>
+
+                                        <div>
+                                            <strong>@feature.Text</strong>
+                                            <small>Order: @feature.SortOrder</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="pricing-feature-actions">
+
+                                        <span class="feature-visibility @(feature.IsVisible ? "visible" : "hidden")">
+                                            @(feature.IsVisible ? "Visible" : "Hidden")
+                                        </span>
+
+                                        <button @onclick="() => EditFeature(package, feature)">
+                                            Edit
+                                        </button>
+
+                                        <button class="feature-delete-btn"
+                                                @onclick="() => DeleteFeature(package, feature)">
+                                            Delete
+                                        </button>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </article>
+            }
+
+        </section>
+    }
+
+</div>
+
+@if (editingPackage is not null)
+{
+    <div class="pricing-modal-backdrop" @onclick="ClosePackageEditor"></div>
+
+    <div class="pricing-modal">
+
+        <div class="pricing-modal-header">
+            <div>
+                <p class="eyebrow">
+                    @(editingPackage.Id == 0 ? "New Package" : "Edit Package")
+                </p>
+
+                <h2>
+                    @(editingPackage.Id == 0 ? "Create Package" : editingPackage.Name)
+                </h2>
+            </div>
+
+            <button @onclick="ClosePackageEditor">×</button>
+        </div>
+
+        <div class="pricing-modal-body">
+
+            <div class="pricing-editor-grid">
+
+                <label>
+                    Package Name
+                    <input @bind="editingPackage.Name" />
+                </label>
+
+                <label>
+                    Currency
+                    <input @bind="editingPackage.Currency" />
+                </label>
+
+                <label class="full">
+                    Description
+                    <textarea @bind="editingPackage.Description"></textarea>
+                </label>
+
+                <label>
+                    Current Price
+                    <input type="number"
+                           step="1"
+                           @bind="editingPackage.Price" />
+                </label>
+
+                <label>
+                    Original Price
+                    <input type="number"
+                           step="1"
+                           @bind="editingPackage.OriginalPrice" />
+                </label>
+
+                <label>
+                    Button Text
+                    <input @bind="editingPackage.ButtonText" />
+                </label>
+
+                <label>
+                    Sort Order
+                    <input type="number"
+                           @bind="editingPackage.SortOrder" />
+                </label>
+
+                <label>
+                    Badge Text
+                    <input @bind="editingPackage.BadgeText" />
+                </label>
+
+            </div>
+
+            <div class="pricing-switch-grid">
+
+                <label class="pricing-switch">
+                    <input type="checkbox" @bind="editingPackage.IsVisible" />
+                    <span></span>
+                    Visible Package
+                </label>
+
+                <label class="pricing-switch">
+                    <input type="checkbox" @bind="editingPackage.IsFeatured" />
+                    <span></span>
+                    Featured Package
+                </label>
+
+                <label class="pricing-switch">
+                    <input type="checkbox" @bind="editingPackage.ShowOriginalPrice" />
+                    <span></span>
+                    Show Original Price
+                </label>
+
+                <label class="pricing-switch">
+                    <input type="checkbox" @bind="editingPackage.ShowDiscount" />
+                    <span></span>
+                    Show Discount
+                </label>
+
+                <label class="pricing-switch">
+                    <input type="checkbox" @bind="editingPackage.ShowBadge" />
+                    <span></span>
+                    Show Badge
+                </label>
+
+            </div>
+
+            @if (editingPackage.OriginalPrice.HasValue &&
+                 editingPackage.OriginalPrice.Value > editingPackage.Price)
+            {
+                <div class="pricing-offer-preview">
+                    <span>Offer Preview</span>
+
+                    <div>
+                        <del>
+                            @editingPackage.OriginalPrice.Value.ToString("N0")
+                            @editingPackage.Currency
+                        </del>
+
+                        <strong>
+                            @editingPackage.Price.ToString("N0")
+                            @editingPackage.Currency
+                        </strong>
+
+                        <b>
+                            Save @GetDiscountPercentage(editingPackage)%
+                        </b>
+                    </div>
+                </div>
+            }
+
+            <div class="pricing-modal-footer">
+
+                <button class="pricing-cancel-btn"
+                        @onclick="ClosePackageEditor">
+                    Cancel
+                </button>
+
+                <button class="pricing-save-btn"
+                        @onclick="SavePackage"
+                        disabled="@savingPackage">
+                    @(savingPackage ? "Saving..." : "Save Package")
+                </button>
+
+                @if (packageSaved)
+                {
+                    <span class="mini-success">
+                        Saved ✔
+                    </span>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+@if (editingFeature is not null && featurePackage is not null)
+{
+    <div class="pricing-modal-backdrop" @onclick="CloseFeatureEditor"></div>
+
+    <div class="pricing-modal pricing-feature-modal">
+
+        <div class="pricing-modal-header">
+
+            <div>
+                <p class="eyebrow">Package Feature</p>
+                <h2>@featurePackage.Name</h2>
+            </div>
+
+            <button @onclick="CloseFeatureEditor">
+                ×
+            </button>
+
+        </div>
+
+        <div class="pricing-modal-body">
+
+            <div class="pricing-editor-grid">
+
+                <label class="full">
+                    Feature Text
+                    <input @bind="editingFeature.Text" />
+                </label>
+
+                <label>
+                    Sort Order
+                    <input type="number"
+                           @bind="editingFeature.SortOrder" />
+                </label>
+
+            </div>
+
+            <label class="pricing-switch">
+                <input type="checkbox"
+                       @bind="editingFeature.IsVisible" />
+                <span></span>
+                Visible
+            </label>
+
+            <div class="pricing-modal-footer">
+
+                <button class="pricing-cancel-btn"
+                        @onclick="CloseFeatureEditor">
+                    Cancel
+                </button>
+
+                <button class="pricing-save-btn"
+                        @onclick="SaveFeature"
+                        disabled="@savingFeature">
+
+                    @(savingFeature ? "Saving..." : "Save Feature")
+
+                </button>
+
+                @if (featureSaved)
+                {
+                    <span class="mini-success">
+                        Saved ✔
+                    </span>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+@code {
+
+    private bool isLoading = true;
+
+    private bool savingPackage;
+    private bool savingFeature;
+
+    private bool packageSaved;
+    private bool featureSaved;
+
+    private string message = "";
+
+    private List<PricingPackageVm> packages = new();
+
+    private PricingPackageVm? editingPackage;
+
+    private PricingPackageVm? featurePackage;
+
+    private PricingFeatureVm? editingFeature;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var role = await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userRole");
+
+            if (role != "Admin" && role != "SuperAdmin")
+            {
+                Nav.NavigateTo("/");
+                return;
+            }
+
+            await LoadPackages();
+
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadPackages()
+    {
+        isLoading = true;
+
+        var token = await JS.InvokeAsync<string>(
+            "localStorage.getItem",
+            "authToken");
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            "https://localhost:7066/api/Pricing/admin");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                token);
+
+        var response = await Http.SendAsync(request);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            message =
+                $"Could not load packages. Status: {(int)response.StatusCode}";
+
+            isLoading = false;
+
+            return;
+        }
+
+        var result =
+            await response.Content.ReadFromJsonAsync<List<PricingPackageVm>>();
+
+        packages = result ?? new();
+
+        message = "";
+
+        isLoading = false;
+    }
+
+    private void EditPackage(PricingPackageVm package)
+    {
+        editingPackage = new PricingPackageVm
+        {
+            Id = package.Id,
+            Name = package.Name,
+            Description = package.Description,
+            Price = package.Price,
+            OriginalPrice = package.OriginalPrice,
+            Currency = package.Currency,
+            IsVisible = package.IsVisible,
+            IsFeatured = package.IsFeatured,
+            ShowOriginalPrice = package.ShowOriginalPrice,
+            ShowDiscount = package.ShowDiscount,
+            BadgeText = package.BadgeText,
+            ShowBadge = package.ShowBadge,
+            ButtonText = package.ButtonText,
+            SortOrder = package.SortOrder
+        };
+
+        packageSaved = false;
+    }
+
+    private void OpenCreatePackage()
+    {
+        var nextOrder =
+            packages.Any()
+                ? packages.Max(x => x.SortOrder) + 1
+                : 1;
+
+        editingPackage = new PricingPackageVm
+        {
+            Id = 0,
+            Name = "",
+            Description = "",
+            Price = 0,
+            OriginalPrice = null,
+            Currency = "kr",
+            IsVisible = true,
+            IsFeatured = false,
+            ShowOriginalPrice = false,
+            ShowDiscount = false,
+            BadgeText = "",
+            ShowBadge = false,
+            ButtonText = "Choose Package",
+            SortOrder = nextOrder
+        };
+
+        packageSaved = false;
+    }
+
+    private void ClosePackageEditor()
+    {
+        editingPackage = null;
+        packageSaved = false;
+    }
+
+    private async Task SavePackage()
+    {
+        if (editingPackage is null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(editingPackage.Name))
+        {
+            message = "Package name is required.";
+            return;
+        }
+
+        savingPackage = true;
+
+        var token = await JS.InvokeAsync<string>(
+            "localStorage.getItem",
+            "authToken");
+
+        HttpRequestMessage request;
+
+        if (editingPackage.Id == 0)
+        {
+            request = new HttpRequestMessage(
+                HttpMethod.Post,
+                "https://localhost:7066/api/Pricing");
+        }
+        else
+        {
+            request = new HttpRequestMessage(
+                HttpMethod.Put,
+                $"https://localhost:7066/api/Pricing/{editingPackage.Id}");
+        }
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                token);
+
+        request.Content = JsonContent.Create(new
+        {
+            editingPackage.Name,
+            editingPackage.Description,
+            editingPackage.Price,
+            editingPackage.OriginalPrice,
+            editingPackage.Currency,
+            editingPackage.IsVisible,
+            editingPackage.IsFeatured,
+            editingPackage.ShowOriginalPrice,
+            editingPackage.ShowDiscount,
+            editingPackage.BadgeText,
+            editingPackage.ShowBadge,
+            editingPackage.ButtonText,
+            editingPackage.SortOrder
+        });
+
+        var response = await Http.SendAsync(request);
+
+        savingPackage = false;
+
+        if (!response.IsSuccessStatusCode)
+        {
+            message =
+                $"Could not save package. Status: {(int)response.StatusCode}";
+            return;
+        }
+
+        packageSaved = true;
+
+        await LoadPackages();
+
+        await Task.Delay(1000);
+
+        packageSaved = false;
+
+        editingPackage = null;
+    }
+
+    private async Task DeletePackage(
+        PricingPackageVm package)
+    {
+        var confirmed =
+            await JS.InvokeAsync<bool>(
+                "confirm",
+                $"Delete {package.Name}? This will also delete its features.");
+
+        if (!confirmed)
+            return;
+
+        var token = await JS.InvokeAsync<string>(
+            "localStorage.getItem",
+            "authToken");
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Delete,
+            $"https://localhost:7066/api/Pricing/{package.Id}");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                token);
+
+        var response = await Http.SendAsync(request);
+
+        if (response.IsSuccessStatusCode)
+        {
+            packages.Remove(package);
+
+            message =
+                $"{package.Name} deleted successfully.";
+        }
+        else
+        {
+            message =
+                $"Could not delete package. Status: {(int)response.StatusCode}";
+        }
+    }
+
+    private void OpenAddFeature(
+        PricingPackageVm package)
+    {
+        featurePackage = package;
+
+        var nextOrder =
+            package.Features.Any()
+                ? package.Features.Max(x => x.SortOrder) + 1
+                : 1;
+
+        editingFeature = new PricingFeatureVm
+        {
+            Id = 0,
+            Text = "",
+            IsVisible = true,
+            SortOrder = nextOrder
+        };
+
+        featureSaved = false;
+    }
+
+    private void EditFeature(
+        PricingPackageVm package,
+        PricingFeatureVm feature)
+    {
+        featurePackage = package;
+
+        editingFeature = new PricingFeatureVm
+        {
+            Id = feature.Id,
+            Text = feature.Text,
+            IsVisible = feature.IsVisible,
+            SortOrder = feature.SortOrder
+        };
+
+        featureSaved = false;
+    }
+
+    private void CloseFeatureEditor()
+    {
+        editingFeature = null;
+        featurePackage = null;
+        featureSaved = false;
+    }
+
+    private async Task SaveFeature()
+    {
+        if (editingFeature is null ||
+            featurePackage is null)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(editingFeature.Text))
+        {
+            message = "Feature text is required.";
+            return;
+        }
+
+        savingFeature = true;
+
+        var token = await JS.InvokeAsync<string>(
+            "localStorage.getItem",
+            "authToken");
+
+        HttpRequestMessage request;
+
+        if (editingFeature.Id == 0)
+        {
+            request = new HttpRequestMessage(
+                HttpMethod.Post,
+                $"https://localhost:7066/api/Pricing/{featurePackage.Id}/features");
+        }
+        else
+        {
+            request = new HttpRequestMessage(
+                HttpMethod.Put,
+                $"https://localhost:7066/api/Pricing/features/{editingFeature.Id}");
+        }
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                token);
+
+        request.Content = JsonContent.Create(new
+        {
+            editingFeature.Text,
+            editingFeature.IsVisible,
+            editingFeature.SortOrder
+        });
+
+        var response = await Http.SendAsync(request);
+
+        savingFeature = false;
+
+        if (!response.IsSuccessStatusCode)
+        {
+            message =
+                $"Could not save feature. Status: {(int)response.StatusCode}";
+
+            return;
+        }
+
+        featureSaved = true;
+
+        await LoadPackages();
+
+        await Task.Delay(900);
+
+        featureSaved = false;
+
+        editingFeature = null;
+        featurePackage = null;
+    }
+
+    private async Task DeleteFeature(
+        PricingPackageVm package,
+        PricingFeatureVm feature)
+    {
+        var confirmed =
+            await JS.InvokeAsync<bool>(
+                "confirm",
+                $"Delete feature \"{feature.Text}\"?");
+
+        if (!confirmed)
+            return;
+
+        var token = await JS.InvokeAsync<string>(
+            "localStorage.getItem",
+            "authToken");
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Delete,
+            $"https://localhost:7066/api/Pricing/features/{feature.Id}");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                token);
+
+        var response = await Http.SendAsync(request);
+
+        if (response.IsSuccessStatusCode)
+        {
+            package.Features.Remove(feature);
+
+            message = "Feature deleted successfully.";
+        }
+        else
+        {
+            message =
+                $"Could not delete feature. Status: {(int)response.StatusCode}";
+        }
+    }
+
+    private int GetDiscountPercentage(
+        PricingPackageVm package)
+    {
+        if (!package.OriginalPrice.HasValue ||
+            package.OriginalPrice.Value <= 0 ||
+            package.Price >= package.OriginalPrice.Value)
+        {
+            return 0;
+        }
+
+        var discount =
+            ((package.OriginalPrice.Value - package.Price)
+             / package.OriginalPrice.Value)
+            * 100;
+
+        return (int)Math.Round(discount);
+    }
+
+    public class PricingPackageVm
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = "";
+
+        public string Description { get; set; } = "";
+
+        public decimal Price { get; set; }
+
+        public decimal? OriginalPrice { get; set; }
+
+        public string Currency { get; set; } = "kr";
+
+        public bool IsVisible { get; set; }
+
+        public bool IsFeatured { get; set; }
+
+        public bool ShowOriginalPrice { get; set; }
+
+        public bool ShowDiscount { get; set; }
+
+        public string BadgeText { get; set; } = "";
+
+        public bool ShowBadge { get; set; }
+
+        public string ButtonText { get; set; } = "";
+
+        public int SortOrder { get; set; }
+
+        public List<PricingFeatureVm> Features { get; set; } = new();
+    }
+
+    public class PricingFeatureVm
+    {
+        public int Id { get; set; }
+
+        public string Text { get; set; } = "";
+
+        public bool IsVisible { get; set; }
+
+        public int SortOrder { get; set; }
+    }
+}

@@ -1,306 +1,1120 @@
 ﻿@page "/create-store"
 @rendermode InteractiveServer
+@using Microsoft.AspNetCore.WebUtilities
 @inject HttpClient Http
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 
-<PageTitle>Create Store</PageTitle>
+<PageTitle>Create Store | EasySystems</PageTitle>
 
 <div class="store-page">
 
     <section class="store-hero-pro">
         <p class="eyebrow">EasySystems</p>
+
         <h1>Build your dream online store</h1>
+
         <p>
             Tell us exactly what you need and we’ll create the right solution for your business.
         </p>
     </section>
 
-    <section class="pro-form-card">
+    @if (packagesLoading)
+    {
+        <section class="pro-form-card">
 
-        <div class="selected-package-box">
-            <strong>Selected Package:</strong> @packageName
-            <span>@budget kr</span>
-        </div>
+            <div class="package-loading-box">
+                Loading available packages...
+            </div>
 
-        <h2>Business Information</h2>
+        </section>
+    }
+    else if (!packages.Any())
+    {
+        <section class="pro-form-card">
 
-        <div class="pro-grid">
+            <div class="admin-message">
+                No packages are available right now.
+            </div>
 
-            <input @bind="storeName"
-                   class="@GetErrorClass(storeName)"
-                   placeholder="Store name *" />
+        </section>
+    }
+    else
+    {
+        <section class="pro-form-card">
 
-            <input @bind="businessType"
-                   class="@GetErrorClass(businessType)"
-                   placeholder="What do you sell? *" />
+            <div class="create-store-package-picker">
 
-            <select @bind="productCount">
-                <option>1-20 products</option>
-                <option>20-100 products</option>
-                <option>100+ products</option>
-            </select>
+                <div class="package-picker-heading">
 
-            <select @bind="languages">
-                <option>Swedish</option>
-                <option>Arabic</option>
-                <option>English</option>
-                <option>Arabic + Swedish</option>
-                <option>Arabic + Swedish + English</option>
-            </select>
+                    <p class="eyebrow">
+                        Choose your package
+                    </p>
 
-        </div>
+                    <h2>
+                        Select the plan that fits your business
+                    </h2>
 
-        <h2>Design & Branding</h2>
+                    <p>
+                        Compare the available packages and switch between them before submitting your request.
+                    </p>
 
-        <div class="pro-grid">
+                </div>
 
-            <select @bind="hasLogo">
-                <option>I have logo</option>
-                <option>I need logo</option>
-            </select>
+                <div class="package-picker-grid">
 
-            <input @bind="brandColors"
-                   class="@GetErrorClass(brandColors)"
-                   placeholder="Preferred colors *" />
+                    @foreach (var package in packages.OrderBy(x => x.SortOrder))
+                    {
+                        var isSelected =
+                            selectedPackage is not null &&
+                            selectedPackage.Id == package.Id;
 
-            <input @bind="exampleSites"
-                   class="@GetErrorClass(exampleSites)"
-                   placeholder="Sites you like *" />
+                        <button type="button"
+                                class="package-picker-card @(isSelected ? "selected" : "") @(package.IsFeatured ? "featured" : "")"
+                                @onclick="() => SelectPackage(package)">
 
-            <select @bind="designStyle">
-                <option>Luxury</option>
-                <option>Modern</option>
-                <option>Simple</option>
-                <option>Bold</option>
-            </select>
+                            @if (package.ShowBadge &&
+                                 !string.IsNullOrWhiteSpace(package.BadgeText))
+                            {
+                                <span class="package-picker-badge">
+                                    @package.BadgeText
+                                </span>
+                            }
 
-        </div>
+                            <div class="package-picker-top">
 
-        <h2>Store Features</h2>
+                                <div>
+                                    <h3>
+                                        @package.Name
+                                    </h3>
 
-        <div class="pro-grid">
+                                    <p>
+                                        @package.Description
+                                    </p>
+                                </div>
 
-            <select @bind="payment">
-                <option>Yes online payment</option>
-                <option>No online payment</option>
-            </select>
+                                <span class="package-picker-check">
+                                    @(isSelected ? "✓" : "")
+                                </span>
 
-            <select @bind="shipping">
-                <option>Need shipping</option>
-                <option>No shipping</option>
-            </select>
+                            </div>
 
-            <select @bind="accounts">
-                <option>Need customer accounts</option>
-                <option>No accounts needed</option>
-            </select>
+                            <div class="package-price-area">
 
-            <select @bind="discounts">
-                <option>Need discount codes</option>
-                <option>No discounts</option>
-            </select>
+                                @if (package.ShowOriginalPrice &&
+                               package.OriginalPrice.HasValue &&
+                               package.OriginalPrice.Value > package.Price)
+                                {
+                                    <div class="old-price-wrap">
+                                        <span class="old-price-label">
+                                            Regular price
+                                        </span>
 
-        </div>
+                                        <span class="old-price-pro">
+                                            @package.OriginalPrice.Value.ToString("N0")
+                                            @package.Currency
+                                        </span>
+                                    </div>
+                                }
 
-        <h2>Business Plan</h2>
+                                <div class="current-price-pro">
 
-        <div class="pro-grid">
+                                    <span class="current-price-number">
+                                        @package.Price.ToString("N0")
+                                    </span>
 
-            <input @bind="budget"
-                   readonly
-                   class="readonly-budget"
-                   placeholder="Budget" />
+                                    <span class="current-price-currency">
+                                        @package.Currency
+                                    </span>
 
-            <input @bind="launchDate"
-                   class="@GetErrorClass(launchDate)"
-                   placeholder="Preferred launch date *" />
+                                </div>
 
-            <select value="@packageName" @onchange="PackageChanged">
-                <option>Starter</option>
-                <option>Business</option>
-                <option>Premium</option>
-            </select>
+                                @if (package.ShowDiscount &&
+                               package.OriginalPrice.HasValue &&
+                               package.OriginalPrice.Value > package.Price)
+                                {
+                                    <div class="discount-offer-pro">
 
-            <input @bind="domain"
-                   class="@GetErrorClass(domain)"
-                   placeholder="Do you have domain? *" />
+                                        <div class="discount-percent-pro">
 
-        </div>
+                                            <span>
+                                                YOU SAVE
+                                            </span>
 
-        <h2>Extra Notes</h2>
+                                            <strong>
+                                                @GetDiscountPercentage(package)%
+                                            </strong>
 
-        <textarea @bind="notes"
-                  class="@GetErrorClass(notes)"
-                  placeholder="Write anything important here... *"></textarea>
+                                        </div>
 
-        <button class="submit-btn-pro"
-                @onclick="SubmitRequest"
-                disabled="@isLoading">
+                                        <div class="discount-saving-pro">
 
-            @(isLoading ? "Sending Request..." : "Submit Store Request")
+                                            <span>
+                                                Your saving
+                                            </span>
 
-        </button>
+                                            <strong>
+                                                @GetSavingAmount(package).ToString("N0")
+                                                @package.Currency
+                                            </strong>
 
-        @if (!string.IsNullOrWhiteSpace(message))
-        {
-            <p class="success-msg">@message</p>
-        }
+                                        </div>
 
-    </section>
+                                    </div>
+                                }
+
+                            </div>
+
+                            <div class="package-picker-features">
+
+                                @foreach (var feature in package.Features
+                               .Where(x => x.IsVisible)
+                               .OrderBy(x => x.SortOrder))
+                                {
+                                    <div class="package-picker-feature-item">
+
+                                        <span class="package-picker-feature-check">
+                                            ✓
+                                        </span>
+
+                                        <span class="package-picker-feature-text">
+                                            @feature.Text
+                                        </span>
+
+                                    </div>
+                                }
+
+                            </div>
+
+                            <div class="package-picker-footer">
+                                @(isSelected
+                                    ? "Selected package"
+                                    : $"Choose {package.Name}")
+                            </div>
+
+                        </button>
+                    }
+
+                </div>
+
+            </div>
+
+            @if (selectedPackage is not null)
+            {
+                <div class="selected-package-pro">
+
+                    <div class="selected-package-heading">
+
+                        <div>
+
+                            <span class="selected-package-label">
+                                Selected Package
+                            </span>
+
+                            <h2>
+                                @selectedPackage.Name
+                            </h2>
+
+                            <p>
+                                @selectedPackage.Description
+                            </p>
+
+                        </div>
+
+                        @if (selectedPackage.ShowBadge &&
+                             !string.IsNullOrWhiteSpace(selectedPackage.BadgeText))
+                        {
+                            <span class="selected-package-badge">
+                                @selectedPackage.BadgeText
+                            </span>
+                        }
+
+                    </div>
+
+                    <div class="selected-package-price">
+
+                        @if (selectedPackage.ShowOriginalPrice &&
+                             selectedPackage.OriginalPrice.HasValue &&
+                             selectedPackage.OriginalPrice.Value > selectedPackage.Price)
+                        {
+                            <div class="selected-package-old-price">
+
+                                <span>
+                                    Regular price
+                                </span>
+
+                                <del>
+                                    @selectedPackage.OriginalPrice.Value.ToString("N0")
+                                    @selectedPackage.Currency
+                                </del>
+
+                            </div>
+                        }
+
+                        <div class="selected-package-current-price">
+
+                            <strong>
+                                @selectedPackage.Price.ToString("N0")
+                            </strong>
+
+                            <span>
+                                @selectedPackage.Currency
+                            </span>
+
+                        </div>
+
+                        @if (selectedPackage.ShowDiscount &&
+                             selectedPackage.OriginalPrice.HasValue &&
+                             selectedPackage.OriginalPrice.Value > selectedPackage.Price)
+                        {
+                            <div class="selected-package-offer">
+
+                                <strong>
+                                    Save @GetDiscountPercentage(selectedPackage)%
+                                </strong>
+
+                                <span>
+                                    You save
+                                    @GetSavingAmount(selectedPackage).ToString("N0")
+                                    @selectedPackage.Currency
+                                </span>
+
+                            </div>
+                        }
+
+                    </div>
+
+                    @if (selectedPackage.Features.Any(x => x.IsVisible))
+                    {
+                        <div class="selected-package-includes">
+
+                            <span>
+                                What's included
+                            </span>
+
+                            <div class="selected-package-features">
+
+                                @foreach (var feature in selectedPackage.Features
+                                    .Where(x => x.IsVisible)
+                                    .OrderBy(x => x.SortOrder))
+                                {
+                                    <div>
+
+                                        <span>
+                                            ✓
+                                        </span>
+
+                                        <p>
+                                            @feature.Text
+                                        </p>
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+            <h2>
+                Business Information
+            </h2>
+
+            <div class="pro-grid">
+
+                <div class="form-field">
+
+                    <input @bind="storeName"
+                           class="@GetErrorClass(storeName)"
+                           placeholder="Store name *" />
+
+                    @if (IsEmpty(storeName))
+                    {
+                        <small class="field-error">
+                            Store name is required
+                        </small>
+                    }
+
+                </div>
+
+                <div class="form-field">
+
+                    <input @bind="businessType"
+                           class="@GetErrorClass(businessType)"
+                           placeholder="What do you sell? *" />
+
+                    @if (IsEmpty(businessType))
+                    {
+                        <small class="field-error">
+                            Business type is required
+                        </small>
+                    }
+
+                </div>
+
+                <div class="form-field">
+
+                    <select @bind="productCount">
+                        <option>1-20 products</option>
+                        <option>20-100 products</option>
+                        <option>100+ products</option>
+                    </select>
+
+                </div>
+
+                <div class="form-field">
+
+                    <select @bind="languages">
+                        <option>Swedish</option>
+                        <option>Arabic</option>
+                        <option>English</option>
+                        <option>Arabic + Swedish</option>
+                        <option>Arabic + Swedish + English</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <h2>
+                Design & Branding
+            </h2>
+
+            <div class="pro-grid">
+
+                <div class="form-field">
+
+                    <select @bind="hasLogo">
+                        <option>I have logo</option>
+                        <option>I need logo</option>
+                    </select>
+
+                </div>
+
+                <div class="form-field">
+
+                    <input @bind="brandColors"
+                           class="@GetErrorClass(brandColors)"
+                           placeholder="Preferred colors *" />
+
+                    @if (IsEmpty(brandColors))
+                    {
+                        <small class="field-error">
+                            Preferred colors are required
+                        </small>
+                    }
+
+                </div>
+
+                <div class="form-field">
+
+                    <input @bind="exampleSites"
+                           class="@GetErrorClass(exampleSites)"
+                           placeholder="Sites you like *" />
+
+                    @if (IsEmpty(exampleSites))
+                    {
+                        <small class="field-error">
+                            Please add at least one example
+                        </small>
+                    }
+
+                </div>
+
+                <div class="form-field">
+
+                    <select @bind="designStyle">
+                        <option>Luxury</option>
+                        <option>Modern</option>
+                        <option>Simple</option>
+                        <option>Bold</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <h2>
+                Store Features
+            </h2>
+
+            <div class="pro-grid">
+
+                <div class="form-field">
+
+                    <select @bind="payment">
+                        <option>Yes online payment</option>
+                        <option>No online payment</option>
+                    </select>
+
+                </div>
+
+                <div class="form-field">
+
+                    <select @bind="shipping">
+                        <option>Need shipping</option>
+                        <option>No shipping</option>
+                    </select>
+
+                </div>
+
+                <div class="form-field">
+
+                    <select @bind="accounts">
+                        <option>Need customer accounts</option>
+                        <option>No accounts needed</option>
+                    </select>
+
+                </div>
+
+                <div class="form-field">
+
+                    <select @bind="discounts">
+                        <option>Need discount codes</option>
+                        <option>No discounts</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <h2>
+                Business Plan
+            </h2>
+
+            <div class="pro-grid">
+
+                <div class="form-field">
+
+                    <input value="@PackagePriceText"
+                           readonly
+                           class="readonly-budget"
+                           placeholder="Package price" />
+
+                </div>
+
+                <div class="form-field">
+
+                    <input @bind="launchDate"
+                           class="@GetErrorClass(launchDate)"
+                           placeholder="Preferred launch date *" />
+
+                    @if (IsEmpty(launchDate))
+                    {
+                        <small class="field-error">
+                            Preferred launch date is required
+                        </small>
+                    }
+
+                </div>
+
+                <div class="form-field">
+
+                    <input value="@packageName"
+                           readonly
+                           class="readonly-budget"
+                           placeholder="Selected package" />
+
+                </div>
+
+                <div class="form-field">
+
+                    <input @bind="domain"
+                           class="@GetErrorClass(domain)"
+                           placeholder="Do you have domain? *" />
+
+                    @if (IsEmpty(domain))
+                    {
+                        <small class="field-error">
+                            Please answer this field
+                        </small>
+                    }
+
+                </div>
+
+            </div>
+
+            <h2>
+                Extra Notes
+            </h2>
+
+            <div class="form-field full-form-field">
+
+                <textarea @bind="notes"
+                          class="@GetErrorClass(notes)"
+                          placeholder="Write anything important here... *">
+                </textarea>
+
+                @if (IsEmpty(notes))
+                {
+                    <small class="field-error">
+                        Please write some information about your project
+                    </small>
+                }
+
+            </div>
+
+            <button class="submit-btn-pro"
+                    @onclick="SubmitRequest"
+                    disabled="@isLoading">
+
+                @(isLoading
+                    ? "Sending Request..."
+                    : $"Submit {packageName} Request")
+
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(message))
+            {
+                <p class="success-msg">
+                    @message
+                </p>
+            }
+
+        </section>
+    }
 
 </div>
 
 @code {
 
-    string storeName = "";
-    string businessType = "";
-    string productCount = "1-20 products";
-    string languages = "Swedish";
-    string hasLogo = "I have logo";
-    string brandColors = "";
-    string exampleSites = "";
-    string designStyle = "Modern";
-    string payment = "Yes online payment";
-    string shipping = "Need shipping";
-    string accounts = "Need customer accounts";
-    string discounts = "Need discount codes";
+    private List<PricingPackageVm> packages = new();
 
-    string budget = "9,900";
-    string launchDate = "";
-    string packageName = "Business";
-    string domain = "";
-    string notes = "";
+    private PricingPackageVm? selectedPackage;
 
-    string message = "";
-    bool isLoading = false;
-    bool triedSubmit = false;
+    private int selectedPackageId;
 
-    protected override void OnInitialized()
+    private bool packagesLoading = true;
+
+    private string storeName = "";
+
+    private string businessType = "";
+
+    private string productCount = "1-20 products";
+
+    private string languages = "Swedish";
+
+    private string hasLogo = "I have logo";
+
+    private string brandColors = "";
+
+    private string exampleSites = "";
+
+    private string designStyle = "Modern";
+
+    private string payment = "Yes online payment";
+
+    private string shipping = "Need shipping";
+
+    private string accounts = "Need customer accounts";
+
+    private string discounts = "Need discount codes";
+
+    private string launchDate = "";
+
+    private string packageName = "";
+
+    private string domain = "";
+
+    private string notes = "";
+
+    private string message = "";
+
+    private bool isLoading = false;
+
+    private bool triedSubmit = false;
+
+    private string PackagePriceText =>
+        selectedPackage is null
+            ? ""
+            : $"{selectedPackage.Price:N0} {selectedPackage.Currency}";
+
+    protected override async Task OnInitializedAsync()
     {
-        var uri = Nav.ToAbsoluteUri(Nav.Uri);
-        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+        await LoadPackages();
+    }
 
-        if (query.TryGetValue("package", out var package))
+    private async Task LoadPackages()
+    {
+        packagesLoading = true;
+
+        try
         {
-            packageName = package!;
+            var result =
+                await Http.GetFromJsonAsync<List<PricingPackageVm>>(
+                    "https://localhost:7066/api/Pricing");
+
+            packages =
+                result?
+                    .OrderBy(x => x.SortOrder)
+                    .ToList()
+                ?? new();
+
+            if (!packages.Any())
+            {
+                packagesLoading = false;
+                return;
+            }
+
+            var uri =
+                Nav.ToAbsoluteUri(
+                    Nav.Uri);
+
+            var query =
+                QueryHelpers.ParseQuery(
+                    uri.Query);
+
+            PricingPackageVm? packageFromUrl = null;
+
+            if (query.TryGetValue(
+                    "package",
+                    out var packageValue))
+            {
+                var requestedPackage =
+                    packageValue.ToString();
+
+                packageFromUrl =
+                    packages.FirstOrDefault(x =>
+                        x.Name.Equals(
+                            requestedPackage,
+                            StringComparison.OrdinalIgnoreCase));
+            }
+
+            selectedPackage =
+                packageFromUrl
+                ?? packages.FirstOrDefault(x =>
+                    x.IsFeatured)
+                ?? packages.First();
+
+            selectedPackageId =
+                selectedPackage.Id;
+
+            ApplySelectedPackage();
         }
+        catch
+        {
+            packages = new();
 
-        ApplyPackageRules();
+            message =
+                "Could not load available packages.";
+        }
+        finally
+        {
+            packagesLoading = false;
+        }
     }
 
-    void PackageChanged(ChangeEventArgs e)
+    private void SelectPackage(
+        PricingPackageVm package)
     {
-        packageName = e.Value?.ToString() ?? "Business";
-        ApplyPackageRules();
+        selectedPackage =
+            package;
+
+        selectedPackageId =
+            package.Id;
+
+        ApplySelectedPackage();
+
+        message = "";
     }
 
-    void ApplyPackageRules()
+    private void ApplySelectedPackage()
     {
-        switch (packageName)
+        if (selectedPackage is null)
+            return;
+
+        packageName =
+            selectedPackage.Name;
+
+        ApplyKnownPackageDefaults(
+            selectedPackage.Name);
+    }
+
+    private void ApplyKnownPackageDefaults(
+        string name)
+    {
+        switch (name)
         {
             case "Starter":
-                budget = "4,900";
-                productCount = "1-20 products";
-                payment = "No online payment";
-                accounts = "No accounts needed";
-                discounts = "No discounts";
+
+                productCount =
+                    "1-20 products";
+
+                payment =
+                    "No online payment";
+
+                accounts =
+                    "No accounts needed";
+
+                discounts =
+                    "No discounts";
+
+                designStyle =
+                    "Modern";
+
                 break;
 
             case "Business":
-                budget = "9,900";
-                productCount = "20-100 products";
-                payment = "Yes online payment";
-                accounts = "Need customer accounts";
-                discounts = "Need discount codes";
+
+                productCount =
+                    "20-100 products";
+
+                payment =
+                    "Yes online payment";
+
+                accounts =
+                    "Need customer accounts";
+
+                discounts =
+                    "Need discount codes";
+
+                designStyle =
+                    "Modern";
+
                 break;
 
             case "Premium":
-                budget = "19,900";
-                productCount = "100+ products";
-                payment = "Yes online payment";
-                accounts = "Need customer accounts";
-                discounts = "Need discount codes";
-                designStyle = "Luxury";
+
+                productCount =
+                    "100+ products";
+
+                payment =
+                    "Yes online payment";
+
+                accounts =
+                    "Need customer accounts";
+
+                discounts =
+                    "Need discount codes";
+
+                designStyle =
+                    "Luxury";
+
                 break;
         }
     }
 
-    bool IsEmpty(string value)
+    private bool IsEmpty(
+        string value)
     {
-        return triedSubmit &&
-               string.IsNullOrWhiteSpace(value);
+        return
+            triedSubmit &&
+            string.IsNullOrWhiteSpace(
+                value);
     }
 
-    string GetErrorClass(string value)
+    private string GetErrorClass(
+        string value)
     {
-        return IsEmpty(value) ? "input-error" : "";
+        return
+            IsEmpty(value)
+                ? "input-error"
+                : "";
     }
 
-    async Task SubmitRequest()
+    private int GetDiscountPercentage(
+        PricingPackageVm package)
+    {
+        if (!package.OriginalPrice.HasValue ||
+            package.OriginalPrice.Value <= 0 ||
+            package.Price >=
+            package.OriginalPrice.Value)
+        {
+            return 0;
+        }
+
+        var discount =
+            ((package.OriginalPrice.Value -
+              package.Price)
+             /
+             package.OriginalPrice.Value)
+            * 100;
+
+        return
+            (int)Math.Round(
+                discount);
+    }
+
+    private decimal GetSavingAmount(
+        PricingPackageVm package)
+    {
+        if (!package.OriginalPrice.HasValue ||
+            package.OriginalPrice.Value <=
+            package.Price)
+        {
+            return 0;
+        }
+
+        return
+            package.OriginalPrice.Value -
+            package.Price;
+    }
+
+    private async Task SubmitRequest()
     {
         triedSubmit = true;
+
         message = "";
+
+        if (selectedPackage is null)
+        {
+            message =
+                "Please select a package.";
+
+            return;
+        }
 
         if (!ValidateForm())
         {
-            message = "Please complete all required fields.";
+            message =
+                "Please complete all required fields.";
+
             return;
         }
 
         isLoading = true;
 
-        var token = await JS.InvokeAsync<string>(
-            "localStorage.getItem",
-            "authToken");
+        var token =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "authToken");
 
-        using var req = new HttpRequestMessage(
-            HttpMethod.Post,
-            "https://localhost:7066/api/StoreRequests");
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            isLoading = false;
+
+            message =
+                "Please login before submitting your request.";
+
+            return;
+        }
+
+        using var req =
+            new HttpRequestMessage(
+                HttpMethod.Post,
+                "https://localhost:7066/api/StoreRequests");
 
         req.Headers.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer",
+                token);
 
-        req.Content = JsonContent.Create(new
-        {
-            storeName,
-            businessType,
-            packageName,
-            notes,
-            answers = new[]
+        req.Content =
+            JsonContent.Create(new
             {
-                new { question = "Product Count", answer = productCount },
-                new { question = "Languages", answer = languages },
-                new { question = "Logo", answer = hasLogo },
-                new { question = "Colors", answer = brandColors },
-                new { question = "Example Sites", answer = exampleSites },
-                new { question = "Design Style", answer = designStyle },
-                new { question = "Payment", answer = payment },
-                new { question = "Shipping", answer = shipping },
-                new { question = "Accounts", answer = accounts },
-                new { question = "Discounts", answer = discounts },
-                new { question = "Budget", answer = budget },
-                new { question = "Launch Date", answer = launchDate },
-                new { question = "Domain", answer = domain }
+                storeName,
+
+                businessType,
+
+                packageName =
+                    selectedPackage.Name,
+
+                notes,
+
+                answers = new[]
+                {
+                    new
+                    {
+                        question = "Package",
+
+                        answer =
+                            selectedPackage.Name
+                    },
+
+                    new
+                    {
+                        question =
+                            "Package Price",
+
+                        answer =
+                            $"{selectedPackage.Price:N0} {selectedPackage.Currency}"
+                    },
+
+                    new
+                    {
+                        question =
+                            "Original Package Price",
+
+                        answer =
+                            selectedPackage
+                                .OriginalPrice
+                                .HasValue
+                                ? $"{selectedPackage.OriginalPrice.Value:N0} {selectedPackage.Currency}"
+                                : "No original price"
+                    },
+
+                    new
+                    {
+                        question =
+                            "Discount",
+
+                        answer =
+                            GetDiscountPercentage(
+                                selectedPackage) > 0
+                                ? $"{GetDiscountPercentage(selectedPackage)}%"
+                                : "No discount"
+                    },
+
+                    new
+                    {
+                        question =
+                            "Product Count",
+
+                        answer =
+                            productCount
+                    },
+
+                    new
+                    {
+                        question =
+                            "Languages",
+
+                        answer =
+                            languages
+                    },
+
+                    new
+                    {
+                        question =
+                            "Logo",
+
+                        answer =
+                            hasLogo
+                    },
+
+                    new
+                    {
+                        question =
+                            "Colors",
+
+                        answer =
+                            brandColors
+                    },
+
+                    new
+                    {
+                        question =
+                            "Example Sites",
+
+                        answer =
+                            exampleSites
+                    },
+
+                    new
+                    {
+                        question =
+                            "Design Style",
+
+                        answer =
+                            designStyle
+                    },
+
+                    new
+                    {
+                        question =
+                            "Payment",
+
+                        answer =
+                            payment
+                    },
+
+                    new
+                    {
+                        question =
+                            "Shipping",
+
+                        answer =
+                            shipping
+                    },
+
+                    new
+                    {
+                        question =
+                            "Accounts",
+
+                        answer =
+                            accounts
+                    },
+
+                    new
+                    {
+                        question =
+                            "Discount Codes",
+
+                        answer =
+                            discounts
+                    },
+
+                    new
+                    {
+                        question =
+                            "Budget",
+
+                        answer =
+                            $"{selectedPackage.Price:N0} {selectedPackage.Currency}"
+                    },
+
+                    new
+                    {
+                        question =
+                            "Launch Date",
+
+                        answer =
+                            launchDate
+                    },
+
+                    new
+                    {
+                        question =
+                            "Domain",
+
+                        answer =
+                            domain
+                    }
+                }
+            });
+
+        try
+        {
+            var response =
+                await Http.SendAsync(
+                    req);
+
+            if (response.IsSuccessStatusCode)
+            {
+                message =
+                    "Your request has been sent successfully ✔";
+
+                ResetForm();
             }
-        });
-
-        var response = await Http.SendAsync(req);
-
-        isLoading = false;
-
-        if (response.IsSuccessStatusCode)
-        {
-            message = "Your request has been sent successfully ✔";
-            ResetForm();
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.Unauthorized)
+            {
+                message =
+                    "Your login session has expired. Please login again.";
+            }
+            else
+            {
+                message =
+                    $"Failed to submit request. Status: {(int)response.StatusCode}";
+            }
         }
-        else
+        catch
         {
-            message = "Failed to submit request.";
+            message =
+                "Could not connect to the server.";
+        }
+        finally
+        {
+            isLoading =
+                false;
         }
     }
 
-    bool ValidateForm()
+    private bool ValidateForm()
     {
         return
             !string.IsNullOrWhiteSpace(storeName) &&
@@ -312,18 +1126,78 @@
             !string.IsNullOrWhiteSpace(notes);
     }
 
-    void ResetForm()
+    private void ResetForm()
     {
-        storeName = "";
-        businessType = "";
-        brandColors = "";
-        exampleSites = "";
-        launchDate = "";
-        domain = "";
-        notes = "";
+        triedSubmit =
+            false;
 
-        packageName = "Business";
-        ApplyPackageRules();
+        storeName =
+            "";
+
+        businessType =
+            "";
+
+        brandColors =
+            "";
+
+        exampleSites =
+            "";
+
+        launchDate =
+            "";
+
+        domain =
+            "";
+
+        notes =
+            "";
+
+        if (selectedPackage is not null)
+        {
+            ApplyKnownPackageDefaults(
+                selectedPackage.Name);
+        }
     }
 
+    public class PricingPackageVm
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = "";
+
+        public string Description { get; set; } = "";
+
+        public decimal Price { get; set; }
+
+        public decimal? OriginalPrice { get; set; }
+
+        public string Currency { get; set; } = "kr";
+
+        public bool IsFeatured { get; set; }
+
+        public bool ShowOriginalPrice { get; set; }
+
+        public bool ShowDiscount { get; set; }
+
+        public string BadgeText { get; set; } = "";
+
+        public bool ShowBadge { get; set; }
+
+        public string ButtonText { get; set; } = "";
+
+        public int SortOrder { get; set; }
+
+        public List<PricingFeatureVm> Features { get; set; } = new();
+    }
+
+    public class PricingFeatureVm
+    {
+        public int Id { get; set; }
+
+        public string Text { get; set; } = "";
+
+        public bool IsVisible { get; set; }
+
+        public int SortOrder { get; set; }
+    }
 }

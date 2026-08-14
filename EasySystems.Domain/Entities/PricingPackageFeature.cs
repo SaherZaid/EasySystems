@@ -1,0 +1,16 @@
+﻿namespace EasySystems.Domain.Entities;
+
+public class PricingPackageFeature
+{
+    public int Id { get; set; }
+
+    public int PricingPackageId { get; set; }
+
+    public string Text { get; set; } = "";
+
+    public bool IsVisible { get; set; } = true;
+
+    public int SortOrder { get; set; }
+
+    public PricingPackage? PricingPackage { get; set; }
+}

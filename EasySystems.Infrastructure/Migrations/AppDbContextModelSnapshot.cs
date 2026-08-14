@@ -166,6 +166,305 @@ namespace EasySystems.Infrastructure.Migrations
                     b.ToTable("PackagePlans");
                 });
 
+            modelBuilder.Entity("EasySystems.Domain.Entities.PricingPackage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BadgeText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ButtonText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("OriginalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("ShowBadge")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowDiscount")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowOriginalPrice")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PricingPackages");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BadgeText = "",
+                            ButtonText = "Choose Starter",
+                            Currency = "kr",
+                            Description = "Perfect for new small businesses starting online.",
+                            IsFeatured = false,
+                            IsVisible = true,
+                            Name = "Starter",
+                            Price = 4900m,
+                            ShowBadge = false,
+                            ShowDiscount = false,
+                            ShowOriginalPrice = false,
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BadgeText = "Most Popular",
+                            ButtonText = "Choose Business",
+                            Currency = "kr",
+                            Description = "For businesses ready to sell seriously online.",
+                            IsFeatured = true,
+                            IsVisible = true,
+                            Name = "Business",
+                            Price = 9900m,
+                            ShowBadge = true,
+                            ShowDiscount = false,
+                            ShowOriginalPrice = false,
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BadgeText = "",
+                            ButtonText = "Choose Premium",
+                            Currency = "kr",
+                            Description = "For brands that want a premium full solution.",
+                            IsFeatured = false,
+                            IsVisible = true,
+                            Name = "Premium",
+                            Price = 19900m,
+                            ShowBadge = false,
+                            ShowDiscount = false,
+                            ShowOriginalPrice = false,
+                            SortOrder = 3
+                        });
+                });
+
+            modelBuilder.Entity("EasySystems.Domain.Entities.PricingPackageFeature", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PricingPackageId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PricingPackageId");
+
+                    b.ToTable("PricingPackageFeatures");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsVisible = true,
+                            PricingPackageId = 1,
+                            SortOrder = 1,
+                            Text = "Modern landing store"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsVisible = true,
+                            PricingPackageId = 1,
+                            SortOrder = 2,
+                            Text = "Up to 10 products"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsVisible = true,
+                            PricingPackageId = 1,
+                            SortOrder = 3,
+                            Text = "Mobile friendly"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            IsVisible = true,
+                            PricingPackageId = 1,
+                            SortOrder = 4,
+                            Text = "Contact / order form"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            IsVisible = true,
+                            PricingPackageId = 1,
+                            SortOrder = 5,
+                            Text = "Basic SEO setup"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            IsVisible = true,
+                            PricingPackageId = 1,
+                            SortOrder = 6,
+                            Text = "7 days delivery"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            IsVisible = true,
+                            PricingPackageId = 2,
+                            SortOrder = 1,
+                            Text = "Full online store"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            IsVisible = true,
+                            PricingPackageId = 2,
+                            SortOrder = 2,
+                            Text = "Up to 75 products"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            IsVisible = true,
+                            PricingPackageId = 2,
+                            SortOrder = 3,
+                            Text = "Payment integration"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            IsVisible = true,
+                            PricingPackageId = 2,
+                            SortOrder = 4,
+                            Text = "Categories & filters"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            IsVisible = true,
+                            PricingPackageId = 2,
+                            SortOrder = 5,
+                            Text = "Multi-language option"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            IsVisible = true,
+                            PricingPackageId = 2,
+                            SortOrder = 6,
+                            Text = "14 days delivery"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            IsVisible = true,
+                            PricingPackageId = 2,
+                            SortOrder = 7,
+                            Text = "Priority support"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            IsVisible = true,
+                            PricingPackageId = 3,
+                            SortOrder = 1,
+                            Text = "Advanced custom store"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            IsVisible = true,
+                            PricingPackageId = 3,
+                            SortOrder = 2,
+                            Text = "Unlimited products"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            IsVisible = true,
+                            PricingPackageId = 3,
+                            SortOrder = 3,
+                            Text = "Premium UI/UX design"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            IsVisible = true,
+                            PricingPackageId = 3,
+                            SortOrder = 4,
+                            Text = "Advanced features"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            IsVisible = true,
+                            PricingPackageId = 3,
+                            SortOrder = 5,
+                            Text = "Speed optimization"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            IsVisible = true,
+                            PricingPackageId = 3,
+                            SortOrder = 6,
+                            Text = "Growth strategy"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            IsVisible = true,
+                            PricingPackageId = 3,
+                            SortOrder = 7,
+                            Text = "VIP support"
+                        });
+                });
+
             modelBuilder.Entity("EasySystems.Domain.Entities.StoreQuestionAnswer", b =>
                 {
                     b.Property<int>("Id")
@@ -209,6 +508,9 @@ namespace EasySystems.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("DiscountPercentage")
+                        .HasColumnType("int");
+
                     b.Property<string>("InternalNote")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -217,9 +519,21 @@ namespace EasySystems.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("OriginalPackagePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PackageCurrency")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PackageName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("PackagePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Priority")
                         .IsRequired()
@@ -281,6 +595,22 @@ namespace EasySystems.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("UserAccounts");
+                });
+
+            modelBuilder.Entity("EasySystems.Domain.Entities.PricingPackageFeature", b =>
+                {
+                    b.HasOne("EasySystems.Domain.Entities.PricingPackage", "PricingPackage")
+                        .WithMany("Features")
+                        .HasForeignKey("PricingPackageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PricingPackage");
+                });
+
+            modelBuilder.Entity("EasySystems.Domain.Entities.PricingPackage", b =>
+                {
+                    b.Navigation("Features");
                 });
 #pragma warning restore 612, 618
         }

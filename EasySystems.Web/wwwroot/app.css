@@ -1,4 +1,4 @@
-h1:focus {
+﻿h1:focus {
     outline: none;
 }
 
@@ -3624,5 +3624,2015 @@ h1:focus {
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+.old-price {
+    margin: 0 0 4px;
+    color: #94a3b8;
+    text-decoration: line-through;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.discount-badge {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.pricing-admin-page {
+    min-height: 100vh;
+    background: #f8fafc;
+    padding: 40px;
+}
+
+.pricing-admin-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+    .pricing-admin-hero h1 {
+        margin: 5px 0 8px;
+        color: #0f172a;
+        font-size: 36px;
+    }
+
+    .pricing-admin-hero p {
+        color: #64748b;
+    }
+
+.pricing-admin-hero-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.add-package-btn {
+    border: 0;
+    padding: 13px 20px;
+    border-radius: 13px;
+    background: #2563eb;
+    color: white;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.pricing-admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+    .pricing-admin-stats > div {
+        background: white;
+        border: 1px solid #e8edf4;
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, .04);
+    }
+
+    .pricing-admin-stats span {
+        display: block;
+        font-size: 29px;
+        font-weight: 900;
+        color: #0f172a;
+    }
+
+    .pricing-admin-stats p {
+        margin: 5px 0 0;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+.pricing-admin-list {
+    display: grid;
+    gap: 22px;
+}
+
+.pricing-admin-card {
+    background: white;
+    border: 1px solid #e7ecf2;
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: 0 15px 40px rgba(15, 23, 42, .05);
+}
+
+.pricing-admin-card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.pricing-admin-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .pricing-admin-title-row h2 {
+        margin: 0;
+        color: #0f172a;
+    }
+
+.pricing-admin-card-top p {
+    color: #64748b;
+}
+
+.pricing-status-badge {
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+    .pricing-status-badge.featured {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .pricing-status-badge.hidden {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .pricing-status-badge.offer {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+.pricing-admin-actions {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.pricing-edit-btn,
+.pricing-delete-btn {
+    border: 0;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.pricing-edit-btn {
+    background: #0f172a;
+    color: white;
+}
+
+.pricing-delete-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.pricing-admin-summary {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+    .pricing-admin-summary > div {
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 15px;
+    }
+
+    .pricing-admin-summary span {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .pricing-admin-summary strong {
+        color: #0f172a;
+    }
+
+.pricing-feature-section {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid #edf1f5;
+}
+
+.pricing-feature-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+    .pricing-feature-header h3 {
+        margin: 0;
+    }
+
+    .pricing-feature-header p {
+        margin: 4px 0 0;
+        color: #94a3b8;
+    }
+
+.feature-add-btn {
+    border: 0;
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 10px 14px;
+    border-radius: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.pricing-feature-list {
+    display: grid;
+    gap: 9px;
+}
+
+.pricing-feature-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    background: #f8fafc;
+    padding: 13px 15px;
+    border-radius: 14px;
+}
+
+.pricing-feature-text {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+}
+
+.feature-check {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: 900;
+}
+
+.pricing-feature-text small {
+    display: block;
+    color: #94a3b8;
+    margin-top: 3px;
+}
+
+.pricing-feature-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .pricing-feature-actions button {
+        border: 0;
+        background: white;
+        color: #0f172a;
+        border-radius: 9px;
+        padding: 8px 11px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .pricing-feature-actions .feature-delete-btn {
+        color: #b91c1c;
+    }
+
+.feature-visibility {
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+    .feature-visibility.visible {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .feature-visibility.hidden {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+.pricing-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .55);
+    z-index: 998;
+    backdrop-filter: blur(3px);
+}
+
+.pricing-modal {
+    position: fixed;
+    z-index: 999;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(760px, calc(100% - 30px));
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 25px;
+    box-shadow: 0 25px 80px rgba(15, 23, 42, .25);
+}
+
+.pricing-feature-modal {
+    width: min(560px, calc(100% - 30px));
+}
+
+.pricing-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 24px 26px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+    .pricing-modal-header h2 {
+        margin: 5px 0 0;
+    }
+
+    .pricing-modal-header > button {
+        border: 0;
+        background: #f1f5f9;
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        cursor: pointer;
+        font-size: 24px;
+    }
+
+.pricing-modal-body {
+    padding: 25px;
+}
+
+.pricing-editor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+    .pricing-editor-grid label {
+        color: #475569;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+        .pricing-editor-grid label.full {
+            grid-column: 1 / -1;
+        }
+
+    .pricing-editor-grid input,
+    .pricing-editor-grid textarea {
+        margin-top: 7px;
+        width: 100%;
+        border: 1px solid #dbe3ec;
+        border-radius: 12px;
+        padding: 13px;
+        outline: none;
+        font: inherit;
+        box-sizing: border-box;
+    }
+
+    .pricing-editor-grid textarea {
+        min-height: 95px;
+        resize: vertical;
+    }
+
+.pricing-switch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.pricing-switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 700;
+    color: #334155;
+}
+
+    .pricing-switch input {
+        width: 18px;
+        height: 18px;
+    }
+
+.pricing-offer-preview {
+    margin-top: 20px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 16px;
+    padding: 16px;
+}
+
+    .pricing-offer-preview > span {
+        display: block;
+        font-size: 12px;
+        color: #15803d;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .pricing-offer-preview div {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .pricing-offer-preview del {
+        color: #94a3b8;
+    }
+
+    .pricing-offer-preview strong {
+        font-size: 22px;
+        color: #0f172a;
+    }
+
+    .pricing-offer-preview b {
+        background: #16a34a;
+        color: white;
+        padding: 6px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+    }
+
+.pricing-modal-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.pricing-save-btn,
+.pricing-cancel-btn {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 17px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.pricing-save-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.pricing-cancel-btn {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+@media (max-width: 850px) {
+    .pricing-admin-page {
+        padding: 20px;
+    }
+
+    .pricing-admin-hero,
+    .pricing-admin-card-top,
+    .pricing-feature-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .pricing-admin-stats,
+    .pricing-admin-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .pricing-editor-grid,
+    .pricing-switch-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pricing-admin-actions,
+    .pricing-feature-actions {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 520px) {
+    .pricing-admin-stats,
+    .pricing-admin-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .pricing-admin-hero-actions {
+        width: 100%;
+    }
+
+        .pricing-admin-hero-actions button {
+            flex: 1;
+        }
+}
+
+/* ================================
+   PREMIUM DISCOUNT PRICE DISPLAY
+================================ */
+
+.package-price-area {
+    margin: 22px 0 28px;
+}
+
+/* Regular / old price */
+
+.old-price-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.old-price-label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.old-price-pro {
+    position: relative;
+    display: inline-block;
+    color: #64748b;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+    .old-price-pro::after {
+        content: "";
+        position: absolute;
+        left: -4px;
+        right: -4px;
+        top: 50%;
+        height: 3px;
+        background: #ef4444;
+        border-radius: 20px;
+        transform: rotate(-4deg);
+    }
+
+/* Current price */
+
+.current-price-pro {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.current-price-number {
+    color: #0f172a;
+    font-size: clamp(48px, 4vw, 66px);
+    line-height: .95;
+    font-weight: 950;
+    letter-spacing: -3px;
+}
+
+.current-price-currency {
+    color: #0f172a;
+    font-size: 24px;
+    font-weight: 900;
+}
+
+/* Discount container */
+
+.discount-offer-pro {
+    display: flex;
+    align-items: stretch;
+    width: fit-content;
+    min-width: 290px;
+    margin-top: 18px;
+    border: 1px solid #bbf7d0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(22, 163, 74, .13);
+}
+
+/* Percentage */
+
+.discount-percent-pro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 18px;
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    color: white;
+}
+
+    .discount-percent-pro span {
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: .7px;
+    }
+
+    .discount-percent-pro strong {
+        margin-top: 2px;
+        font-size: 27px;
+        line-height: 1;
+        font-weight: 950;
+    }
+
+/* Saving value */
+
+.discount-saving-pro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 11px 18px;
+    background: #f0fdf4;
+}
+
+    .discount-saving-pro span {
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .discount-saving-pro strong {
+        margin-top: 3px;
+        color: #15803d;
+        font-size: 17px;
+        font-weight: 900;
+    }
+
+/* Give cards enough room for big prices */
+
+.price-card {
+    overflow: visible;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .old-price-wrap {
+        flex-wrap: wrap;
+    }
+
+    .old-price-pro {
+        font-size: 21px;
+    }
+
+    .current-price-number {
+        font-size: 48px;
+        letter-spacing: -2px;
+    }
+
+    .current-price-currency {
+        font-size: 20px;
+    }
+
+    .discount-offer-pro {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .discount-percent-pro {
+        flex: 1;
+    }
+
+    .discount-saving-pro {
+        flex: 1.2;
+    }
+}
+
+/* =========================================
+   CREATE STORE - SELECTED PACKAGE
+========================================= */
+
+.selected-package-pro {
+    margin-bottom: 36px;
+    padding: 26px;
+    border: 1px solid #dbeafe;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #f8fbff, #eff6ff);
+    box-shadow: 0 15px 40px rgba(37, 99, 235, .08);
+}
+
+.selected-package-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.selected-package-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+.selected-package-heading h2 {
+    margin: 0 0 7px;
+    color: #0f172a;
+    font-size: 27px;
+}
+
+.selected-package-heading p {
+    margin: 0;
+    max-width: 560px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.selected-package-badge {
+    flex-shrink: 0;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: white;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.selected-package-price {
+    margin-top: 22px;
+}
+
+.selected-package-old-price {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+    .selected-package-old-price span {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .selected-package-old-price del {
+        color: #64748b;
+        font-size: 18px;
+        font-weight: 800;
+        text-decoration-color: #ef4444;
+        text-decoration-thickness: 2px;
+    }
+
+.selected-package-current-price {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+}
+
+    .selected-package-current-price strong {
+        color: #0f172a;
+        font-size: 42px;
+        line-height: 1;
+        font-weight: 950;
+        letter-spacing: -2px;
+    }
+
+    .selected-package-current-price span {
+        color: #0f172a;
+        font-size: 18px;
+        font-weight: 900;
+    }
+
+.selected-package-offer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    margin-top: 12px;
+    padding: 9px 13px;
+    border-radius: 13px;
+    background: #dcfce7;
+    color: #166534;
+}
+
+    .selected-package-offer strong {
+        font-size: 14px;
+        font-weight: 900;
+    }
+
+    .selected-package-offer span {
+        padding-left: 10px;
+        border-left: 1px solid #86efac;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+.selected-package-includes {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid #dbeafe;
+}
+
+    .selected-package-includes > span {
+        display: block;
+        margin-bottom: 12px;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+.selected-package-features {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px 16px;
+}
+
+    .selected-package-features > div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .selected-package-features > div > span {
+            display: grid;
+            place-items: center;
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+    .selected-package-features p {
+        margin: 0;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+.package-loading-box {
+    padding: 30px;
+    text-align: center;
+    color: #64748b;
+    font-weight: 700;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.full-form-field {
+    width: 100%;
+}
+
+@media (max-width: 700px) {
+
+    .selected-package-pro {
+        padding: 20px;
+    }
+
+    .selected-package-heading {
+        flex-direction: column;
+    }
+
+    .selected-package-current-price strong {
+        font-size: 36px;
+    }
+
+    .selected-package-features {
+        grid-template-columns: 1fr;
+    }
+
+    .selected-package-offer {
+        width: 100%;
+        box-sizing: border-box;
+        flex-wrap: wrap;
+    }
+}
+
+/*////////////////////////////////////////////////////*/
+
+.request-package-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.request-package-price {
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.request-discount-text {
+    color: #15803d;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.crm-price-summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+    .crm-price-summary > div {
+        padding: 15px;
+        border-radius: 14px;
+        background: #f8fafc;
+        border: 1px solid #edf2f7;
+    }
+
+    .crm-price-summary span {
+        display: block;
+        margin-bottom: 6px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .crm-price-summary strong {
+        color: #0f172a;
+        font-size: 17px;
+        font-weight: 900;
+    }
+
+    .crm-price-summary del {
+        color: #64748b;
+        font-weight: 800;
+        text-decoration-color: #ef4444;
+        text-decoration-thickness: 2px;
+    }
+
+.crm-current-price {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+}
+
+    .crm-current-price strong {
+        color: #1d4ed8;
+        font-size: 22px;
+    }
+
+.crm-discount-box {
+    background: #f0fdf4 !important;
+    border-color: #bbf7d0 !important;
+}
+
+    .crm-discount-box strong {
+        color: #15803d;
+        font-size: 22px;
+    }
+
+    .crm-discount-box small {
+        display: block;
+        margin-top: 4px;
+        color: #166534;
+        font-weight: 700;
+    }
+
+@media (max-width: 600px) {
+    .crm-price-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   ADMIN CRM PACKAGE PRICE + DATE
+========================================= */
+
+.crm-package-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.crm-package-price {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.crm-package-old-price {
+    position: relative;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: line-through;
+    text-decoration-color: #ef4444;
+    text-decoration-thickness: 2px;
+    white-space: nowrap;
+}
+
+.crm-package-discount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.crm-date {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+    .crm-date strong {
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .crm-date span {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+/* Drawer price */
+
+.crm-price-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+    .crm-price-summary > div {
+        padding: 15px;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        background: #f8fafc;
+    }
+
+    .crm-price-summary span {
+        display: block;
+        margin-bottom: 6px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .crm-price-summary strong {
+        color: #0f172a;
+        font-size: 17px;
+        font-weight: 900;
+    }
+
+    .crm-price-summary del {
+        color: #94a3b8;
+        font-size: 16px;
+        font-weight: 800;
+        text-decoration-color: #ef4444;
+        text-decoration-thickness: 2px;
+    }
+
+.crm-current-price {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+}
+
+    .crm-current-price strong {
+        color: #1d4ed8;
+        font-size: 22px;
+    }
+
+.crm-discount-box {
+    background: #f0fdf4 !important;
+    border-color: #bbf7d0 !important;
+}
+
+    .crm-discount-box strong {
+        color: #15803d;
+        font-size: 22px;
+    }
+
+    .crm-discount-box small {
+        display: block;
+        margin-top: 5px;
+        color: #166534;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+@media (max-width: 700px) {
+
+    .crm-price-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   CREATE STORE FORM SPACING FIX
+========================================= */
+
+.pro-form-card .pro-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* الأول أفقي بين العمودين
+       الثاني عمودي بين الصفوف */
+    column-gap: 22px;
+    row-gap: 22px;
+    margin-bottom: 34px;
+}
+
+.pro-form-card .form-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 7px;
+}
+
+    /* نخلي كل الحقول بنفس الارتفاع */
+    .pro-form-card .form-field > input,
+    .pro-form-card .form-field > select,
+    .pro-form-card .readonly-budget {
+        width: 100%;
+        min-height: 62px;
+        box-sizing: border-box;
+    }
+
+/* حتى لو ظهر Error ما يلصق بالحقل اللي تحته */
+.pro-form-card .field-error {
+    display: block;
+    margin-top: 2px;
+    line-height: 1.35;
+}
+
+/* مسافة واضحة بين كل Section والثاني */
+.pro-form-card > h2 {
+    margin-top: 38px;
+    margin-bottom: 20px;
+}
+
+/* أول عنوان بعد صندوق الباقة ما يحتاج فراغ ضخم */
+.pro-form-card .selected-package-pro + h2 {
+    margin-top: 34px;
+}
+
+/* Extra Notes */
+.pro-form-card .full-form-field {
+    margin-bottom: 24px;
+}
+
+    .pro-form-card .full-form-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 150px;
+    }
+
+/* زر الإرسال ما يكون لاصق بالـ textarea */
+.pro-form-card .submit-btn-pro {
+    margin-top: 8px;
+}
+
+/* Tablet / Mobile */
+@media (max-width: 800px) {
+
+    .pro-form-card .pro-grid {
+        grid-template-columns: 1fr;
+        row-gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .pro-form-card > h2 {
+        margin-top: 32px;
+        margin-bottom: 17px;
+    }
+}
+
+/* =========================================
+   CREATE STORE PACKAGE PICKER
+========================================= */
+
+.create-store-package-picker {
+    margin-bottom: 34px;
+}
+
+.package-picker-heading {
+    margin-bottom: 22px;
+}
+
+    .package-picker-heading .eyebrow {
+        margin-bottom: 5px;
+    }
+
+    .package-picker-heading h2 {
+        margin: 0 0 8px;
+        color: #0f172a;
+        font-size: 27px;
+    }
+
+    .package-picker-heading > p:last-child {
+        margin: 0;
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+.package-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.package-picker-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 300px;
+    padding: 22px;
+    border: 2px solid #e2e8f0;
+    border-radius: 22px;
+    background: #ffffff;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease, background .2s ease;
+}
+
+    .package-picker-card:hover {
+        transform: translateY(-3px);
+        border-color: #93c5fd;
+        box-shadow: 0 18px 40px rgba(37, 99, 235, .10);
+    }
+
+    .package-picker-card.featured {
+        border-color: #bfdbfe;
+    }
+
+    .package-picker-card.selected {
+        border-color: #2563eb;
+        background: linear-gradient( 145deg, #ffffff, #eff6ff );
+        box-shadow: 0 18px 42px rgba(37, 99, 235, .14);
+    }
+
+.package-picker-badge {
+    position: absolute;
+    top: -12px;
+    left: 18px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 900;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, .20);
+}
+
+.package-picker-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+    .package-picker-top h3 {
+        margin: 0 0 7px;
+        color: #0f172a;
+        font-size: 22px;
+        font-weight: 900;
+    }
+
+    .package-picker-top p {
+        margin: 0;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.55;
+    }
+
+.package-picker-check {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #2563eb;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.package-picker-card.selected
+.package-picker-check {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.package-picker-price {
+    margin-top: 18px;
+}
+
+    .package-picker-price del {
+        display: block;
+        width: fit-content;
+        margin-bottom: 4px;
+        color: #94a3b8;
+        font-size: 14px;
+        font-weight: 800;
+        text-decoration-color: #ef4444;
+        text-decoration-thickness: 2px;
+    }
+
+    .package-picker-price > div {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+    }
+
+    .package-picker-price strong {
+        color: #0f172a;
+        font-size: 31px;
+        line-height: 1;
+        font-weight: 950;
+        letter-spacing: -1.3px;
+    }
+
+    .package-picker-price > div span {
+        color: #475569;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .package-picker-price small {
+        display: inline-flex;
+        margin-top: 10px;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #15803d;
+        font-size: 11px;
+        font-weight: 900;
+    }
+
+.package-picker-features {
+    display: grid;
+    gap: 7px;
+    margin-top: 18px;
+}
+
+    .package-picker-features span {
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+.package-picker-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.package-picker-card.selected
+.package-picker-footer {
+    color: #15803d;
+}
+
+/* =========================================
+   CREATE STORE FORM SPACING
+========================================= */
+
+.pro-form-card .pro-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+    row-gap: 22px;
+    margin-bottom: 34px;
+}
+
+.pro-form-card .form-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 7px;
+}
+
+    .pro-form-card .form-field > input,
+    .pro-form-card .form-field > select,
+    .pro-form-card .readonly-budget {
+        width: 100%;
+        min-height: 62px;
+        box-sizing: border-box;
+    }
+
+.pro-form-card .field-error {
+    display: block;
+    margin-top: 2px;
+    line-height: 1.35;
+}
+
+.pro-form-card > h2 {
+    margin-top: 38px;
+    margin-bottom: 20px;
+}
+
+.pro-form-card
+.selected-package-pro + h2 {
+    margin-top: 34px;
+}
+
+.pro-form-card .full-form-field {
+    margin-bottom: 24px;
+}
+
+    .pro-form-card
+    .full-form-field textarea {
+        width: 100%;
+        min-height: 150px;
+        box-sizing: border-box;
+    }
+
+.pro-form-card .submit-btn-pro {
+    margin-top: 8px;
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 950px) {
+
+    .package-picker-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .package-picker-card {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 800px) {
+
+    .pro-form-card .pro-grid {
+        grid-template-columns: 1fr;
+        row-gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .pro-form-card > h2 {
+        margin-top: 32px;
+        margin-bottom: 17px;
+    }
+}
+
+/* =========================================
+   PACKAGE PICKER - FULL FEATURE LIST
+========================================= */
+
+.package-picker-features {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 20px;
+}
+
+.package-picker-feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+.package-picker-feature-check {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.package-picker-card.selected
+.package-picker-feature-check {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.package-picker-feature-text {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+/* نخلي الكروت تتمدد حسب أطول باقة */
+.package-picker-grid {
+    align-items: stretch;
+}
+
+.package-picker-card {
+    height: 100%;
+}
+
+/* footer يظل تحت مهما كثرت المميزات */
+.package-picker-footer {
+    margin-top: auto;
+    padding-top: 22px;
+}
+
+/* =========================================
+   CREATE STORE - PRICING STYLE INSIDE CARDS
+========================================= */
+
+.package-picker-card .package-price-area {
+    margin: 18px 0 4px;
+}
+
+/* السعر القديم */
+
+.package-picker-card .old-price-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.package-picker-card .old-price-label {
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.package-picker-card .old-price-pro {
+    position: relative;
+    display: inline-block;
+    color: #64748b;
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+    .package-picker-card .old-price-pro::after {
+        content: "";
+        position: absolute;
+        left: -3px;
+        right: -3px;
+        top: 50%;
+        height: 2px;
+        background: #ef4444;
+        border-radius: 20px;
+        transform: rotate(-4deg);
+    }
+
+/* السعر الحالي */
+
+.package-picker-card .current-price-pro {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.package-picker-card .current-price-number {
+    color: #0f172a;
+    font-size: 36px;
+    line-height: .95;
+    font-weight: 950;
+    letter-spacing: -1.5px;
+}
+
+.package-picker-card .current-price-currency {
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+/* صندوق الخصم */
+
+.package-picker-card .discount-offer-pro {
+    display: flex;
+    align-items: stretch;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 14px;
+    border: 1px solid #bbf7d0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, .10);
+}
+
+/* نسبة الخصم */
+
+.package-picker-card .discount-percent-pro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 9px 12px;
+    background: linear-gradient( 135deg, #16a34a, #22c55e );
+    color: white;
+}
+
+    .package-picker-card .discount-percent-pro span {
+        font-size: 8px;
+        font-weight: 900;
+        letter-spacing: .6px;
+    }
+
+    .package-picker-card .discount-percent-pro strong {
+        margin-top: 2px;
+        font-size: 20px;
+        line-height: 1;
+        font-weight: 950;
+    }
+
+/* قيمة التوفير */
+
+.package-picker-card .discount-saving-pro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 9px 12px;
+    background: #f0fdf4;
+}
+
+    .package-picker-card .discount-saving-pro span {
+        color: #64748b;
+        font-size: 9px;
+        font-weight: 700;
+    }
+
+    .package-picker-card .discount-saving-pro strong {
+        margin-top: 2px;
+        color: #15803d;
+        font-size: 13px;
+        font-weight: 900;
+    }
+
+/* Selected card */
+
+.package-picker-card.selected .discount-offer-pro {
+    box-shadow: 0 10px 24px rgba(22, 163, 74, .14);
+}
+
+/* Mobile */
+
+@media (max-width: 950px) {
+
+    .package-picker-card .discount-offer-pro {
+        width: 100%;
+    }
+
+    .package-picker-card .discount-percent-pro {
+        flex: 1;
+    }
+
+    .package-picker-card .discount-saving-pro {
+        flex: 1.25;
+    }
+}
+
+
+/* =========================================
+   HOME PACKAGES - FINAL RESPONSIVE LAYOUT
+========================================= */
+
+.home-dynamic-pricing {
+    position: relative;
+}
+
+/* الحاوية الرئيسية للبكجات */
+.home-package-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    width: 100%;
+    max-width: 1180px;
+    margin: 34px auto 0;
+    align-items: start;
+}
+
+/* الكرت */
+.home-package-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    padding: 28px 26px;
+    box-sizing: border-box;
+}
+
+    /* اسم البكج */
+    .home-package-card h3 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        line-height: 1.2;
+    }
+
+    /* الوصف */
+    .home-package-card .price-desc {
+        min-height: 0;
+        margin: 0 0 18px;
+        line-height: 1.55;
+    }
+
+    /* =========================================
+   PRICE AREA
+========================================= */
+
+    .home-package-card .package-price-area {
+        width: 100%;
+        max-width: 100%;
+        margin: 10px 0 0;
+    }
+
+    /* السعر الحالي */
+    .home-package-card .current-price-pro {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .home-package-card .current-price-number {
+        line-height: 1;
+    }
+
+    /* السعر القديم */
+    .home-package-card .old-price-wrap {
+        margin-bottom: 8px;
+    }
+
+    /* =========================================
+   DISCOUNT
+========================================= */
+
+    .home-package-card .discount-offer-pro {
+        max-width: 100%;
+        margin-top: 14px;
+    }
+
+/* =========================================
+   FEATURES
+========================================= */
+
+.home-package-features {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    margin-top: 22px;
+    margin-bottom: 24px;
+}
+
+.home-package-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    width: 100%;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.home-package-check {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.featured-price .home-package-check {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* الزر */
+.home-package-button {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+/* =========================================
+   LAPTOP
+========================================= */
+
+@media (min-width: 901px) and (max-width: 1300px) {
+
+    .home-package-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-width: 1050px;
+        gap: 18px;
+    }
+
+    .home-package-card {
+        height: auto;
+        min-height: 0;
+        padding: 24px 22px;
+    }
+
+        .home-package-card h3 {
+            font-size: 24px;
+        }
+
+        .home-package-card .price-desc {
+            font-size: 14px;
+        }
+
+    .home-package-features {
+        margin-top: 18px;
+        margin-bottom: 20px;
+    }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (min-width: 601px) and (max-width: 900px) {
+
+    .home-package-grid {
+        grid-template-columns: 1fr;
+        width: 100%;
+        max-width: 620px;
+        gap: 20px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .home-package-card {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 26px;
+    }
+
+        .home-package-card .price-desc {
+            min-height: 0;
+        }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+    .pricing-preview {
+        padding-left: 16px;
+        padding-right: 16px;
+        overflow: hidden;
+    }
+
+    .home-package-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        width: 100%;
+        max-width: 100%;
+        gap: 18px;
+        margin: 28px 0 0;
+    }
+
+    .home-package-card {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+        .home-package-card h3 {
+            font-size: 23px;
+        }
+
+        .home-package-card .price-desc {
+            min-height: 0;
+            font-size: 14px;
+        }
+
+        /* السعر */
+
+        .home-package-card .package-price-area {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .home-package-card .current-price-pro {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .home-package-card .current-price-number {
+            font-size: 42px;
+            letter-spacing: -1.5px;
+        }
+
+        .home-package-card .current-price-currency {
+            font-size: 18px;
+        }
+
+        /* السعر القديم */
+
+        .home-package-card .old-price-wrap {
+            flex-wrap: wrap;
+        }
+
+        .home-package-card .old-price-pro {
+            font-size: 18px;
+        }
+
+        /* الخصم */
+
+        .home-package-card .discount-offer-pro {
+            display: flex;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .home-package-card .discount-percent-pro,
+        .home-package-card .discount-saving-pro {
+            min-width: 0;
+        }
+
+        .home-package-card .discount-percent-pro {
+            flex: 1;
+        }
+
+        .home-package-card .discount-saving-pro {
+            flex: 1.2;
+        }
+
+    /* المميزات */
+
+    .home-package-features {
+        width: 100%;
+        margin-top: 20px;
+        margin-bottom: 18px;
+        gap: 9px;
+    }
+
+    .home-package-feature {
+        width: 100%;
+        min-width: 0;
+    }
+
+        .home-package-feature span:last-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+    /* الزر */
+
+    .home-package-button {
+        width: 100%;
+        margin-top: 4px;
+        box-sizing: border-box;
     }
 }

@@ -1,4 +1,6 @@
 ﻿@page "/pricing"
+@rendermode InteractiveServer
+@inject HttpClient Http
 
 <PageTitle>Pricing | EasySystems</PageTitle>
 
@@ -13,76 +15,125 @@
         </p>
     </section>
 
-    <section class="pricing-grid">
+    @if (isLoading)
+    {
+        <div class="admin-message">
+            Loading packages...
+        </div>
+    }
+    else if (!packages.Any())
+    {
+        <div class="admin-message">
+            No packages available right now.
+        </div>
+    }
+    else
+    {
+        <section class="pricing-grid">
 
-        <article class="price-card">
-            <h3>Starter</h3>
-            <p class="price-value">4,900 kr</p>
-            <p class="price-desc">Perfect for new small businesses starting online.</p>
+            @foreach (var package in packages)
+            {
+                <article class="price-card @(package.IsFeatured ? "featured-price" : "")">
 
-            <ul>
-                <li>✓ Modern landing store</li>
-                <li>✓ Up to 10 products</li>
-                <li>✓ Mobile friendly</li>
-                <li>✓ Contact / order form</li>
-                <li>✓ Basic SEO setup</li>
-                <li>✓ 7 days delivery</li>
-            </ul>
+                    @if (package.ShowBadge &&
+                         !string.IsNullOrWhiteSpace(package.BadgeText))
+                    {
+                        <span class="popular-badge">
+                            @package.BadgeText
+                        </span>
+                    }
 
-            <a href="/create-store?package=Starter" class="price-btn-light">
-                Choose Starter
-            </a>
-        </article>
+                    <h3>@package.Name</h3>
 
-        <article class="price-card featured-price">
-            <span class="popular-badge">Most Popular</span>
+                    <div class="package-price-area">
 
-            <h3>Business</h3>
-            <p class="price-value">9,900 kr</p>
-            <p class="price-desc">For businesses ready to sell seriously online.</p>
+                        @if (package.ShowOriginalPrice &&
+                             package.OriginalPrice.HasValue &&
+                             package.OriginalPrice.Value > package.Price)
+                        {
+                            <div class="old-price-wrap">
+                                <span class="old-price-label">
+                                    Regular price
+                                </span>
 
-            <ul>
-                <li>✓ Full online store</li>
-                <li>✓ Up to 75 products</li>
-                <li>✓ Payment integration</li>
-                <li>✓ Categories & filters</li>
-                <li>✓ Multi-language option</li>
-                <li>✓ 14 days delivery</li>
-                <li>✓ Priority support</li>
-            </ul>
+                                <span class="old-price-pro">
+                                    @package.OriginalPrice.Value.ToString("N0")
+                                    @package.Currency
+                                </span>
+                            </div>
+                        }
 
-            <a href="/create-store?package=Business" class="price-btn-main">
-                Choose Business
-            </a>
-        </article>
+                        <div class="current-price-pro">
 
-        <article class="price-card">
-            <h3>Premium</h3>
-            <p class="price-value">19,900 kr</p>
-            <p class="price-desc">For brands that want a premium full solution.</p>
+                            <span class="current-price-number">
+                                @package.Price.ToString("N0")
+                            </span>
 
-            <ul>
-                <li>✓ Advanced custom store</li>
-                <li>✓ Unlimited products</li>
-                <li>✓ Premium UI/UX design</li>
-                <li>✓ Advanced features</li>
-                <li>✓ Speed optimization</li>
-                <li>✓ Growth strategy</li>
-                <li>✓ VIP support</li>
-            </ul>
+                            <span class="current-price-currency">
+                                @package.Currency
+                            </span>
 
-            <a href="/create-store?package=Premium" class="price-btn-light">
-                Choose Premium
-            </a>
-        </article>
+                        </div>
 
-    </section>
+                        @if (package.ShowDiscount &&
+                             package.OriginalPrice.HasValue &&
+                             package.OriginalPrice.Value > package.Price)
+                        {
+                            <div class="discount-offer-pro">
+
+                                <div class="discount-percent-pro">
+                                    <span>YOU SAVE</span>
+
+                                    <strong>
+                                        @GetDiscountPercentage(package)%
+                                    </strong>
+                                </div>
+
+                                <div class="discount-saving-pro">
+                                    <span>Your saving</span>
+
+                                    <strong>
+                                        @GetSavingAmount(package).ToString("N0")
+                                        @package.Currency
+                                    </strong>
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+                    <p class="price-desc">
+                        @package.Description
+                    </p>
+
+                    <ul>
+                        @foreach (var feature in package.Features
+                            .OrderBy(x => x.SortOrder))
+                        {
+                            <li>✓ @feature.Text</li>
+                        }
+                    </ul>
+
+                    <a href="@($"/create-store?package={Uri.EscapeDataString(package.Name)}")"
+                       class="@(package.IsFeatured ? "price-btn-main" : "price-btn-light")">
+
+                        @package.ButtonText
+
+                    </a>
+
+                </article>
+            }
+
+        </section>
+    }
 
     <section class="pricing-compare">
 
         <div class="section-heading">
             <p class="eyebrow">Compare Plans</p>
             <h2>Choose the right package for your growth</h2>
+
             <p class="compare-subtitle">
                 Every package is designed for a different business stage.
                 Start simple, grow bigger, or launch premium from day one.
@@ -203,12 +254,119 @@
     </section>
 
     <section class="pricing-cta">
-        <h2>Ready to launch your store?</h2>
-        <p>Choose your package and send your request today.</p>
 
-        <a href="/create-store?package=Business" class="price-btn-main">
+        <h2>Ready to launch your store?</h2>
+
+        <p>
+            Choose your package and send your request today.
+        </p>
+
+        <a href="/create-store?package=Business"
+           class="price-btn-main">
             Start Now
         </a>
+
     </section>
 
 </div>
+
+@code {
+
+    private bool isLoading = true;
+
+    private List<PricingPackageVm> packages = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPackages();
+    }
+
+    private async Task LoadPackages()
+    {
+        isLoading = true;
+
+        try
+        {
+            var result =
+                await Http.GetFromJsonAsync<List<PricingPackageVm>>(
+                    "https://localhost:7066/api/Pricing");
+
+            packages = result ?? new();
+        }
+        catch
+        {
+            packages = new();
+        }
+
+        isLoading = false;
+    }
+
+    private int GetDiscountPercentage(PricingPackageVm package)
+    {
+        if (!package.OriginalPrice.HasValue ||
+            package.OriginalPrice.Value <= 0 ||
+            package.Price >= package.OriginalPrice.Value)
+        {
+            return 0;
+        }
+
+        var discount =
+            ((package.OriginalPrice.Value - package.Price)
+            / package.OriginalPrice.Value) * 100;
+
+        return (int)Math.Round(discount);
+    }
+
+    private decimal GetSavingAmount(PricingPackageVm package)
+    {
+        if (!package.OriginalPrice.HasValue ||
+            package.OriginalPrice.Value <= package.Price)
+        {
+            return 0;
+        }
+
+        return package.OriginalPrice.Value - package.Price;
+    }
+
+    public class PricingPackageVm
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = "";
+
+        public string Description { get; set; } = "";
+
+        public decimal Price { get; set; }
+
+        public decimal? OriginalPrice { get; set; }
+
+        public string Currency { get; set; } = "kr";
+
+        public bool IsFeatured { get; set; }
+
+        public bool ShowOriginalPrice { get; set; }
+
+        public bool ShowDiscount { get; set; }
+
+        public string BadgeText { get; set; } = "";
+
+        public bool ShowBadge { get; set; }
+
+        public string ButtonText { get; set; } = "";
+
+        public int SortOrder { get; set; }
+
+        public List<PricingFeatureVm> Features { get; set; } = new();
+    }
+
+    public class PricingFeatureVm
+    {
+        public int Id { get; set; }
+
+        public string Text { get; set; } = "";
+
+        public bool IsVisible { get; set; }
+
+        public int SortOrder { get; set; }
+    }
+}

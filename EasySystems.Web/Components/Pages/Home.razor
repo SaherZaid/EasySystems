@@ -1,14 +1,22 @@
 ﻿@page "/"
+@rendermode InteractiveServer
+@inject HttpClient Http
 
 <PageTitle>EasySystems | Professional Online Stores</PageTitle>
 
 <div class="home-page">
 
     <section class="home-hero">
-        <div class="hero-content">
-            <p class="eyebrow">EasySystems</p>
 
-            <h1>We build professional online stores for growing businesses</h1>
+        <div class="hero-content">
+
+            <p class="eyebrow">
+                EasySystems
+            </p>
+
+            <h1>
+                We build professional online stores for growing businesses
+            </h1>
 
             <p class="hero-text">
                 Launch a modern e-commerce store with beautiful design, payment setup,
@@ -16,26 +24,42 @@
             </p>
 
             <div class="hero-actions">
-                <a href="/create-store" class="home-btn-primary">Start your store</a>
-                <a href="/pricing" class="home-btn-secondary">View packages</a>
+
+                <a href="/create-store"
+                   class="home-btn-primary">
+                    Start your store
+                </a>
+
+                <a href="/pricing"
+                   class="home-btn-secondary">
+                    View packages
+                </a>
+
             </div>
 
             <div class="trust-row">
+
                 <span>✓ Built in Sweden</span>
                 <span>✓ Mobile first</span>
                 <span>✓ Email updates</span>
                 <span>✓ Admin tracking</span>
+
             </div>
+
         </div>
 
         <div class="hero-card premium-preview">
+
             <div class="store-preview-top">
                 <span></span>
                 <span></span>
                 <span></span>
             </div>
 
-            <div class="preview-badge">Live Store Preview</div>
+            <div class="preview-badge">
+                Live Store Preview
+            </div>
+
             <div class="preview-product large"></div>
 
             <div class="preview-grid">
@@ -46,144 +70,466 @@
 
             <div class="preview-line"></div>
             <div class="preview-line short"></div>
+
         </div>
+
     </section>
 
     <section class="home-services">
+
         <div class="section-heading">
-            <p class="eyebrow">What we do</p>
-            <h2>Everything your business needs to sell online</h2>
+
+            <p class="eyebrow">
+                What we do
+            </p>
+
+            <h2>
+                Everything your business needs to sell online
+            </h2>
+
         </div>
 
         <div class="service-grid">
+
             <div class="service-card">
                 <h3>Online store development</h3>
-                <p>Professional e-commerce stores where customers can explore products and send orders easily.</p>
+                <p>
+                    Professional e-commerce stores where customers can explore products and send orders easily.
+                </p>
             </div>
 
             <div class="service-card">
                 <h3>Payment & checkout setup</h3>
-                <p>We prepare your store for smooth checkout and online payment options.</p>
+                <p>
+                    We prepare your store for smooth checkout and online payment options.
+                </p>
             </div>
 
             <div class="service-card">
                 <h3>Premium design</h3>
-                <p>A clean, modern design that matches your brand and builds customer trust.</p>
+                <p>
+                    A clean, modern design that matches your brand and builds customer trust.
+                </p>
             </div>
 
             <div class="service-card">
                 <h3>Product structure</h3>
-                <p>Categories, product pages, descriptions, and store layout built in a clear way.</p>
+                <p>
+                    Categories, product pages, descriptions, and store layout built in a clear way.
+                </p>
             </div>
 
             <div class="service-card">
                 <h3>Multilingual stores</h3>
-                <p>Swedish, Arabic, English, or the language mix your customers need.</p>
+                <p>
+                    Swedish, Arabic, English, or the language mix your customers need.
+                </p>
             </div>
 
             <div class="service-card">
                 <h3>Launch support</h3>
-                <p>We guide you after delivery so your store stays stable, clean, and ready for customers.</p>
+                <p>
+                    We guide you after delivery so your store stays stable, clean, and ready for customers.
+                </p>
             </div>
+
         </div>
+
     </section>
 
     <section class="why-section">
+
         <div class="section-heading">
-            <p class="eyebrow">Why EasySystems</p>
-            <h2>Not just a website. A complete launch system.</h2>
+
+            <p class="eyebrow">
+                Why EasySystems
+            </p>
+
+            <h2>
+                Not just a website. A complete launch system.
+            </h2>
+
         </div>
 
         <div class="why-grid">
+
             <div>
                 <span>01</span>
                 <h3>Clear request process</h3>
-                <p>Your customer answers structured questions, so every project starts with the right information.</p>
+                <p>
+                    Your customer answers structured questions, so every project starts with the right information.
+                </p>
             </div>
 
             <div>
                 <span>02</span>
                 <h3>Project tracking</h3>
-                <p>Customers can log in, follow status updates, and receive emails when progress changes.</p>
+                <p>
+                    Customers can log in, follow status updates, and receive emails when progress changes.
+                </p>
             </div>
 
             <div>
                 <span>03</span>
                 <h3>Admin control</h3>
-                <p>You manage requests, customers, project statuses, and details from one admin dashboard.</p>
+                <p>
+                    You manage requests, customers, project statuses, and details from one admin dashboard.
+                </p>
             </div>
+
         </div>
+
     </section>
 
     <section class="home-process">
+
         <div class="section-heading">
-            <p class="eyebrow">How it works</p>
-            <h2>From idea to online store</h2>
+
+            <p class="eyebrow">
+                How it works
+            </p>
+
+            <h2>
+                From idea to online store
+            </h2>
+
         </div>
 
         <div class="process-grid">
+
             <div class="process-step">
                 <span>01</span>
                 <h3>Choose package</h3>
-                <p>Select the package that fits your business and budget.</p>
+                <p>
+                    Select the package that fits your business and budget.
+                </p>
             </div>
 
             <div class="process-step">
                 <span>02</span>
                 <h3>Answer questions</h3>
-                <p>Tell us about products, design, payment, shipping, languages, and launch goals.</p>
+                <p>
+                    Tell us about products, design, payment, shipping, languages, and launch goals.
+                </p>
             </div>
 
             <div class="process-step">
                 <span>03</span>
                 <h3>We review</h3>
-                <p>We check the request and update the project status in your dashboard.</p>
+                <p>
+                    We check the request and update the project status in your dashboard.
+                </p>
             </div>
 
             <div class="process-step">
                 <span>04</span>
                 <h3>Launch</h3>
-                <p>Your online store becomes ready for real customers.</p>
+                <p>
+                    Your online store becomes ready for real customers.
+                </p>
             </div>
+
         </div>
+
     </section>
 
-    <section class="pricing-preview">
+    <section class="pricing-preview home-dynamic-pricing">
+
         <div class="section-heading">
-            <p class="eyebrow">Packages</p>
-            <h2>Start small or build a complete store</h2>
+
+            <p class="eyebrow">
+                Packages
+            </p>
+
+            <h2>
+                Start small or build a complete store
+            </h2>
+
+            <p class="home-package-subtitle">
+                Choose the solution that fits your business today.
+                You can always upgrade later as your store grows.
+            </p>
+
         </div>
 
-        <div class="pricing-preview-grid">
-            <div class="pricing-mini-card">
-                <h3>Starter</h3>
-                <p class="mini-price">4,900 kr</p>
-                <p>For small businesses starting online.</p>
+        @if (packagesLoading)
+        {
+            <div class="home-package-loading">
+                Loading packages...
             </div>
+        }
+        else if (!packages.Any())
+        {
+            <div class="home-package-loading">
+                No packages available right now.
+            </div>
+        }
+        else
+        {
+            <div class="home-package-grid">
 
-            <div class="pricing-mini-card featured-mini">
-                <span>Popular</span>
-                <h3>Business</h3>
-                <p class="mini-price">9,900 kr</p>
-                <p>For serious stores that need payment, design, and structure.</p>
-            </div>
+                @foreach (var package in packages.OrderBy(x => x.SortOrder))
+                {
+                    <article class="price-card home-package-card @(package.IsFeatured ? "featured-price" : "")">
 
-            <div class="pricing-mini-card">
-                <h3>Premium</h3>
-                <p class="mini-price">19,900 kr</p>
-                <p>For businesses that want a complete professional solution.</p>
+                        @if (package.ShowBadge &&
+                             !string.IsNullOrWhiteSpace(package.BadgeText))
+                        {
+                            <span class="popular-badge">
+                                @package.BadgeText
+                            </span>
+                        }
+
+                        <h3>
+                            @package.Name
+                        </h3>
+
+                        <p class="price-desc">
+                            @package.Description
+                        </p>
+
+                        <div class="package-price-area">
+
+                            @if (package.ShowOriginalPrice &&
+                                 package.OriginalPrice.HasValue &&
+                                 package.OriginalPrice.Value > package.Price)
+                            {
+                                <div class="old-price-wrap">
+
+                                    <span class="old-price-label">
+                                        Regular price
+                                    </span>
+
+                                    <span class="old-price-pro">
+                                        @package.OriginalPrice.Value.ToString("N0")
+                                        @package.Currency
+                                    </span>
+
+                                </div>
+                            }
+
+                            <div class="current-price-pro">
+
+                                <span class="current-price-number">
+                                    @package.Price.ToString("N0")
+                                </span>
+
+                                <span class="current-price-currency">
+                                    @package.Currency
+                                </span>
+
+                            </div>
+
+                            @if (package.ShowDiscount &&
+                                 package.OriginalPrice.HasValue &&
+                                 package.OriginalPrice.Value > package.Price)
+                            {
+                                <div class="discount-offer-pro">
+
+                                    <div class="discount-percent-pro">
+
+                                        <span>
+                                            YOU SAVE
+                                        </span>
+
+                                        <strong>
+                                            @GetDiscountPercentage(package)%
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="discount-saving-pro">
+
+                                        <span>
+                                            Your saving
+                                        </span>
+
+                                        <strong>
+                                            @GetSavingAmount(package).ToString("N0")
+                                            @package.Currency
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+
+                        @if (package.Features.Any(x => x.IsVisible))
+                        {
+                            <div class="home-package-features">
+
+                                @foreach (var feature in package.Features
+                                    .Where(x => x.IsVisible)
+                                    .OrderBy(x => x.SortOrder))
+                                {
+                                    <div class="home-package-feature">
+
+                                        <span class="home-package-check">
+                                            ✓
+                                        </span>
+
+                                        <span>
+                                            @feature.Text
+                                        </span>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+
+                        <a href="@($"/create-store?package={Uri.EscapeDataString(package.Name)}")"
+                           class="@(package.IsFeatured ? "price-btn-main" : "price-btn-light") home-package-button">
+
+                            @package.ButtonText
+
+                        </a>
+
+                    </article>
+                }
+
             </div>
-        </div>
+        }
 
         <div class="pricing-action">
-            <a href="/create-store" class="home-btn-primary">Choose your package</a>
+
+            <a href="/pricing"
+               class="home-btn-secondary">
+                Compare all packages
+            </a>
+
         </div>
+
     </section>
 
     <section class="home-cta">
-        <h2>Ready to build your online store?</h2>
-        <p>Submit your request, choose your package, and we’ll contact you with the next step.</p>
-        <a href="/create-store" class="home-btn-primary">Start now</a>
+
+        <h2>
+            Ready to build your online store?
+        </h2>
+
+        <p>
+            Submit your request, choose your package, and we’ll contact you with the next step.
+        </p>
+
+        <a href="/create-store"
+           class="home-btn-primary">
+            Start now
+        </a>
+
     </section>
 
 </div>
+
+@code {
+
+    private bool packagesLoading = true;
+
+    private List<PricingPackageVm> packages = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPackages();
+    }
+
+    private async Task LoadPackages()
+    {
+        packagesLoading = true;
+
+        try
+        {
+            var result =
+                await Http.GetFromJsonAsync<List<PricingPackageVm>>(
+                    "https://localhost:7066/api/Pricing");
+
+            packages =
+                result?
+                    .OrderBy(x => x.SortOrder)
+                    .ToList()
+                ?? new();
+        }
+        catch
+        {
+            packages = new();
+        }
+        finally
+        {
+            packagesLoading = false;
+        }
+    }
+
+    private int GetDiscountPercentage(
+        PricingPackageVm package)
+    {
+        if (!package.OriginalPrice.HasValue ||
+            package.OriginalPrice.Value <= 0 ||
+            package.Price >= package.OriginalPrice.Value)
+        {
+            return 0;
+        }
+
+        var discount =
+            ((package.OriginalPrice.Value - package.Price)
+             / package.OriginalPrice.Value)
+            * 100;
+
+        return (int)Math.Round(discount);
+    }
+
+    private decimal GetSavingAmount(
+        PricingPackageVm package)
+    {
+        if (!package.OriginalPrice.HasValue ||
+            package.OriginalPrice.Value <= package.Price)
+        {
+            return 0;
+        }
+
+        return package.OriginalPrice.Value -
+               package.Price;
+    }
+
+    public class PricingPackageVm
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = "";
+
+        public string Description { get; set; } = "";
+
+        public decimal Price { get; set; }
+
+        public decimal? OriginalPrice { get; set; }
+
+        public string Currency { get; set; } = "kr";
+
+        public bool IsFeatured { get; set; }
+
+        public bool ShowOriginalPrice { get; set; }
+
+        public bool ShowDiscount { get; set; }
+
+        public string BadgeText { get; set; } = "";
+
+        public bool ShowBadge { get; set; }
+
+        public string ButtonText { get; set; } = "";
+
+        public int SortOrder { get; set; }
+
+        public List<PricingFeatureVm> Features { get; set; } = new();
+    }
+
+    public class PricingFeatureVm
+    {
+        public int Id { get; set; }
+
+        public string Text { get; set; } = "";
+
+        public bool IsVisible { get; set; }
+
+        public int SortOrder { get; set; }
+    }
+}
