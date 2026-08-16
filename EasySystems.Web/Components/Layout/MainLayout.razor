@@ -1,5 +1,9 @@
 ﻿@inherits LayoutComponentBase
 @using Microsoft.AspNetCore.Components.Routing
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject EasySystems.Web.Services.AuthStateService Auth
+@implements IDisposable
 
 <header class="site-header">
 
@@ -9,55 +13,198 @@
     </NavLink>
 
     <button class="mobile-menu-btn"
-            @onclick="ToggleMenu">
-        @(menuOpen ? "×" : "☰")
+            type="button"
+            @onclick="ToggleMobileMenu"
+            aria-label="Toggle menu">
+
+        @(mobileMenuOpen ? "×" : "☰")
+
     </button>
 
     <nav class="main-nav">
-        <NavLink href="/" Match="NavLinkMatch.All">Home</NavLink>
-        <NavLink href="/create-store">Create Store</NavLink>
-        <NavLink href="/dashboard">My Projects</NavLink>
-        <NavLink href="/pricing">Pricing</NavLink>
-        <NavLink href="/about">About</NavLink>
-        <NavLink href="/faq">FAQ</NavLink>
-        <NavLink href="/contact">Contact</NavLink>
+
+        <NavLink href="/" Match="NavLinkMatch.All">
+            Home
+        </NavLink>
+
+        <NavLink href="/create-store">
+            Create Store
+        </NavLink>
+
+        <NavLink href="/dashboard">
+            My Projects
+        </NavLink>
+
+        <NavLink href="/pricing">
+            Pricing
+        </NavLink>
+
+        <NavLink href="/about">
+            About
+        </NavLink>
+
+        <NavLink href="/faq">
+            FAQ
+        </NavLink>
+
+        <NavLink href="/contact">
+            Contact
+        </NavLink>
+
     </nav>
 
     <div class="header-actions desktop-actions">
+
         <HeaderAuth />
 
-        <NavLink href="/create-store" class="header-cta">
+        <NavLink href="/create-store"
+                 class="header-cta">
             Start Now
         </NavLink>
+
     </div>
 
 </header>
 
-<div class="mobile-menu-panel @(menuOpen ? "mobile-open" : "")">
+@if (mobileMenuOpen)
+{
+    <div class="mobile-menu-panel">
 
-    <div class="mobile-links">
-        <NavLink href="/" Match="NavLinkMatch.All" @onclick="CloseMenu">Home</NavLink>
-        <NavLink href="/create-store" @onclick="CloseMenu">Create Store</NavLink>
-        <NavLink href="/dashboard" @onclick="CloseMenu">My Projects</NavLink>
-        <NavLink href="/pricing" @onclick="CloseMenu">Pricing</NavLink>
-        <NavLink href="/about" @onclick="CloseMenu">About</NavLink>
-        <NavLink href="/faq" @onclick="CloseMenu">FAQ</NavLink>
-        <NavLink href="/contact" @onclick="CloseMenu">Contact</NavLink>
-    </div>
+        <div class="mobile-links">
 
-    <div class="mobile-auth">
-        <NavLink href="/login" class="login-link" @onclick="CloseMenu">
-            Login
+            <NavLink href="/"
+                     Match="NavLinkMatch.All">
+                Home
+            </NavLink>
+
+            <NavLink href="/create-store">
+                Create Store
+            </NavLink>
+
+            <NavLink href="/dashboard">
+                My Projects
+            </NavLink>
+
+            <NavLink href="/pricing">
+                Pricing
+            </NavLink>
+
+            <NavLink href="/about">
+                About
+            </NavLink>
+
+            <NavLink href="/faq">
+                FAQ
+            </NavLink>
+
+            <NavLink href="/contact">
+                Contact
+            </NavLink>
+
+        </div>
+
+        <div class="mobile-menu-separator"></div>
+
+        @if (!authLoaded)
+        {
+            <div class="mobile-account-loading">
+                Loading account...
+            </div>
+        }
+        else if (!Auth.IsLoggedIn)
+        {
+            <NavLink href="/login"
+                     class="mobile-login-link">
+                Login
+            </NavLink>
+        }
+        else
+        {
+            <div class="mobile-account">
+
+                <button type="button"
+                        class="mobile-account-button"
+                        @onclick="ToggleAccountMenu">
+
+                    <div class="mobile-account-left">
+
+                        <span class="mobile-account-avatar">
+                            @firstLetter
+                        </span>
+
+                        <div class="mobile-account-text">
+
+                            <strong>
+                                @displayName
+                            </strong>
+
+                            <span>
+                                @GetRoleDisplayName()
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <span class="mobile-account-arrow">
+                        @(mobileAccountOpen ? "▲" : "▼")
+                    </span>
+
+                </button>
+
+                @if (mobileAccountOpen)
+                {
+                    <div class="mobile-account-menu">
+
+                        <NavLink href="/dashboard">
+                            My Projects
+                        </NavLink>
+
+                        <NavLink href="/profile">
+                            Profile
+                        </NavLink>
+
+                        @if (IsAdminOrSuperAdmin)
+                        {
+                            <NavLink href="/admin/requests">
+                                Admin Panel
+                            </NavLink>
+
+                            <NavLink href="/admin/leads">
+                                Inbox
+                            </NavLink>
+                        }
+
+                        @if (IsSuperAdmin)
+                        {
+                            <NavLink href="/admin/users">
+                                Users & Roles
+                            </NavLink>
+
+                            <NavLink href="/admin/pricing">
+                                Pricing Manager
+                            </NavLink>
+                        }
+
+                        <button type="button"
+                                class="mobile-logout"
+                                @onclick="Logout">
+                            Logout
+                        </button>
+
+                    </div>
+                }
+
+            </div>
+        }
+
+        <NavLink href="/create-store"
+                 class="mobile-cta">
+            Start Now
         </NavLink>
+
     </div>
-
-    <NavLink href="/create-store"
-             class="mobile-cta"
-             @onclick="CloseMenu">
-        Start Now
-    </NavLink>
-
-</div>
+}
 
 <main>
     @Body
@@ -66,15 +213,247 @@
 <SiteFooter />
 
 @code {
-    private bool menuOpen = false;
 
-    private void ToggleMenu()
+    private bool mobileMenuOpen;
+    private bool mobileAccountOpen;
+
+    private bool authLoaded;
+
+    private string displayName = "Account";
+    private string firstLetter = "U";
+    private string role = "";
+
+    private bool IsAdminOrSuperAdmin =>
+        role == "Admin" ||
+        role == "SuperAdmin";
+
+    private bool IsSuperAdmin =>
+        role == "SuperAdmin";
+
+    protected override void OnInitialized()
     {
-        menuOpen = !menuOpen;
+        Auth.OnChange += HandleAuthChanged;
+
+        Nav.LocationChanged += HandleLocationChanged;
     }
 
-    private void CloseMenu()
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
     {
-        menuOpen = false;
+        if (!firstRender)
+            return;
+
+        /*
+         * نقرأ localStorage أول مرة فقط.
+         *
+         * وبعدها ننشر الحالة إلى AuthStateService مرة واحدة.
+         *
+         * مهم جدًا:
+         * ما نكرر Auth.SetUser داخل OnChange.
+         */
+
+        await LoadAuthFromStorage();
+
+        authLoaded = true;
+
+        StateHasChanged();
+    }
+
+    private async Task LoadAuthFromStorage()
+    {
+        var token =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "authToken");
+
+        role =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userRole")
+            ?? "";
+
+        var email =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userEmail");
+
+        var firstName =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "firstName");
+
+        UpdateLocalUserInfo(
+            firstName,
+            email);
+
+        /*
+         * هذه المرة الوحيدة في MainLayout
+         * التي ننشر فيها الحالة أثناء startup.
+         */
+        Auth.SetUser(
+            !string.IsNullOrWhiteSpace(token),
+            role);
+    }
+
+    private async Task ReloadUserInfoOnly()
+    {
+        /*
+         * هذه الدالة مهمة.
+         *
+         * نقرأ البيانات بعد Login / Logout / Role change
+         * لكن لا نستدعي Auth.SetUser هنا.
+         *
+         * وبكذا نمنع حلقة:
+         *
+         * SetUser
+         * -> OnChange
+         * -> SetUser
+         * -> OnChange
+         * -> ...
+         */
+
+        role =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userRole")
+            ?? "";
+
+        var email =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userEmail");
+
+        var firstName =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "firstName");
+
+        UpdateLocalUserInfo(
+            firstName,
+            email);
+    }
+
+    private void UpdateLocalUserInfo(
+        string? firstName,
+        string? email)
+    {
+        displayName =
+            !string.IsNullOrWhiteSpace(firstName)
+                ? firstName
+                : !string.IsNullOrWhiteSpace(email)
+                    ? email.Split('@')[0]
+                    : "Account";
+
+        firstLetter =
+            string.IsNullOrWhiteSpace(displayName)
+                ? "U"
+                : displayName[..1].ToUpper();
+    }
+
+    private void ToggleMobileMenu()
+    {
+        mobileMenuOpen =
+            !mobileMenuOpen;
+
+        if (!mobileMenuOpen)
+        {
+            mobileAccountOpen = false;
+        }
+    }
+
+    private void ToggleAccountMenu()
+    {
+        mobileAccountOpen =
+            !mobileAccountOpen;
+    }
+
+    private string GetRoleDisplayName()
+    {
+        return role switch
+        {
+            "SuperAdmin" => "Super Admin",
+            "Admin" => "Admin",
+            _ => "User"
+        };
+    }
+
+    private void HandleLocationChanged(
+        object? sender,
+        LocationChangedEventArgs e)
+    {
+        /*
+         * بدل @onclick على كل NavLink،
+         * نخلي التنقل نفسه يحصل مباشرة.
+         *
+         * وبعد ما يتغير الرابط نقفل القوائم.
+         */
+
+        _ = InvokeAsync(() =>
+        {
+            mobileMenuOpen = false;
+            mobileAccountOpen = false;
+
+            StateHasChanged();
+        });
+    }
+
+    private void HandleAuthChanged()
+    {
+        /*
+         * لا نستدعي Auth.SetUser هنا.
+         */
+
+        _ = InvokeAsync(async () =>
+        {
+            await ReloadUserInfoOnly();
+
+            authLoaded = true;
+
+            StateHasChanged();
+        });
+    }
+
+    private async Task Logout()
+    {
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "authToken");
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "userRole");
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "userEmail");
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "firstName");
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "lastName");
+
+        role = "";
+
+        displayName = "Account";
+
+        firstLetter = "U";
+
+        mobileMenuOpen = false;
+
+        mobileAccountOpen = false;
+
+        Auth.Logout();
+
+        Nav.NavigateTo("/");
+    }
+
+    public void Dispose()
+    {
+        Auth.OnChange -= HandleAuthChanged;
+
+        Nav.LocationChanged -= HandleLocationChanged;
     }
 }

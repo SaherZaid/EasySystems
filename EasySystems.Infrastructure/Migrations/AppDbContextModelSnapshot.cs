@@ -283,11 +283,22 @@ namespace EasySystems.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CompareLabel")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompareValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsVisible")
                         .HasColumnType("bit");
 
                     b.Property<int>("PricingPackageId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("ShowInComparison")
+                        .HasColumnType("bit");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
@@ -306,160 +317,220 @@ namespace EasySystems.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 1,
+                            ShowInComparison = true,
                             SortOrder = 1,
                             Text = "Modern landing store"
                         },
                         new
                         {
                             Id = 2,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 1,
+                            ShowInComparison = true,
                             SortOrder = 2,
                             Text = "Up to 10 products"
                         },
                         new
                         {
                             Id = 3,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 1,
+                            ShowInComparison = true,
                             SortOrder = 3,
                             Text = "Mobile friendly"
                         },
                         new
                         {
                             Id = 4,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 1,
+                            ShowInComparison = true,
                             SortOrder = 4,
                             Text = "Contact / order form"
                         },
                         new
                         {
                             Id = 5,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 1,
+                            ShowInComparison = true,
                             SortOrder = 5,
                             Text = "Basic SEO setup"
                         },
                         new
                         {
                             Id = 6,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 1,
+                            ShowInComparison = true,
                             SortOrder = 6,
                             Text = "7 days delivery"
                         },
                         new
                         {
                             Id = 7,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 2,
+                            ShowInComparison = true,
                             SortOrder = 1,
                             Text = "Full online store"
                         },
                         new
                         {
                             Id = 8,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 2,
+                            ShowInComparison = true,
                             SortOrder = 2,
                             Text = "Up to 75 products"
                         },
                         new
                         {
                             Id = 9,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 2,
+                            ShowInComparison = true,
                             SortOrder = 3,
                             Text = "Payment integration"
                         },
                         new
                         {
                             Id = 10,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 2,
+                            ShowInComparison = true,
                             SortOrder = 4,
                             Text = "Categories & filters"
                         },
                         new
                         {
                             Id = 11,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 2,
+                            ShowInComparison = true,
                             SortOrder = 5,
                             Text = "Multi-language option"
                         },
                         new
                         {
                             Id = 12,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 2,
+                            ShowInComparison = true,
                             SortOrder = 6,
                             Text = "14 days delivery"
                         },
                         new
                         {
                             Id = 13,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 2,
+                            ShowInComparison = true,
                             SortOrder = 7,
                             Text = "Priority support"
                         },
                         new
                         {
                             Id = 14,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 3,
+                            ShowInComparison = true,
                             SortOrder = 1,
                             Text = "Advanced custom store"
                         },
                         new
                         {
                             Id = 15,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 3,
+                            ShowInComparison = true,
                             SortOrder = 2,
                             Text = "Unlimited products"
                         },
                         new
                         {
                             Id = 16,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 3,
+                            ShowInComparison = true,
                             SortOrder = 3,
                             Text = "Premium UI/UX design"
                         },
                         new
                         {
                             Id = 17,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 3,
+                            ShowInComparison = true,
                             SortOrder = 4,
                             Text = "Advanced features"
                         },
                         new
                         {
                             Id = 18,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 3,
+                            ShowInComparison = true,
                             SortOrder = 5,
                             Text = "Speed optimization"
                         },
                         new
                         {
                             Id = 19,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 3,
+                            ShowInComparison = true,
                             SortOrder = 6,
                             Text = "Growth strategy"
                         },
                         new
                         {
                             Id = 20,
+                            CompareLabel = "",
+                            CompareValue = "",
                             IsVisible = true,
                             PricingPackageId = 3,
+                            ShowInComparison = true,
                             SortOrder = 7,
                             Text = "VIP support"
                         });

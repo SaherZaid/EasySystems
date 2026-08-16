@@ -1,18 +1,18 @@
-﻿@rendermode InteractiveServer
-@inject IJSRuntime JS
+﻿@inject IJSRuntime JS
 @inject NavigationManager Nav
 @inject EasySystems.Web.Services.AuthStateService Auth
 @implements IDisposable
 
 @if (!loaded)
 {
-    <NavLink href="/login" class="login-link">
-        Login
-    </NavLink>
+    <span class="login-link">
+        Account
+    </span>
 }
 else if (!Auth.IsLoggedIn)
 {
-    <NavLink href="/login" class="login-link">
+    <NavLink href="/login"
+             class="login-link">
         Login
     </NavLink>
 }
@@ -20,49 +20,60 @@ else
 {
     <div class="user-menu">
 
-        <button class="user-menu-button" @onclick="ToggleMenu">
-            <span class="user-avatar">@firstLetter</span>
-            <span>@displayName</span>
-            <span>▾</span>
+        <button class="user-menu-button"
+                type="button"
+                @onclick="ToggleMenu">
+
+            <span class="user-avatar">
+                @firstLetter
+            </span>
+
+            <span>
+                @displayName
+            </span>
+
+            <span>
+                ▾
+            </span>
+
         </button>
 
         @if (menuOpen)
         {
             <div class="user-dropdown">
 
-                <NavLink href="/dashboard" @onclick="CloseMenu">
+                <NavLink href="/dashboard">
                     My Projects
                 </NavLink>
 
-                <NavLink href="/profile" @onclick="CloseMenu">
+                <NavLink href="/profile">
                     Profile
                 </NavLink>
 
                 @if (IsAdminOrSuperAdmin)
                 {
-                    <NavLink href="/admin/requests" @onclick="CloseMenu">
+                    <NavLink href="/admin/requests">
                         Admin Panel
                     </NavLink>
 
-                    <NavLink href="/admin/leads" @onclick="CloseMenu">
+                    <NavLink href="/admin/leads">
                         Inbox
                     </NavLink>
                 }
 
                 @if (IsSuperAdmin)
                 {
-                    <NavLink href="/admin/users" @onclick="CloseMenu">
+                    <NavLink href="/admin/users">
                         Users & Roles
                     </NavLink>
 
-                    <NavLink href="/admin/pricing" @onclick="CloseMenu">
+                    <NavLink href="/admin/pricing">
                         Pricing Manager
                     </NavLink>
-
-
                 }
 
-                <button @onclick="Logout">
+                <button type="button"
+                        @onclick="Logout">
                     Logout
                 </button>
 
@@ -74,93 +85,152 @@ else
 
 @code {
 
-    bool loaded;
-    bool menuOpen;
+    private bool loaded;
+    private bool menuOpen;
 
-    string displayName = "Account";
-    string firstLetter = "U";
-    string role = "";
+    private string displayName = "Account";
+    private string firstLetter = "U";
+    private string role = "";
 
-    bool IsAdminOrSuperAdmin =>
-        role == "Admin" || role == "SuperAdmin";
+    private bool IsAdminOrSuperAdmin =>
+        role == "Admin" ||
+        role == "SuperAdmin";
 
-    bool IsSuperAdmin =>
+    private bool IsSuperAdmin =>
         role == "SuperAdmin";
 
     protected override void OnInitialized()
     {
-        Auth.OnChange += RefreshUi;
+        Auth.OnChange += HandleAuthChanged;
+
+        Nav.LocationChanged += HandleLocationChanged;
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
     {
-        if (firstRender)
-        {
-            await LoadUser();
-            loaded = true;
-            StateHasChanged();
-        }
+        if (!firstRender)
+            return;
+
+        /*
+         * HeaderAuth يقرأ المعلومات فقط.
+         *
+         * ما عاد عنده Auth.SetUser نهائيًا.
+         */
+
+        await LoadUserInfo();
+
+        loaded = true;
+
+        StateHasChanged();
     }
 
-    async Task LoadUser()
+    private async Task LoadUserInfo()
     {
-        var token = await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
+        role =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userRole")
+            ?? "";
 
-        role = await JS.InvokeAsync<string>("localStorage.getItem", "userRole") ?? "";
+        var email =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userEmail");
 
-        var email = await JS.InvokeAsync<string>("localStorage.getItem", "userEmail");
-
-        var firstName = await JS.InvokeAsync<string>("localStorage.getItem", "firstName");
-
-        Auth.SetUser(!string.IsNullOrWhiteSpace(token), role);
+        var firstName =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "firstName");
 
         displayName =
             !string.IsNullOrWhiteSpace(firstName)
-            ? firstName
-            : !string.IsNullOrWhiteSpace(email)
-                ? email.Split('@')[0]
-                : "Account";
+                ? firstName
+                : !string.IsNullOrWhiteSpace(email)
+                    ? email.Split('@')[0]
+                    : "Account";
 
-        firstLetter = displayName.Substring(0, 1).ToUpper();
+        firstLetter =
+            string.IsNullOrWhiteSpace(displayName)
+                ? "U"
+                : displayName[..1].ToUpper();
     }
 
-    void ToggleMenu()
+    private void ToggleMenu()
     {
-        menuOpen = !menuOpen;
+        menuOpen =
+            !menuOpen;
     }
 
-    void CloseMenu()
+    private void HandleLocationChanged(
+        object? sender,
+        LocationChangedEventArgs e)
     {
-        menuOpen = false;
-    }
-
-    void RefreshUi()
-    {
-        _ = InvokeAsync(async () =>
+        _ = InvokeAsync(() =>
         {
-            await LoadUser();
-            loaded = true;
+            menuOpen = false;
+
             StateHasChanged();
         });
     }
 
-    async Task Logout()
+    private void HandleAuthChanged()
     {
-        await JS.InvokeVoidAsync("localStorage.removeItem", "authToken");
-        await JS.InvokeVoidAsync("localStorage.removeItem", "userRole");
-        await JS.InvokeVoidAsync("localStorage.removeItem", "userEmail");
-        await JS.InvokeVoidAsync("localStorage.removeItem", "firstName");
-        await JS.InvokeVoidAsync("localStorage.removeItem", "lastName");
+        /*
+         * بس نحدث المعلومات المعروضة.
+         *
+         * ممنوع Auth.SetUser هنا.
+         */
 
-        Auth.Logout();
+        _ = InvokeAsync(async () =>
+        {
+            await LoadUserInfo();
+
+            loaded = true;
+
+            StateHasChanged();
+        });
+    }
+
+    private async Task Logout()
+    {
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "authToken");
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "userRole");
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "userEmail");
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "firstName");
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "lastName");
+
+        role = "";
+
+        displayName = "Account";
+
+        firstLetter = "U";
 
         menuOpen = false;
 
-        Nav.NavigateTo("/", true);
+        Auth.Logout();
+
+        Nav.NavigateTo("/");
     }
 
     public void Dispose()
     {
-        Auth.OnChange -= RefreshUi;
+        Auth.OnChange -= HandleAuthChanged;
+
+        Nav.LocationChanged -= HandleLocationChanged;
     }
 }

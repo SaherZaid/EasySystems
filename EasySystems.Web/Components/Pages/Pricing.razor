@@ -8,12 +8,17 @@
 
     <section class="pricing-hero">
         <p class="eyebrow">EasySystems</p>
-        <h1>Simple pricing for growing businesses</h1>
+
+        <h1>
+            Simple pricing for growing businesses
+        </h1>
+
         <p>
             Choose the package that matches your business stage.
             Start small or launch a complete professional online store.
         </p>
     </section>
+
 
     @if (isLoading)
     {
@@ -31,27 +36,31 @@
     {
         <section class="pricing-grid">
 
-            @foreach (var package in packages)
+            @foreach (var package in packages.OrderBy(x => x.SortOrder))
             {
                 <article class="price-card @(package.IsFeatured ? "featured-price" : "")">
 
                     @if (package.ShowBadge &&
-                         !string.IsNullOrWhiteSpace(package.BadgeText))
+                   !string.IsNullOrWhiteSpace(package.BadgeText))
                     {
                         <span class="popular-badge">
                             @package.BadgeText
                         </span>
                     }
 
-                    <h3>@package.Name</h3>
+                    <h3>
+                        @package.Name
+                    </h3>
+
 
                     <div class="package-price-area">
 
                         @if (package.ShowOriginalPrice &&
-                             package.OriginalPrice.HasValue &&
-                             package.OriginalPrice.Value > package.Price)
+                       package.OriginalPrice.HasValue &&
+                       package.OriginalPrice.Value > package.Price)
                         {
                             <div class="old-price-wrap">
+
                                 <span class="old-price-label">
                                     Regular price
                                 </span>
@@ -60,8 +69,10 @@
                                     @package.OriginalPrice.Value.ToString("N0")
                                     @package.Currency
                                 </span>
+
                             </div>
                         }
+
 
                         <div class="current-price-pro">
 
@@ -75,27 +86,36 @@
 
                         </div>
 
+
                         @if (package.ShowDiscount &&
-                             package.OriginalPrice.HasValue &&
-                             package.OriginalPrice.Value > package.Price)
+                       package.OriginalPrice.HasValue &&
+                       package.OriginalPrice.Value > package.Price)
                         {
                             <div class="discount-offer-pro">
 
                                 <div class="discount-percent-pro">
-                                    <span>YOU SAVE</span>
+
+                                    <span>
+                                        YOU SAVE
+                                    </span>
 
                                     <strong>
                                         @GetDiscountPercentage(package)%
                                     </strong>
+
                                 </div>
 
                                 <div class="discount-saving-pro">
-                                    <span>Your saving</span>
+
+                                    <span>
+                                        Your saving
+                                    </span>
 
                                     <strong>
                                         @GetSavingAmount(package).ToString("N0")
                                         @package.Currency
                                     </strong>
+
                                 </div>
 
                             </div>
@@ -103,17 +123,25 @@
 
                     </div>
 
+
                     <p class="price-desc">
                         @package.Description
                     </p>
 
+
                     <ul>
+
                         @foreach (var feature in package.Features
-                            .OrderBy(x => x.SortOrder))
+                       .Where(x => x.IsVisible)
+                       .OrderBy(x => x.SortOrder))
                         {
-                            <li>✓ @feature.Text</li>
+                            <li>
+                                ✓ @feature.Text
+                            </li>
                         }
+
                     </ul>
+
 
                     <a href="@($"/create-store?package={Uri.EscapeDataString(package.Name)}")"
                        class="@(package.IsFeatured ? "price-btn-main" : "price-btn-light")">
@@ -128,147 +156,206 @@
         </section>
     }
 
-    <section class="pricing-compare">
 
-        <div class="section-heading">
-            <p class="eyebrow">Compare Plans</p>
-            <h2>Choose the right package for your growth</h2>
+    @if (!isLoading &&
+    packages.Any() &&
+    ComparisonLabels.Any())
+    {
+        <section class="pricing-compare">
 
-            <p class="compare-subtitle">
-                Every package is designed for a different business stage.
-                Start simple, grow bigger, or launch premium from day one.
-            </p>
-        </div>
+            <div class="section-heading">
 
-        <div class="compare-table pro-compare">
+                <p class="eyebrow">
+                    Compare Plans
+                </p>
 
-            <div class="compare-head">
-                <span>Feature</span>
-                <span>Starter</span>
-                <span>Business</span>
-                <span>Premium</span>
+                <h2>
+                    Choose the right package for your growth
+                </h2>
+
+                <p class="compare-subtitle">
+                    Every package is designed for a different business stage.
+                    Compare the details and choose the solution that fits you best.
+                </p>
+
             </div>
 
-            <div class="compare-row">
-                <span>Best For</span>
-                <span>New businesses</span>
-                <span>Growing stores</span>
-                <span>Established brands</span>
+
+            <div class="compare-table pro-compare"
+                 style="@GetComparisonGridStyle()">
+
+                <div class="compare-head">
+
+                    <span>
+                        Feature
+                    </span>
+
+                    @foreach (var package in packages.OrderBy(x => x.SortOrder))
+                    {
+                        <span>
+                            @package.Name
+                        </span>
+                    }
+
+                </div>
+
+
+                @foreach (var label in ComparisonLabels)
+                {
+                    <div class="compare-row">
+
+                        <span>
+                            @label
+                        </span>
+
+                        @foreach (var package in packages.OrderBy(x => x.SortOrder))
+                        {
+                            var comparisonFeature =
+                            package.Features
+                            .Where(x =>
+                            x.ShowInComparison &&
+                            !string.IsNullOrWhiteSpace(x.CompareLabel))
+                            .FirstOrDefault(x =>
+                            string.Equals(
+                            x.CompareLabel.Trim(),
+                            label,
+                            StringComparison.OrdinalIgnoreCase));
+
+                            <span>
+                                @(comparisonFeature is not null &&
+                                    !string.IsNullOrWhiteSpace(comparisonFeature.CompareValue)
+                                    ? comparisonFeature.CompareValue
+                                    : "—")
+                            </span>
+                        }
+
+                    </div>
+                }
+
             </div>
 
-            <div class="compare-row">
-                <span>Products</span>
-                <span>Up to 10</span>
-                <span>Up to 75</span>
-                <span>Unlimited</span>
+
+            <div class="compare-bottom-note">
+
+                @if (FeaturedPackage is not null)
+                {
+                    <text>
+                        Not sure which package fits you?
+                        Start with @FeaturedPackage.Name — our recommended solution.
+                    </text>
+                }
+                else
+                {
+                    <text>
+                        Not sure which package fits you?
+                        Compare the options above and choose the package that matches your needs.
+                    </text>
+                }
+
             </div>
 
-            <div class="compare-row">
-                <span>Design Quality</span>
-                <span>Modern</span>
-                <span>Professional</span>
-                <span>Premium Custom</span>
-            </div>
+        </section>
+    }
 
-            <div class="compare-row">
-                <span>Online Payments</span>
-                <span>—</span>
-                <span>✓ Included</span>
-                <span>✓ Included</span>
-            </div>
-
-            <div class="compare-row">
-                <span>Shipping Setup</span>
-                <span>Basic</span>
-                <span>Advanced</span>
-                <span>Advanced+</span>
-            </div>
-
-            <div class="compare-row">
-                <span>Languages</span>
-                <span>1</span>
-                <span>2</span>
-                <span>Unlimited</span>
-            </div>
-
-            <div class="compare-row">
-                <span>Speed Optimization</span>
-                <span>Standard</span>
-                <span>Good</span>
-                <span>High Performance</span>
-            </div>
-
-            <div class="compare-row">
-                <span>Support</span>
-                <span>Email</span>
-                <span>Priority</span>
-                <span>VIP Direct</span>
-            </div>
-
-            <div class="compare-row">
-                <span>Delivery Time</span>
-                <span>7 Days</span>
-                <span>14 Days</span>
-                <span>Custom Timeline</span>
-            </div>
-
-        </div>
-
-        <div class="compare-bottom-note">
-            Not sure which package fits you? Start with Business — our most popular solution.
-        </div>
-
-    </section>
 
     <section class="pricing-faq">
 
         <div class="section-heading">
-            <p class="eyebrow">FAQ</p>
-            <h2>Questions clients ask</h2>
+
+            <p class="eyebrow">
+                FAQ
+            </p>
+
+            <h2>
+                Questions clients ask
+            </h2>
+
         </div>
+
 
         <div class="faq-grid">
 
             <div>
-                <h3>Can I upgrade later?</h3>
-                <p>Yes. You can start small and upgrade anytime.</p>
+                <h3>
+                    Can I upgrade later?
+                </h3>
+
+                <p>
+                    Yes. You can start small and upgrade anytime.
+                </p>
             </div>
 
-            <div>
-                <h3>Do you help after launch?</h3>
-                <p>Yes, support options are available after delivery.</p>
-            </div>
 
             <div>
-                <h3>Can I request custom features?</h3>
-                <p>Yes, especially in Business and Premium plans.</p>
+                <h3>
+                    Do you help after launch?
+                </h3>
+
+                <p>
+                    Yes, support options are available after delivery.
+                </p>
             </div>
 
+
             <div>
-                <h3>How do we start?</h3>
-                <p>Choose a package and submit your request form.</p>
+                <h3>
+                    Can I request custom features?
+                </h3>
+
+                <p>
+                    Yes. Custom features can be discussed depending on your package and project requirements.
+                </p>
+            </div>
+
+
+            <div>
+                <h3>
+                    How do we start?
+                </h3>
+
+                <p>
+                    Choose a package and submit your request form.
+                </p>
             </div>
 
         </div>
 
     </section>
 
+
     <section class="pricing-cta">
 
-        <h2>Ready to launch your store?</h2>
+        <h2>
+            Ready to launch your store?
+        </h2>
 
         <p>
             Choose your package and send your request today.
         </p>
 
-        <a href="/create-store?package=Business"
-           class="price-btn-main">
-            Start Now
-        </a>
+        @if (FeaturedPackage is not null)
+        {
+            <a href="@($"/create-store?package={Uri.EscapeDataString(FeaturedPackage.Name)}")"
+               class="price-btn-main">
+
+                Start Now
+
+            </a>
+        }
+        else
+        {
+            <a href="/create-store"
+               class="price-btn-main">
+
+                Start Now
+
+            </a>
+        }
 
     </section>
 
 </div>
+
 
 @code {
 
@@ -276,10 +363,30 @@
 
     private List<PricingPackageVm> packages = new();
 
+
+    private PricingPackageVm? FeaturedPackage =>
+        packages
+            .OrderBy(x => x.SortOrder)
+            .FirstOrDefault(x => x.IsFeatured);
+
+
+    private List<string> ComparisonLabels =>
+        packages
+            .SelectMany(x => x.Features)
+            .Where(x =>
+                x.ShowInComparison &&
+                !string.IsNullOrWhiteSpace(x.CompareLabel))
+            .OrderBy(x => x.SortOrder)
+            .Select(x => x.CompareLabel.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+
     protected override async Task OnInitializedAsync()
     {
         await LoadPackages();
     }
+
 
     private async Task LoadPackages()
     {
@@ -291,7 +398,11 @@
                 await Http.GetFromJsonAsync<List<PricingPackageVm>>(
                     "https://localhost:7066/api/Pricing");
 
-            packages = result ?? new();
+            packages =
+                result?
+                    .OrderBy(x => x.SortOrder)
+                    .ToList()
+                ?? new();
         }
         catch
         {
@@ -301,7 +412,19 @@
         isLoading = false;
     }
 
-    private int GetDiscountPercentage(PricingPackageVm package)
+
+    private string GetComparisonGridStyle()
+    {
+        var columnCount =
+            packages.Count + 1;
+
+        return
+            $"--compare-columns:{columnCount};";
+    }
+
+
+    private int GetDiscountPercentage(
+        PricingPackageVm package)
     {
         if (!package.OriginalPrice.HasValue ||
             package.OriginalPrice.Value <= 0 ||
@@ -311,13 +434,18 @@
         }
 
         var discount =
-            ((package.OriginalPrice.Value - package.Price)
-            / package.OriginalPrice.Value) * 100;
+            ((package.OriginalPrice.Value -
+              package.Price)
+             /
+             package.OriginalPrice.Value)
+            * 100;
 
         return (int)Math.Round(discount);
     }
 
-    private decimal GetSavingAmount(PricingPackageVm package)
+
+    private decimal GetSavingAmount(
+        PricingPackageVm package)
     {
         if (!package.OriginalPrice.HasValue ||
             package.OriginalPrice.Value <= package.Price)
@@ -325,8 +453,11 @@
             return 0;
         }
 
-        return package.OriginalPrice.Value - package.Price;
+        return
+            package.OriginalPrice.Value -
+            package.Price;
     }
+
 
     public class PricingPackageVm
     {
@@ -356,8 +487,10 @@
 
         public int SortOrder { get; set; }
 
-        public List<PricingFeatureVm> Features { get; set; } = new();
+        public List<PricingFeatureVm> Features { get; set; } =
+            new();
     }
+
 
     public class PricingFeatureVm
     {
@@ -368,5 +501,12 @@
         public bool IsVisible { get; set; }
 
         public int SortOrder { get; set; }
+
+
+        public string CompareLabel { get; set; } = "";
+
+        public string CompareValue { get; set; } = "";
+
+        public bool ShowInComparison { get; set; }
     }
 }

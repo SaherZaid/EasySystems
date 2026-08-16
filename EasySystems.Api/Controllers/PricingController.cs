@@ -17,7 +17,10 @@ public class PricingController : ControllerBase
         _dbContext = dbContext;
     }
 
+    // =========================================================
     // PUBLIC
+    // =========================================================
+
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> GetPackages()
@@ -49,7 +52,11 @@ public class PricingController : ControllerBase
                         f.Id,
                         f.Text,
                         f.IsVisible,
-                        f.SortOrder
+                        f.SortOrder,
+
+                        f.CompareLabel,
+                        f.CompareValue,
+                        f.ShowInComparison
                     })
                     .ToList()
             })
@@ -58,7 +65,10 @@ public class PricingController : ControllerBase
         return Ok(packages);
     }
 
+    // =========================================================
     // ADMIN
+    // =========================================================
+
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpGet("admin")]
     public async Task<IActionResult> GetAdminPackages()
@@ -89,7 +99,11 @@ public class PricingController : ControllerBase
                         f.Id,
                         f.Text,
                         f.IsVisible,
-                        f.SortOrder
+                        f.SortOrder,
+
+                        f.CompareLabel,
+                        f.CompareValue,
+                        f.ShowInComparison
                     })
                     .ToList()
             })
@@ -97,6 +111,10 @@ public class PricingController : ControllerBase
 
         return Ok(packages);
     }
+
+    // =========================================================
+    // UPDATE PACKAGE
+    // =========================================================
 
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpPut("{id:int}")]
@@ -112,16 +130,23 @@ public class PricingController : ControllerBase
 
         package.Name = request.Name;
         package.Description = request.Description;
+
         package.Price = request.Price;
         package.OriginalPrice = request.OriginalPrice;
+
         package.Currency = request.Currency;
+
         package.IsVisible = request.IsVisible;
         package.IsFeatured = request.IsFeatured;
+
         package.ShowOriginalPrice = request.ShowOriginalPrice;
         package.ShowDiscount = request.ShowDiscount;
+
         package.BadgeText = request.BadgeText;
         package.ShowBadge = request.ShowBadge;
+
         package.ButtonText = request.ButtonText;
+
         package.SortOrder = request.SortOrder;
 
         await _dbContext.SaveChangesAsync();
@@ -132,6 +157,10 @@ public class PricingController : ControllerBase
         });
     }
 
+    // =========================================================
+    // CREATE PACKAGE
+    // =========================================================
+
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpPost]
     public async Task<IActionResult> CreatePackage(
@@ -141,16 +170,23 @@ public class PricingController : ControllerBase
         {
             Name = request.Name,
             Description = request.Description,
+
             Price = request.Price,
             OriginalPrice = request.OriginalPrice,
+
             Currency = request.Currency,
+
             IsVisible = request.IsVisible,
             IsFeatured = request.IsFeatured,
+
             ShowOriginalPrice = request.ShowOriginalPrice,
             ShowDiscount = request.ShowDiscount,
+
             BadgeText = request.BadgeText,
             ShowBadge = request.ShowBadge,
+
             ButtonText = request.ButtonText,
+
             SortOrder = request.SortOrder
         };
 
@@ -164,6 +200,10 @@ public class PricingController : ControllerBase
             package.Id
         });
     }
+
+    // =========================================================
+    // DELETE PACKAGE
+    // =========================================================
 
     [Authorize(Roles = "SuperAdmin")]
     [HttpDelete("{id:int}")]
@@ -186,7 +226,9 @@ public class PricingController : ControllerBase
         });
     }
 
+    // =========================================================
     // FEATURES
+    // =========================================================
 
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpPost("{packageId:int}/features")]
@@ -203,9 +245,18 @@ public class PricingController : ControllerBase
         var feature = new PricingPackageFeature
         {
             PricingPackageId = packageId,
+
             Text = request.Text,
+
             IsVisible = request.IsVisible,
-            SortOrder = request.SortOrder
+
+            SortOrder = request.SortOrder,
+
+            CompareLabel = request.CompareLabel,
+
+            CompareValue = request.CompareValue,
+
+            ShowInComparison = request.ShowInComparison
         };
 
         _dbContext.PricingPackageFeatures.Add(feature);
@@ -215,9 +266,22 @@ public class PricingController : ControllerBase
         return Ok(new
         {
             message = "Feature added successfully.",
-            feature.Id
+
+            feature.Id,
+
+            feature.Text,
+
+            feature.CompareLabel,
+
+            feature.CompareValue,
+
+            feature.ShowInComparison
         });
     }
+
+    // =========================================================
+    // UPDATE FEATURE
+    // =========================================================
 
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpPut("features/{featureId:int}")]
@@ -232,16 +296,38 @@ public class PricingController : ControllerBase
             return NotFound("Feature not found.");
 
         feature.Text = request.Text;
+
         feature.IsVisible = request.IsVisible;
+
         feature.SortOrder = request.SortOrder;
+
+        feature.CompareLabel = request.CompareLabel;
+
+        feature.CompareValue = request.CompareValue;
+
+        feature.ShowInComparison = request.ShowInComparison;
 
         await _dbContext.SaveChangesAsync();
 
         return Ok(new
         {
-            message = "Feature updated successfully."
+            message = "Feature updated successfully.",
+
+            feature.Id,
+
+            feature.Text,
+
+            feature.CompareLabel,
+
+            feature.CompareValue,
+
+            feature.ShowInComparison
         });
     }
+
+    // =========================================================
+    // DELETE FEATURE
+    // =========================================================
 
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpDelete("features/{featureId:int}")]
@@ -263,23 +349,32 @@ public class PricingController : ControllerBase
         });
     }
 
+    // =========================================================
+    // DTOs
+    // =========================================================
+
     public class UpdatePricingPackageRequest
     {
         public string Name { get; set; } = "";
+
         public string Description { get; set; } = "";
 
         public decimal Price { get; set; }
+
         public decimal? OriginalPrice { get; set; }
 
         public string Currency { get; set; } = "kr";
 
         public bool IsVisible { get; set; }
+
         public bool IsFeatured { get; set; }
 
         public bool ShowOriginalPrice { get; set; }
+
         public bool ShowDiscount { get; set; }
 
         public string BadgeText { get; set; } = "";
+
         public bool ShowBadge { get; set; }
 
         public string ButtonText { get; set; } = "";
@@ -290,23 +385,29 @@ public class PricingController : ControllerBase
     public class CreatePricingPackageRequest
     {
         public string Name { get; set; } = "";
+
         public string Description { get; set; } = "";
 
         public decimal Price { get; set; }
+
         public decimal? OriginalPrice { get; set; }
 
         public string Currency { get; set; } = "kr";
 
         public bool IsVisible { get; set; } = true;
+
         public bool IsFeatured { get; set; }
 
         public bool ShowOriginalPrice { get; set; }
+
         public bool ShowDiscount { get; set; }
 
         public string BadgeText { get; set; } = "";
+
         public bool ShowBadge { get; set; }
 
-        public string ButtonText { get; set; } = "Choose Package";
+        public string ButtonText { get; set; } =
+            "Choose Package";
 
         public int SortOrder { get; set; }
     }
@@ -318,6 +419,12 @@ public class PricingController : ControllerBase
         public bool IsVisible { get; set; } = true;
 
         public int SortOrder { get; set; }
+
+        public string CompareLabel { get; set; } = "";
+
+        public string CompareValue { get; set; } = "";
+
+        public bool ShowInComparison { get; set; } = true;
     }
 
     public class UpdatePricingFeatureRequest
@@ -327,5 +434,11 @@ public class PricingController : ControllerBase
         public bool IsVisible { get; set; }
 
         public int SortOrder { get; set; }
+
+        public string CompareLabel { get; set; } = "";
+
+        public string CompareValue { get; set; } = "";
+
+        public bool ShowInComparison { get; set; }
     }
 }
