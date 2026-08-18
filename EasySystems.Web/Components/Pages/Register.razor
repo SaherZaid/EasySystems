@@ -1,51 +1,104 @@
 ﻿@page "/register"
 @rendermode InteractiveServer
+
 @inject HttpClient Http
 @inject NavigationManager Nav
+@inject EasySystems.Web.Services.TranslationService T
 
-<PageTitle>Create Account</PageTitle>
+<PageTitle>@T["Register.PageTitle"]</PageTitle>
 
 <div class="auth-page">
 
     <section class="auth-card">
 
         <div class="auth-left">
-            <p class="eyebrow">EasySystems</p>
-            <h1>Create your account</h1>
-            <p>
-                Join EasySystems and request your online store, track progress,
-                and manage everything in one place.
+
+            <p class="eyebrow">
+                EasySystems
             </p>
 
+            <h1>
+                @T["Register.Hero.Title"]
+            </h1>
+
+            <p>
+                @T["Register.Hero.Text"]
+            </p>
+
+
             <ul>
-                <li>✓ Track store requests</li>
-                <li>✓ Fast login with email code</li>
-                <li>✓ Dashboard access</li>
-                <li>✓ Professional support</li>
+
+                <li>
+                    ✓ @T["Register.Feature.Track"]
+                </li>
+
+                <li>
+                    ✓ @T["Register.Feature.FastLogin"]
+                </li>
+
+                <li>
+                    ✓ @T["Register.Feature.Dashboard"]
+                </li>
+
+                <li>
+                    ✓ @T["Register.Feature.Support"]
+                </li>
+
             </ul>
+
         </div>
+
 
         <div class="auth-right">
 
-            <h2>Register</h2>
+            <h2>
+                @T["Register.Title"]
+            </h2>
 
-            <input @bind="model.FirstName" placeholder="First name" />
-            <input @bind="model.LastName" placeholder="Last name" />
-            <input @bind="model.Email" placeholder="Email address" />
-            <input @bind="model.PhoneNumber" placeholder="Phone number" />
 
-            <button class="auth-btn" @onclick="SubmitRegister" disabled="@isLoading">
-                @(isLoading ? "Creating account..." : "Create account")
+            <input @bind="model.FirstName"
+                   placeholder="@T["Register.FirstName"]" />
+
+
+            <input @bind="model.LastName"
+                   placeholder="@T["Register.LastName"]" />
+
+
+            <input @bind="model.Email"
+                   placeholder="@T["Register.Email"]" />
+
+
+            <input @bind="model.PhoneNumber"
+                   placeholder="@T["Register.Phone"]" />
+
+
+            <button class="auth-btn"
+                    @onclick="SubmitRegister"
+                    disabled="@isLoading">
+
+                @(isLoading
+                    ? T["Register.Creating"]
+                    : T["Register.Create"])
+
             </button>
+
 
             @if (!string.IsNullOrWhiteSpace(message))
             {
-                <p class="auth-message">@message</p>
+                <p class="auth-message">
+                    @message
+                </p>
             }
 
+
             <p class="auth-link">
-                Already have an account?
-                <NavLink href="/login">Login</NavLink>
+
+                @T["Register.AlreadyAccount"]
+
+                <NavLink href="/login">
+                    @T["Register.Login"]
+                </NavLink>
+
             </p>
 
         </div>
@@ -54,51 +107,85 @@
 
 </div>
 
-@code {
-    private string message = "";
-    private bool isLoading = false;
 
-    private RegisterModel model = new();
+@code {
+
+    private string message = "";
+
+    private bool isLoading;
+
+
+    private RegisterModel model =
+        new();
+
 
     private async Task SubmitRegister()
     {
         message = "";
+
 
         if (string.IsNullOrWhiteSpace(model.FirstName) ||
             string.IsNullOrWhiteSpace(model.LastName) ||
             string.IsNullOrWhiteSpace(model.Email) ||
             string.IsNullOrWhiteSpace(model.PhoneNumber))
         {
-            message = "Please complete all fields.";
+            message =
+                T["Register.Error.Required"];
+
             return;
         }
 
+
         isLoading = true;
 
-        var response = await Http.PostAsJsonAsync(
-            "https://localhost:7066/api/Auth/register",
-            model);
 
-        isLoading = false;
-
-        if (response.IsSuccessStatusCode)
+        try
         {
-            message = "Account created successfully. You can login now.";
+            var response =
+                await Http.PostAsJsonAsync(
+                    "https://localhost:7066/api/Auth/register",
+                    model);
 
-            await Task.Delay(700);
-            Nav.NavigateTo("/login");
+
+            if (response.IsSuccessStatusCode)
+            {
+                message =
+                    T["Register.Success"];
+
+
+                await Task.Delay(700);
+
+
+                Nav.NavigateTo(
+                    "/login");
+            }
+            else
+            {
+                message =
+                    await response.Content
+                        .ReadAsStringAsync();
+            }
         }
-        else
+        catch
         {
-            message = await response.Content.ReadAsStringAsync();
+            message =
+                T["Register.Error.Server"];
+        }
+        finally
+        {
+            isLoading = false;
         }
     }
+
 
     public class RegisterModel
     {
         public string FirstName { get; set; } = "";
+
         public string LastName { get; set; } = "";
+
         public string Email { get; set; } = "";
+
         public string PhoneNumber { get; set; } = "";
     }
 }

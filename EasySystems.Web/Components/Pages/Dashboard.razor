@@ -1,58 +1,142 @@
 ﻿@page "/dashboard"
 @rendermode InteractiveServer
+
 @inject HttpClient Http
 @inject IJSRuntime JS
 @inject NavigationManager Nav
+@inject EasySystems.Web.Services.TranslationService T
 
-<PageTitle>Dashboard</PageTitle>
+<PageTitle>@T["Dashboard.PageTitle"]</PageTitle>
 
 <div class="customer-dashboard">
 
     <section class="dashboard-hero-pro">
 
         <div>
-            <p class="eyebrow">Customer Dashboard</p>
-            <h1>Welcome back</h1>
-            <p>Track your projects, progress, and next steps.</p>
+
+            <p class="eyebrow">
+                @T["Dashboard.Eyebrow"]
+            </p>
+
+            <h1>
+                @T["Dashboard.Welcome"]
+            </h1>
+
+            <p>
+                @T["Dashboard.Hero.Text"]
+            </p>
+
         </div>
 
-        <NavLink href="/create-store" class="dashboard-cta">
-            Create new request
+
+        <NavLink href="/create-store"
+                 class="dashboard-cta">
+
+            @T["Dashboard.CreateRequest"]
+
         </NavLink>
 
     </section>
 
+
     @if (!string.IsNullOrWhiteSpace(message))
     {
-        <div class="admin-message">@message</div>
+        <div class="admin-message">
+            @message
+        </div>
     }
 
+
     <section class="dashboard-stats">
-        <div><span>@requests.Count</span><p>Total</p></div>
-        <div><span>@requests.Count(x => x.Status == "Pending")</span><p>Pending</p></div>
-        <div><span>@requests.Count(x => x.Status == "In Progress")</span><p>In Progress</p></div>
-        <div><span>@requests.Count(x => x.Status == "Completed")</span><p>Completed</p></div>
+
+        <div>
+
+            <span>
+                @requests.Count
+            </span>
+
+            <p>
+                @T["Dashboard.Stats.Total"]
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                @requests.Count(x => x.Status == "Pending")
+            </span>
+
+            <p>
+                @T["Dashboard.Status.Pending"]
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                @requests.Count(x => x.Status == "In Progress")
+            </span>
+
+            <p>
+                @T["Dashboard.Status.InProgress"]
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                @requests.Count(x => x.Status == "Completed")
+            </span>
+
+            <p>
+                @T["Dashboard.Status.Completed"]
+            </p>
+
+        </div>
+
     </section>
+
 
     <section class="dashboard-content-grid">
 
         <div class="dashboard-main-panel">
 
-            <h2>Your Projects</h2>
+            <h2>
+                @T["Dashboard.Projects.Title"]
+            </h2>
+
 
             @if (isLoading)
             {
-                <div class="admin-message">Loading requests...</div>
+                <div class="admin-message">
+                    @T["Dashboard.Loading"]
+                </div>
             }
             else if (!requests.Any())
             {
                 <div class="empty-dashboard">
-                    <h2>No requests yet</h2>
-                    <p>Create your first store request.</p>
 
-                    <NavLink href="/create-store" class="dashboard-cta">
-                        Start now
+                    <h2>
+                        @T["Dashboard.Empty.Title"]
+                    </h2>
+
+                    <p>
+                        @T["Dashboard.Empty.Text"]
+                    </p>
+
+                    <NavLink href="/create-store"
+                             class="dashboard-cta">
+
+                        @T["Dashboard.Empty.Button"]
+
                     </NavLink>
+
                 </div>
             }
             else
@@ -64,35 +148,60 @@
                         <div class="project-card-top">
 
                             <div>
+
                                 <span class="status-pill @GetStatusClass(request.Status)">
-                                    @request.Status
+                                    @GetTranslatedStatus(request.Status)
                                 </span>
 
-                                <h3>@request.StoreName</h3>
-                                <p>@request.BusinessType</p>
+                                <h3>
+                                    @request.StoreName
+                                </h3>
+
+                                <p>
+                                    @request.BusinessType
+                                </p>
+
                             </div>
 
+
                             <div class="package-badge">
-                                @request.PackageName
+                                @GetTranslatedPackageName(request)
                             </div>
 
                         </div>
+
 
                         <div class="progress-timeline">
 
                             @foreach (var step in statusSteps)
                             {
                                 <div class="timeline-step @(IsStepActive(request.Status, step) ? "active" : "")">
-                                    <div class="timeline-dot"></div>
-                                    <span>@step</span>
+
+                                    <div class="timeline-dot">
+                                    </div>
+
+                                    <span>
+                                        @GetTranslatedStatus(step)
+                                    </span>
+
                                 </div>
                             }
 
                         </div>
 
+
                         <div class="project-footer-pro">
-                            <span>@request.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd")</span>
-                            <span>#@request.Id</span>
+
+                            <span>
+                                @request.CreatedAtUtc
+                                .ToLocalTime()
+                                .ToString("yyyy-MM-dd")
+                            </span>
+
+                            <span>
+                                #@request.Id
+                            </span>
+
                         </div>
 
                     </article>
@@ -101,23 +210,50 @@
 
         </div>
 
+
         <aside class="dashboard-side-panel">
 
-            <h2>Next Steps</h2>
+            <h2>
+                @T["Dashboard.NextSteps.Title"]
+            </h2>
+
 
             <div class="next-step-box">
-                <strong>1. Review</strong>
-                <p>We review your request details.</p>
+
+                <strong>
+                    @T["Dashboard.NextSteps.Review.Title"]
+                </strong>
+
+                <p>
+                    @T["Dashboard.NextSteps.Review.Text"]
+                </p>
+
             </div>
 
-            <div class="next-step-box">
-                <strong>2. Contact</strong>
-                <p>You receive email updates.</p>
-            </div>
 
             <div class="next-step-box">
-                <strong>3. Build</strong>
-                <p>We begin creating your project.</p>
+
+                <strong>
+                    @T["Dashboard.NextSteps.Contact.Title"]
+                </strong>
+
+                <p>
+                    @T["Dashboard.NextSteps.Contact.Text"]
+                </p>
+
+            </div>
+
+
+            <div class="next-step-box">
+
+                <strong>
+                    @T["Dashboard.NextSteps.Build.Title"]
+                </strong>
+
+                <p>
+                    @T["Dashboard.NextSteps.Build.Text"]
+                </p>
+
             </div>
 
         </aside>
@@ -126,12 +262,17 @@
 
 </div>
 
+
 @code {
 
     private string message = "";
+
     private bool isLoading = true;
 
-    private List<MyStoreRequestViewModel> requests = new();
+
+    private List<MyStoreRequestViewModel> requests =
+        new();
+
 
     private readonly string[] statusSteps =
     {
@@ -142,82 +283,219 @@
         "Completed"
     };
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
     {
-        if (firstRender)
-        {
-            await LoadMyRequests();
-            StateHasChanged();
-        }
+        if (!firstRender)
+            return;
+
+        await LoadMyRequests();
+
+        StateHasChanged();
     }
+
 
     private async Task LoadMyRequests()
     {
-        var token = await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
+        var token =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "authToken");
+
 
         if (string.IsNullOrWhiteSpace(token))
         {
             Nav.NavigateTo("/login");
+
             return;
         }
 
-        using var req = new HttpRequestMessage(
-            HttpMethod.Get,
-            "https://localhost:7066/api/StoreRequests/my");
+
+        using var req =
+            new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://localhost:7066/api/StoreRequests/my");
+
 
         req.Headers.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer",
+                token);
 
-        var response = await Http.SendAsync(req);
 
-        if (response.IsSuccessStatusCode)
+        try
         {
-            var result =
-                await response.Content.ReadFromJsonAsync<List<MyStoreRequestViewModel>>();
+            var response =
+                await Http.SendAsync(req);
 
-            requests = result ?? new();
-            message = "";
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result =
+                    await response.Content
+                        .ReadFromJsonAsync<List<MyStoreRequestViewModel>>();
+
+
+                requests =
+                    result ?? new();
+
+
+                message = "";
+            }
+            else
+            {
+                message =
+                    T["Dashboard.Error.Load"];
+            }
         }
-        else
+        catch
         {
-            message = "Could not load requests.";
+            message =
+                T["Dashboard.Error.Server"];
         }
-
-        isLoading = false;
+        finally
+        {
+            isLoading = false;
+        }
     }
 
-    private bool IsStepActive(string currentStatus, string step)
+
+    private string GetTranslatedPackageName(
+        MyStoreRequestViewModel request)
     {
-        var currentIndex = Array.IndexOf(statusSteps, currentStatus);
-        var stepIndex = Array.IndexOf(statusSteps, step);
+        if (T.CurrentLanguage == "ar" &&
+            !string.IsNullOrWhiteSpace(request.PackageNameAr))
+        {
+            return request.PackageNameAr;
+        }
+
+
+        if (T.CurrentLanguage == "sv" &&
+            !string.IsNullOrWhiteSpace(request.PackageNameSv))
+        {
+            return request.PackageNameSv;
+        }
+
+
+        return request.PackageName;
+    }
+
+
+    private string GetTranslatedStatus(
+        string status)
+    {
+        return status switch
+        {
+            "Pending" =>
+                T["Dashboard.Status.Pending"],
+
+            "In Review" =>
+                T["Dashboard.Status.InReview"],
+
+            "Approved" =>
+                T["Dashboard.Status.Approved"],
+
+            "In Progress" =>
+                T["Dashboard.Status.InProgress"],
+
+            "Completed" =>
+                T["Dashboard.Status.Completed"],
+
+            "Rejected" =>
+                T["Dashboard.Status.Rejected"],
+
+            _ =>
+                status
+        };
+    }
+
+
+    private bool IsStepActive(
+        string currentStatus,
+        string step)
+    {
+        var currentIndex =
+            Array.IndexOf(
+                statusSteps,
+                currentStatus);
+
+
+        var stepIndex =
+            Array.IndexOf(
+                statusSteps,
+                step);
+
 
         if (currentStatus == "Rejected")
             return step == "Pending";
 
-        return currentIndex >= stepIndex && currentIndex >= 0;
+
+        return
+            currentIndex >= stepIndex &&
+            currentIndex >= 0;
     }
 
-    private string GetStatusClass(string status)
+
+    private string GetStatusClass(
+        string status)
     {
         return status switch
         {
-            "Pending" => "status-pending",
-            "In Review" => "status-review",
-            "Approved" => "status-approved",
-            "In Progress" => "status-progress",
-            "Completed" => "status-completed",
-            "Rejected" => "status-rejected",
-            _ => "status-pending"
+            "Pending" =>
+                "status-pending",
+
+            "In Review" =>
+                "status-review",
+
+            "Approved" =>
+                "status-approved",
+
+            "In Progress" =>
+                "status-progress",
+
+            "Completed" =>
+                "status-completed",
+
+            "Rejected" =>
+                "status-rejected",
+
+            _ =>
+                "status-pending"
         };
     }
+
 
     public class MyStoreRequestViewModel
     {
         public int Id { get; set; }
+
         public string StoreName { get; set; } = "";
+
         public string BusinessType { get; set; } = "";
+
+
+        public int? PricingPackageId { get; set; }
+
+
         public string PackageName { get; set; } = "";
+
+        public string PackageNameSv { get; set; } = "";
+
+        public string PackageNameAr { get; set; } = "";
+
+
+        public decimal PackagePrice { get; set; }
+
+        public decimal? OriginalPackagePrice { get; set; }
+
+        public int? DiscountPercentage { get; set; }
+
+        public string PackageCurrency { get; set; } = "kr";
+
+
         public string Status { get; set; } = "";
+
         public DateTime CreatedAtUtc { get; set; }
     }
 }

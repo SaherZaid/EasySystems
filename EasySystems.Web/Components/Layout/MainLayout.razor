@@ -1,241 +1,556 @@
 ﻿@inherits LayoutComponentBase
+
 @using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.Extensions.Localization
+
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 @inject EasySystems.Web.Services.AuthStateService Auth
+@inject EasySystems.Web.Services.TranslationService T
+@inject IStringLocalizer<EasySystems.Web.SharedResource> L
+
 @implements IDisposable
 
-<header class="site-header">
 
-    <NavLink href="/" class="brand" Match="NavLinkMatch.All">
-        <span class="brand-icon">E</span>
-        <span>EasySystems</span>
-    </NavLink>
+<div class="app-language-root"
+     lang="@CurrentLanguage"
+     dir="@CurrentDirection">
 
-    <button class="mobile-menu-btn"
-            type="button"
-            @onclick="ToggleMobileMenu"
-            aria-label="Toggle menu">
+    <header class="site-header">
 
-        @(mobileMenuOpen ? "×" : "☰")
+        <NavLink href="/"
+                 class="brand"
+                 Match="NavLinkMatch.All">
 
-    </button>
+            <span class="brand-icon">E</span>
+            <span>EasySystems</span>
 
-    <nav class="main-nav">
-
-        <NavLink href="/" Match="NavLinkMatch.All">
-            Home
         </NavLink>
 
-        <NavLink href="/create-store">
-            Create Store
-        </NavLink>
 
-        <NavLink href="/dashboard">
-            My Projects
-        </NavLink>
+        <button class="mobile-menu-btn"
+                type="button"
+                @onclick="ToggleMobileMenu"
+                aria-label="Toggle menu">
 
-        <NavLink href="/pricing">
-            Pricing
-        </NavLink>
+            @(mobileMenuOpen ? "×" : "☰")
 
-        <NavLink href="/about">
-            About
-        </NavLink>
+        </button>
 
-        <NavLink href="/faq">
-            FAQ
-        </NavLink>
 
-        <NavLink href="/contact">
-            Contact
-        </NavLink>
-
-    </nav>
-
-    <div class="header-actions desktop-actions">
-
-        <HeaderAuth />
-
-        <NavLink href="/create-store"
-                 class="header-cta">
-            Start Now
-        </NavLink>
-
-    </div>
-
-</header>
-
-@if (mobileMenuOpen)
-{
-    <div class="mobile-menu-panel">
-
-        <div class="mobile-links">
+        <nav class="main-nav">
 
             <NavLink href="/"
                      Match="NavLinkMatch.All">
-                Home
+
+                @L["Home"]
+
             </NavLink>
+
 
             <NavLink href="/create-store">
-                Create Store
+
+                @L["CreateStore"]
+
             </NavLink>
+
 
             <NavLink href="/dashboard">
-                My Projects
+
+                @L["MyProjects"]
+
             </NavLink>
+
 
             <NavLink href="/pricing">
-                Pricing
+
+                @L["Pricing"]
+
             </NavLink>
+
 
             <NavLink href="/about">
-                About
+
+                @L["About"]
+
             </NavLink>
+
 
             <NavLink href="/faq">
-                FAQ
+
+                @L["FAQ"]
+
             </NavLink>
+
 
             <NavLink href="/contact">
-                Contact
+
+                @L["Contact"]
+
             </NavLink>
 
-        </div>
+        </nav>
 
-        <div class="mobile-menu-separator"></div>
 
-        @if (!authLoaded)
-        {
-            <div class="mobile-account-loading">
-                Loading account...
-            </div>
-        }
-        else if (!Auth.IsLoggedIn)
-        {
-            <NavLink href="/login"
-                     class="mobile-login-link">
-                Login
-            </NavLink>
-        }
-        else
-        {
-            <div class="mobile-account">
+        <div class="header-actions desktop-actions">
+
+            <div class="language-menu">
 
                 <button type="button"
-                        class="mobile-account-button"
-                        @onclick="ToggleAccountMenu">
+                        class="language-menu-button"
+                        @onclick="ToggleLanguageMenu">
 
-                    <div class="mobile-account-left">
+                    <span class="language-icon">
+                        🌐
+                    </span>
 
-                        <span class="mobile-account-avatar">
-                            @firstLetter
-                        </span>
+                    <span>
+                        @CurrentLanguageShort
+                    </span>
 
-                        <div class="mobile-account-text">
-
-                            <strong>
-                                @displayName
-                            </strong>
-
-                            <span>
-                                @GetRoleDisplayName()
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <span class="mobile-account-arrow">
-                        @(mobileAccountOpen ? "▲" : "▼")
+                    <span class="language-arrow">
+                        ▾
                     </span>
 
                 </button>
 
-                @if (mobileAccountOpen)
+
+                @if (languageMenuOpen)
                 {
-                    <div class="mobile-account-menu">
-
-                        <NavLink href="/dashboard">
-                            My Projects
-                        </NavLink>
-
-                        <NavLink href="/profile">
-                            Profile
-                        </NavLink>
-
-                        @if (IsAdminOrSuperAdmin)
-                        {
-                            <NavLink href="/admin/requests">
-                                Admin Panel
-                            </NavLink>
-
-                            <NavLink href="/admin/leads">
-                                Inbox
-                            </NavLink>
-                        }
-
-                        @if (IsSuperAdmin)
-                        {
-                            <NavLink href="/admin/users">
-                                Users & Roles
-                            </NavLink>
-
-                            <NavLink href="/admin/pricing">
-                                Pricing Manager
-                            </NavLink>
-                        }
+                    <div class="language-dropdown">
 
                         <button type="button"
-                                class="mobile-logout"
-                                @onclick="Logout">
-                            Logout
+                                class="language-dropdown-item @(CurrentLanguage == "en" ? "active" : "")"
+                                @onclick='() => ChangeLanguage("en")'>
+
+                            <span class="language-code">
+                                EN
+                            </span>
+
+                            <div>
+                                <strong>
+                                    English
+                                </strong>
+
+                                <small>
+                                    English
+                                </small>
+                            </div>
+
+
+                            @if (CurrentLanguage == "en")
+                            {
+                                <span class="language-selected">
+                                    ✓
+                                </span>
+                            }
+
+                        </button>
+
+
+                        <button type="button"
+                                class="language-dropdown-item @(CurrentLanguage == "sv" ? "active" : "")"
+                                @onclick='() => ChangeLanguage("sv")'>
+
+                            <span class="language-code">
+                                SV
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Svenska
+                                </strong>
+
+                                <small>
+                                    Swedish
+                                </small>
+                            </div>
+
+
+                            @if (CurrentLanguage == "sv")
+                            {
+                                <span class="language-selected">
+                                    ✓
+                                </span>
+                            }
+
+                        </button>
+
+
+                        <button type="button"
+                                class="language-dropdown-item @(CurrentLanguage == "ar" ? "active" : "")"
+                                @onclick='() => ChangeLanguage("ar")'>
+
+                            <span class="language-code">
+                                AR
+                            </span>
+
+                            <div>
+                                <strong>
+                                    العربية
+                                </strong>
+
+                                <small>
+                                    Arabic
+                                </small>
+                            </div>
+
+
+                            @if (CurrentLanguage == "ar")
+                            {
+                                <span class="language-selected">
+                                    ✓
+                                </span>
+                            }
+
                         </button>
 
                     </div>
                 }
 
             </div>
-        }
 
-        <NavLink href="/create-store"
-                 class="mobile-cta">
-            Start Now
-        </NavLink>
 
-    </div>
-}
+            <HeaderAuth />
 
-<main>
-    @Body
-</main>
 
-<SiteFooter />
+            <NavLink href="/create-store"
+                     class="header-cta">
+
+                @L["StartNow"]
+
+            </NavLink>
+
+        </div>
+
+    </header>
+
+
+    @if (mobileMenuOpen)
+    {
+        <div class="mobile-menu-panel">
+
+            <div class="mobile-links">
+
+                <NavLink href="/"
+                         Match="NavLinkMatch.All">
+
+                    @L["Home"]
+
+                </NavLink>
+
+
+                <NavLink href="/create-store">
+
+                    @L["CreateStore"]
+
+                </NavLink>
+
+
+                <NavLink href="/dashboard">
+
+                    @L["MyProjects"]
+
+                </NavLink>
+
+
+                <NavLink href="/pricing">
+
+                    @L["Pricing"]
+
+                </NavLink>
+
+
+                <NavLink href="/about">
+
+                    @L["About"]
+
+                </NavLink>
+
+
+                <NavLink href="/faq">
+
+                    @L["FAQ"]
+
+                </NavLink>
+
+
+                <NavLink href="/contact">
+
+                    @L["Contact"]
+
+                </NavLink>
+
+            </div>
+
+
+            <div class="mobile-menu-separator"></div>
+
+
+            <div class="mobile-language-section">
+
+                <span class="mobile-language-title">
+
+                    @L["Language"]
+
+                </span>
+
+
+                <div class="mobile-language-grid">
+
+                    <button type="button"
+                            class="mobile-language-option @(CurrentLanguage == "en" ? "active" : "")"
+                            @onclick='() => ChangeLanguage("en")'>
+
+                        <strong>EN</strong>
+                        <span>English</span>
+
+                    </button>
+
+
+                    <button type="button"
+                            class="mobile-language-option @(CurrentLanguage == "sv" ? "active" : "")"
+                            @onclick='() => ChangeLanguage("sv")'>
+
+                        <strong>SV</strong>
+                        <span>Svenska</span>
+
+                    </button>
+
+
+                    <button type="button"
+                            class="mobile-language-option @(CurrentLanguage == "ar" ? "active" : "")"
+                            @onclick='() => ChangeLanguage("ar")'>
+
+                        <strong>AR</strong>
+                        <span>العربية</span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="mobile-menu-separator"></div>
+
+
+            @if (!authLoaded)
+            {
+                <div class="mobile-account-loading">
+
+                    @L["LoadingAccount"]
+
+                </div>
+            }
+            else if (!Auth.IsLoggedIn)
+            {
+                <NavLink href="/login"
+                         class="mobile-login-link">
+
+                    @L["Login"]
+
+                </NavLink>
+            }
+            else
+            {
+                <div class="mobile-account">
+
+                    <button type="button"
+                            class="mobile-account-button"
+                            @onclick="ToggleAccountMenu">
+
+                        <div class="mobile-account-left">
+
+                            <span class="mobile-account-avatar">
+
+                                @firstLetter
+
+                            </span>
+
+
+                            <div class="mobile-account-text">
+
+                                <strong>
+                                    @displayName
+                                </strong>
+
+                                <span>
+                                    @GetRoleDisplayName()
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <span class="mobile-account-arrow">
+
+                            @(mobileAccountOpen ? "▲" : "▼")
+
+                        </span>
+
+                    </button>
+
+
+                    @if (mobileAccountOpen)
+                    {
+                        <div class="mobile-account-menu">
+
+                            <NavLink href="/dashboard">
+
+                                @L["MyProjects"]
+
+                            </NavLink>
+
+
+                            <NavLink href="/profile">
+
+                                @L["Profile"]
+
+                            </NavLink>
+
+
+                            @if (IsAdminOrSuperAdmin)
+                            {
+                                <NavLink href="/admin/requests">
+
+                                    @L["AdminPanel"]
+
+                                </NavLink>
+
+
+                                <NavLink href="/admin/leads">
+
+                                    @L["Inbox"]
+
+                                </NavLink>
+                            }
+
+
+                            @if (IsSuperAdmin)
+                            {
+                                <NavLink href="/admin/users">
+
+                                    @L["UsersRoles"]
+
+                                </NavLink>
+
+
+                                <NavLink href="/admin/pricing">
+
+                                    @L["PricingManager"]
+
+                                </NavLink>
+                            }
+
+
+                            <button type="button"
+                                    class="mobile-logout"
+                                    @onclick="Logout">
+
+                                @L["Logout"]
+
+                            </button>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+
+            <NavLink href="/create-store"
+                     class="mobile-cta">
+
+                @L["StartNow"]
+
+            </NavLink>
+
+        </div>
+    }
+
+
+    <main>
+        @Body
+    </main>
+
+
+    <SiteFooter />
+
+</div>
+
 
 @code {
 
     private bool mobileMenuOpen;
+
     private bool mobileAccountOpen;
+
+    private bool languageMenuOpen;
 
     private bool authLoaded;
 
+
     private string displayName = "Account";
+
     private string firstLetter = "U";
+
     private string role = "";
+
+
+    private string CurrentLanguage
+    {
+        get
+        {
+            var language =
+                T.CurrentLanguage?
+                    .Trim()
+                    .ToLowerInvariant();
+
+            return language switch
+            {
+                "sv" => "sv",
+                "ar" => "ar",
+                _ => "en"
+            };
+        }
+    }
+
+
+    private string CurrentDirection =>
+        CurrentLanguage == "ar"
+            ? "rtl"
+            : "ltr";
+
+
+    private string CurrentLanguageShort =>
+        CurrentLanguage switch
+        {
+            "sv" => "SV",
+            "ar" => "AR",
+            _ => "EN"
+        };
+
 
     private bool IsAdminOrSuperAdmin =>
         role == "Admin" ||
         role == "SuperAdmin";
 
+
     private bool IsSuperAdmin =>
         role == "SuperAdmin";
 
+
     protected override void OnInitialized()
     {
-        Auth.OnChange += HandleAuthChanged;
+        Auth.OnChange +=
+            HandleAuthChanged;
 
-        Nav.LocationChanged += HandleLocationChanged;
+        Nav.LocationChanged +=
+            HandleLocationChanged;
     }
+
 
     protected override async Task OnAfterRenderAsync(
         bool firstRender)
@@ -243,21 +558,51 @@
         if (!firstRender)
             return;
 
-        /*
-         * نقرأ localStorage أول مرة فقط.
-         *
-         * وبعدها ننشر الحالة إلى AuthStateService مرة واحدة.
-         *
-         * مهم جدًا:
-         * ما نكرر Auth.SetUser داخل OnChange.
-         */
 
         await LoadAuthFromStorage();
 
-        authLoaded = true;
+
+        authLoaded =
+            true;
+
 
         StateHasChanged();
     }
+
+
+    private void ChangeLanguage(
+        string culture)
+    {
+        languageMenuOpen =
+            false;
+
+        mobileMenuOpen =
+            false;
+
+        mobileAccountOpen =
+            false;
+
+
+        var currentUri =
+            Nav.ToAbsoluteUri(
+                Nav.Uri);
+
+
+        var returnUrl =
+            currentUri.PathAndQuery;
+
+
+        var url =
+            $"/set-language" +
+            $"?culture={Uri.EscapeDataString(culture)}" +
+            $"&returnUrl={Uri.EscapeDataString(returnUrl)}";
+
+
+        Nav.NavigateTo(
+            url,
+            forceLoad: true);
+    }
+
 
     private async Task LoadAuthFromStorage()
     {
@@ -266,72 +611,63 @@
                 "localStorage.getItem",
                 "authToken");
 
+
         role =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "userRole")
             ?? "";
 
+
         var email =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "userEmail");
+
 
         var firstName =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "firstName");
 
+
         UpdateLocalUserInfo(
             firstName,
             email);
 
-        /*
-         * هذه المرة الوحيدة في MainLayout
-         * التي ننشر فيها الحالة أثناء startup.
-         */
+
         Auth.SetUser(
             !string.IsNullOrWhiteSpace(token),
             role);
     }
 
+
     private async Task ReloadUserInfoOnly()
     {
-        /*
-         * هذه الدالة مهمة.
-         *
-         * نقرأ البيانات بعد Login / Logout / Role change
-         * لكن لا نستدعي Auth.SetUser هنا.
-         *
-         * وبكذا نمنع حلقة:
-         *
-         * SetUser
-         * -> OnChange
-         * -> SetUser
-         * -> OnChange
-         * -> ...
-         */
-
         role =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "userRole")
             ?? "";
 
+
         var email =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "userEmail");
+
 
         var firstName =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "firstName");
 
+
         UpdateLocalUserInfo(
             firstName,
             email);
     }
+
 
     private void UpdateLocalUserInfo(
         string? firstName,
@@ -342,7 +678,8 @@
                 ? firstName
                 : !string.IsNullOrWhiteSpace(email)
                     ? email.Split('@')[0]
-                    : "Account";
+                    : L["Account"];
+
 
         firstLetter =
             string.IsNullOrWhiteSpace(displayName)
@@ -350,16 +687,24 @@
                 : displayName[..1].ToUpper();
     }
 
+
     private void ToggleMobileMenu()
     {
         mobileMenuOpen =
             !mobileMenuOpen;
 
+
+        languageMenuOpen =
+            false;
+
+
         if (!mobileMenuOpen)
         {
-            mobileAccountOpen = false;
+            mobileAccountOpen =
+                false;
         }
     }
+
 
     private void ToggleAccountMenu()
     {
@@ -367,51 +712,67 @@
             !mobileAccountOpen;
     }
 
+
+    private void ToggleLanguageMenu()
+    {
+        languageMenuOpen =
+            !languageMenuOpen;
+    }
+
+
     private string GetRoleDisplayName()
     {
         return role switch
         {
-            "SuperAdmin" => "Super Admin",
-            "Admin" => "Admin",
-            _ => "User"
+            "SuperAdmin" =>
+                L["SuperAdmin"],
+
+            "Admin" =>
+                L["Admin"],
+
+            _ =>
+                L["User"]
         };
     }
+
 
     private void HandleLocationChanged(
         object? sender,
         LocationChangedEventArgs e)
     {
-        /*
-         * بدل @onclick على كل NavLink،
-         * نخلي التنقل نفسه يحصل مباشرة.
-         *
-         * وبعد ما يتغير الرابط نقفل القوائم.
-         */
-
         _ = InvokeAsync(() =>
         {
-            mobileMenuOpen = false;
-            mobileAccountOpen = false;
+            mobileMenuOpen =
+                false;
+
+            mobileAccountOpen =
+                false;
+
+            languageMenuOpen =
+                false;
+
 
             StateHasChanged();
         });
     }
+
 
     private void HandleAuthChanged()
     {
-        /*
-         * لا نستدعي Auth.SetUser هنا.
-         */
+        _ = InvokeAsync(
+            async () =>
+            {
+                await ReloadUserInfoOnly();
 
-        _ = InvokeAsync(async () =>
-        {
-            await ReloadUserInfoOnly();
 
-            authLoaded = true;
+                authLoaded =
+                    true;
 
-            StateHasChanged();
-        });
+
+                StateHasChanged();
+            });
     }
+
 
     private async Task Logout()
     {
@@ -419,41 +780,63 @@
             "localStorage.removeItem",
             "authToken");
 
+
         await JS.InvokeVoidAsync(
             "localStorage.removeItem",
             "userRole");
+
 
         await JS.InvokeVoidAsync(
             "localStorage.removeItem",
             "userEmail");
 
+
         await JS.InvokeVoidAsync(
             "localStorage.removeItem",
             "firstName");
+
 
         await JS.InvokeVoidAsync(
             "localStorage.removeItem",
             "lastName");
 
-        role = "";
 
-        displayName = "Account";
+        role =
+            "";
 
-        firstLetter = "U";
 
-        mobileMenuOpen = false;
+        displayName =
+            L["Account"];
 
-        mobileAccountOpen = false;
+
+        firstLetter =
+            "U";
+
+
+        mobileMenuOpen =
+            false;
+
+        mobileAccountOpen =
+            false;
+
+        languageMenuOpen =
+            false;
+
 
         Auth.Logout();
+
 
         Nav.NavigateTo("/");
     }
 
+
     public void Dispose()
     {
-        Auth.OnChange -= HandleAuthChanged;
+        Auth.OnChange -=
+            HandleAuthChanged;
 
-        Nav.LocationChanged -= HandleLocationChanged;
+
+        Nav.LocationChanged -=
+            HandleLocationChanged;
     }
 }

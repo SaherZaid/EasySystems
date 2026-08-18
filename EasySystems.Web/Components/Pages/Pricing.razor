@@ -1,35 +1,42 @@
 ﻿@page "/pricing"
 @rendermode InteractiveServer
-@inject HttpClient Http
 
-<PageTitle>Pricing | EasySystems</PageTitle>
+@inject HttpClient Http
+@inject EasySystems.Web.Services.TranslationService T
+
+
+<PageTitle>@T["Pricing.PageTitle"]</PageTitle>
+
 
 <div class="pricing-page">
 
     <section class="pricing-hero">
-        <p class="eyebrow">EasySystems</p>
+
+        <p class="eyebrow">
+            EasySystems
+        </p>
 
         <h1>
-            Simple pricing for growing businesses
+            @T["Pricing.Hero.Title"]
         </h1>
 
         <p>
-            Choose the package that matches your business stage.
-            Start small or launch a complete professional online store.
+            @T["Pricing.Hero.Text"]
         </p>
+
     </section>
 
 
     @if (isLoading)
     {
         <div class="admin-message">
-            Loading packages...
+            @T["Pricing.Loading"]
         </div>
     }
     else if (!packages.Any())
     {
         <div class="admin-message">
-            No packages available right now.
+            @T["Pricing.Empty"]
         </div>
     }
     else
@@ -48,6 +55,7 @@
                         </span>
                     }
 
+
                     <h3>
                         @package.Name
                     </h3>
@@ -62,7 +70,7 @@
                             <div class="old-price-wrap">
 
                                 <span class="old-price-label">
-                                    Regular price
+                                    @T["Pricing.RegularPrice"]
                                 </span>
 
                                 <span class="old-price-pro">
@@ -96,7 +104,7 @@
                                 <div class="discount-percent-pro">
 
                                     <span>
-                                        YOU SAVE
+                                        @T["Pricing.YouSave"]
                                     </span>
 
                                     <strong>
@@ -105,10 +113,11 @@
 
                                 </div>
 
+
                                 <div class="discount-saving-pro">
 
                                     <span>
-                                        Your saving
+                                        @T["Pricing.YourSaving"]
                                     </span>
 
                                     <strong>
@@ -143,7 +152,7 @@
                     </ul>
 
 
-                    <a href="@($"/create-store?package={Uri.EscapeDataString(package.Name)}")"
+                    <a href="@($"/create-store?packageId={package.Id}")"
                        class="@(package.IsFeatured ? "price-btn-main" : "price-btn-light")">
 
                         @package.ButtonText
@@ -166,16 +175,15 @@
             <div class="section-heading">
 
                 <p class="eyebrow">
-                    Compare Plans
+                    @T["Pricing.Compare.Eyebrow"]
                 </p>
 
                 <h2>
-                    Choose the right package for your growth
+                    @T["Pricing.Compare.Title"]
                 </h2>
 
                 <p class="compare-subtitle">
-                    Every package is designed for a different business stage.
-                    Compare the details and choose the solution that fits you best.
+                    @T["Pricing.Compare.Text"]
                 </p>
 
             </div>
@@ -187,7 +195,7 @@
                 <div class="compare-head">
 
                     <span>
-                        Feature
+                        @T["Pricing.Compare.Feature"]
                     </span>
 
                     @foreach (var package in packages.OrderBy(x => x.SortOrder))
@@ -208,6 +216,7 @@
                             @label
                         </span>
 
+
                         @foreach (var package in packages.OrderBy(x => x.SortOrder))
                         {
                             var comparisonFeature =
@@ -222,10 +231,12 @@
                             StringComparison.OrdinalIgnoreCase));
 
                             <span>
+
                                 @(comparisonFeature is not null &&
                                     !string.IsNullOrWhiteSpace(comparisonFeature.CompareValue)
                                     ? comparisonFeature.CompareValue
                                     : "—")
+
                             </span>
                         }
 
@@ -239,17 +250,17 @@
 
                 @if (FeaturedPackage is not null)
                 {
-                    <text>
-                        Not sure which package fits you?
-                        Start with @FeaturedPackage.Name — our recommended solution.
-                    </text>
+                    <span>
+                        @T["Pricing.Compare.RecommendedPrefix"]
+                        <strong>@FeaturedPackage.Name</strong>
+                        @T["Pricing.Compare.RecommendedSuffix"]
+                    </span>
                 }
                 else
                 {
-                    <text>
-                        Not sure which package fits you?
-                        Compare the options above and choose the package that matches your needs.
-                    </text>
+                    <span>
+                        @T["Pricing.Compare.NoRecommended"]
+                    </span>
                 }
 
             </div>
@@ -263,11 +274,11 @@
         <div class="section-heading">
 
             <p class="eyebrow">
-                FAQ
+                @T["Pricing.Faq.Eyebrow"]
             </p>
 
             <h2>
-                Questions clients ask
+                @T["Pricing.Faq.Title"]
             </h2>
 
         </div>
@@ -276,46 +287,54 @@
         <div class="faq-grid">
 
             <div>
+
                 <h3>
-                    Can I upgrade later?
+                    @T["Pricing.Faq.Upgrade.Question"]
                 </h3>
 
                 <p>
-                    Yes. You can start small and upgrade anytime.
+                    @T["Pricing.Faq.Upgrade.Answer"]
                 </p>
+
             </div>
 
 
             <div>
+
                 <h3>
-                    Do you help after launch?
+                    @T["Pricing.Faq.Support.Question"]
                 </h3>
 
                 <p>
-                    Yes, support options are available after delivery.
+                    @T["Pricing.Faq.Support.Answer"]
                 </p>
+
             </div>
 
 
             <div>
+
                 <h3>
-                    Can I request custom features?
+                    @T["Pricing.Faq.Custom.Question"]
                 </h3>
 
                 <p>
-                    Yes. Custom features can be discussed depending on your package and project requirements.
+                    @T["Pricing.Faq.Custom.Answer"]
                 </p>
+
             </div>
 
 
             <div>
+
                 <h3>
-                    How do we start?
+                    @T["Pricing.Faq.Start.Question"]
                 </h3>
 
                 <p>
-                    Choose a package and submit your request form.
+                    @T["Pricing.Faq.Start.Answer"]
                 </p>
+
             </div>
 
         </div>
@@ -326,19 +345,20 @@
     <section class="pricing-cta">
 
         <h2>
-            Ready to launch your store?
+            @T["Pricing.Cta.Title"]
         </h2>
 
         <p>
-            Choose your package and send your request today.
+            @T["Pricing.Cta.Text"]
         </p>
+
 
         @if (FeaturedPackage is not null)
         {
-            <a href="@($"/create-store?package={Uri.EscapeDataString(FeaturedPackage.Name)}")"
+            <a href="@($"/create-store?packageId={FeaturedPackage.Id}")"
                class="price-btn-main">
 
-                Start Now
+                @T["Pricing.Cta.Button"]
 
             </a>
         }
@@ -347,7 +367,7 @@
             <a href="/create-store"
                class="price-btn-main">
 
-                Start Now
+                @T["Pricing.Cta.Button"]
 
             </a>
         }
@@ -396,7 +416,7 @@
         {
             var result =
                 await Http.GetFromJsonAsync<List<PricingPackageVm>>(
-                    "https://localhost:7066/api/Pricing");
+                    $"https://localhost:7066/api/Pricing?lang={T.CurrentLanguage}");
 
             packages =
                 result?
@@ -408,8 +428,10 @@
         {
             packages = new();
         }
-
-        isLoading = false;
+        finally
+        {
+            isLoading = false;
+        }
     }
 
 
@@ -434,10 +456,8 @@
         }
 
         var discount =
-            ((package.OriginalPrice.Value -
-              package.Price)
-             /
-             package.OriginalPrice.Value)
+            ((package.OriginalPrice.Value - package.Price)
+             / package.OriginalPrice.Value)
             * 100;
 
         return (int)Math.Round(discount);
@@ -501,7 +521,6 @@
         public bool IsVisible { get; set; }
 
         public int SortOrder { get; set; }
-
 
         public string CompareLabel { get; set; } = "";
 

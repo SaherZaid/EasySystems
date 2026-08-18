@@ -178,7 +178,23 @@ namespace EasySystems.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("BadgeTextAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BadgeTextSv")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ButtonText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ButtonTextAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ButtonTextSv")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -190,6 +206,14 @@ namespace EasySystems.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DescriptionAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DescriptionSv")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsFeatured")
                         .HasColumnType("bit");
 
@@ -197,6 +221,14 @@ namespace EasySystems.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameSv")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -229,12 +261,20 @@ namespace EasySystems.Infrastructure.Migrations
                         {
                             Id = 1,
                             BadgeText = "",
+                            BadgeTextAr = "",
+                            BadgeTextSv = "",
                             ButtonText = "Choose Starter",
+                            ButtonTextAr = "",
+                            ButtonTextSv = "",
                             Currency = "kr",
                             Description = "Perfect for new small businesses starting online.",
+                            DescriptionAr = "",
+                            DescriptionSv = "",
                             IsFeatured = false,
                             IsVisible = true,
                             Name = "Starter",
+                            NameAr = "",
+                            NameSv = "",
                             Price = 4900m,
                             ShowBadge = false,
                             ShowDiscount = false,
@@ -245,12 +285,20 @@ namespace EasySystems.Infrastructure.Migrations
                         {
                             Id = 2,
                             BadgeText = "Most Popular",
+                            BadgeTextAr = "",
+                            BadgeTextSv = "",
                             ButtonText = "Choose Business",
+                            ButtonTextAr = "",
+                            ButtonTextSv = "",
                             Currency = "kr",
                             Description = "For businesses ready to sell seriously online.",
+                            DescriptionAr = "",
+                            DescriptionSv = "",
                             IsFeatured = true,
                             IsVisible = true,
                             Name = "Business",
+                            NameAr = "",
+                            NameSv = "",
                             Price = 9900m,
                             ShowBadge = true,
                             ShowDiscount = false,
@@ -261,12 +309,20 @@ namespace EasySystems.Infrastructure.Migrations
                         {
                             Id = 3,
                             BadgeText = "",
+                            BadgeTextAr = "",
+                            BadgeTextSv = "",
                             ButtonText = "Choose Premium",
+                            ButtonTextAr = "",
+                            ButtonTextSv = "",
                             Currency = "kr",
                             Description = "For brands that want a premium full solution.",
+                            DescriptionAr = "",
+                            DescriptionSv = "",
                             IsFeatured = false,
                             IsVisible = true,
                             Name = "Premium",
+                            NameAr = "",
+                            NameSv = "",
                             Price = 19900m,
                             ShowBadge = false,
                             ShowDiscount = false,
@@ -287,7 +343,23 @@ namespace EasySystems.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CompareLabelAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompareLabelSv")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CompareValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompareValueAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompareValueSv")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -307,6 +379,14 @@ namespace EasySystems.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TextAr")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TextSv")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PricingPackageId");
@@ -318,221 +398,341 @@ namespace EasySystems.Infrastructure.Migrations
                         {
                             Id = 1,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 1,
                             ShowInComparison = true,
                             SortOrder = 1,
-                            Text = "Modern landing store"
+                            Text = "Modern landing store",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 2,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 1,
                             ShowInComparison = true,
                             SortOrder = 2,
-                            Text = "Up to 10 products"
+                            Text = "Up to 10 products",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 3,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 1,
                             ShowInComparison = true,
                             SortOrder = 3,
-                            Text = "Mobile friendly"
+                            Text = "Mobile friendly",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 4,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 1,
                             ShowInComparison = true,
                             SortOrder = 4,
-                            Text = "Contact / order form"
+                            Text = "Contact / order form",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 5,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 1,
                             ShowInComparison = true,
                             SortOrder = 5,
-                            Text = "Basic SEO setup"
+                            Text = "Basic SEO setup",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 6,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 1,
                             ShowInComparison = true,
                             SortOrder = 6,
-                            Text = "7 days delivery"
+                            Text = "7 days delivery",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 7,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 2,
                             ShowInComparison = true,
                             SortOrder = 1,
-                            Text = "Full online store"
+                            Text = "Full online store",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 8,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 2,
                             ShowInComparison = true,
                             SortOrder = 2,
-                            Text = "Up to 75 products"
+                            Text = "Up to 75 products",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 9,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 2,
                             ShowInComparison = true,
                             SortOrder = 3,
-                            Text = "Payment integration"
+                            Text = "Payment integration",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 10,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 2,
                             ShowInComparison = true,
                             SortOrder = 4,
-                            Text = "Categories & filters"
+                            Text = "Categories & filters",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 11,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 2,
                             ShowInComparison = true,
                             SortOrder = 5,
-                            Text = "Multi-language option"
+                            Text = "Multi-language option",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 12,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 2,
                             ShowInComparison = true,
                             SortOrder = 6,
-                            Text = "14 days delivery"
+                            Text = "14 days delivery",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 13,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 2,
                             ShowInComparison = true,
                             SortOrder = 7,
-                            Text = "Priority support"
+                            Text = "Priority support",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 14,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 3,
                             ShowInComparison = true,
                             SortOrder = 1,
-                            Text = "Advanced custom store"
+                            Text = "Advanced custom store",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 15,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 3,
                             ShowInComparison = true,
                             SortOrder = 2,
-                            Text = "Unlimited products"
+                            Text = "Unlimited products",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 16,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 3,
                             ShowInComparison = true,
                             SortOrder = 3,
-                            Text = "Premium UI/UX design"
+                            Text = "Premium UI/UX design",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 17,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 3,
                             ShowInComparison = true,
                             SortOrder = 4,
-                            Text = "Advanced features"
+                            Text = "Advanced features",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 18,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 3,
                             ShowInComparison = true,
                             SortOrder = 5,
-                            Text = "Speed optimization"
+                            Text = "Speed optimization",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 19,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 3,
                             ShowInComparison = true,
                             SortOrder = 6,
-                            Text = "Growth strategy"
+                            Text = "Growth strategy",
+                            TextAr = "",
+                            TextSv = ""
                         },
                         new
                         {
                             Id = 20,
                             CompareLabel = "",
+                            CompareLabelAr = "",
+                            CompareLabelSv = "",
                             CompareValue = "",
+                            CompareValueAr = "",
+                            CompareValueSv = "",
                             IsVisible = true,
                             PricingPackageId = 3,
                             ShowInComparison = true,
                             SortOrder = 7,
-                            Text = "VIP support"
+                            Text = "VIP support",
+                            TextAr = "",
+                            TextSv = ""
                         });
                 });
 
@@ -606,6 +806,9 @@ namespace EasySystems.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("PricingPackageId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -622,6 +825,8 @@ namespace EasySystems.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PricingPackageId");
 
                     b.ToTable("StoreRequests");
                 });
@@ -675,6 +880,15 @@ namespace EasySystems.Infrastructure.Migrations
                         .HasForeignKey("PricingPackageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("PricingPackage");
+                });
+
+            modelBuilder.Entity("EasySystems.Domain.Entities.StoreRequest", b =>
+                {
+                    b.HasOne("EasySystems.Domain.Entities.PricingPackage", "PricingPackage")
+                        .WithMany()
+                        .HasForeignKey("PricingPackageId");
 
                     b.Navigation("PricingPackage");
                 });

@@ -1,19 +1,27 @@
-﻿@inject IJSRuntime JS
+﻿@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.Extensions.Localization
+
+@inject IJSRuntime JS
 @inject NavigationManager Nav
 @inject EasySystems.Web.Services.AuthStateService Auth
+@inject IStringLocalizer<EasySystems.Web.SharedResource> L
+
 @implements IDisposable
+
 
 @if (!loaded)
 {
     <span class="login-link">
-        Account
+        @L["Account"]
     </span>
 }
 else if (!Auth.IsLoggedIn)
 {
     <NavLink href="/login"
              class="login-link">
-        Login
+
+        @L["Login"]
+
     </NavLink>
 }
 else
@@ -38,43 +46,52 @@ else
 
         </button>
 
+
         @if (menuOpen)
         {
             <div class="user-dropdown">
 
                 <NavLink href="/dashboard">
-                    My Projects
+                    @L["MyProjects"]
                 </NavLink>
 
+
                 <NavLink href="/profile">
-                    Profile
+                    @L["Profile"]
                 </NavLink>
+
 
                 @if (IsAdminOrSuperAdmin)
                 {
                     <NavLink href="/admin/requests">
-                        Admin Panel
+                        @L["AdminPanel"]
                     </NavLink>
 
+
                     <NavLink href="/admin/leads">
-                        Inbox
+                        @L["Inbox"]
                     </NavLink>
                 }
+
 
                 @if (IsSuperAdmin)
                 {
                     <NavLink href="/admin/users">
-                        Users & Roles
+                        @L["UsersRoles"]
                     </NavLink>
 
+
                     <NavLink href="/admin/pricing">
-                        Pricing Manager
+                        @L["PricingManager"]
                     </NavLink>
                 }
 
+
                 <button type="button"
                         @onclick="Logout">
-                    Logout
+
+                    @L["Logout"]
+
                 </button>
 
             </div>
@@ -83,21 +100,29 @@ else
     </div>
 }
 
+
 @code {
 
     private bool loaded;
+
     private bool menuOpen;
 
+
     private string displayName = "Account";
+
     private string firstLetter = "U";
+
     private string role = "";
+
 
     private bool IsAdminOrSuperAdmin =>
         role == "Admin" ||
         role == "SuperAdmin";
 
+
     private bool IsSuperAdmin =>
         role == "SuperAdmin";
+
 
     protected override void OnInitialized()
     {
@@ -106,17 +131,12 @@ else
         Nav.LocationChanged += HandleLocationChanged;
     }
 
+
     protected override async Task OnAfterRenderAsync(
         bool firstRender)
     {
         if (!firstRender)
             return;
-
-        /*
-         * HeaderAuth يقرأ المعلومات فقط.
-         *
-         * ما عاد عنده Auth.SetUser نهائيًا.
-         */
 
         await LoadUserInfo();
 
@@ -124,6 +144,7 @@ else
 
         StateHasChanged();
     }
+
 
     private async Task LoadUserInfo()
     {
@@ -133,22 +154,26 @@ else
                 "userRole")
             ?? "";
 
+
         var email =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "userEmail");
+
 
         var firstName =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "firstName");
 
+
         displayName =
             !string.IsNullOrWhiteSpace(firstName)
                 ? firstName
                 : !string.IsNullOrWhiteSpace(email)
                     ? email.Split('@')[0]
-                    : "Account";
+                    : L["Account"];
+
 
         firstLetter =
             string.IsNullOrWhiteSpace(displayName)
@@ -156,11 +181,13 @@ else
                 : displayName[..1].ToUpper();
     }
 
+
     private void ToggleMenu()
     {
         menuOpen =
             !menuOpen;
     }
+
 
     private void HandleLocationChanged(
         object? sender,
@@ -174,14 +201,9 @@ else
         });
     }
 
+
     private void HandleAuthChanged()
     {
-        /*
-         * بس نحدث المعلومات المعروضة.
-         *
-         * ممنوع Auth.SetUser هنا.
-         */
-
         _ = InvokeAsync(async () =>
         {
             await LoadUserInfo();
@@ -192,40 +214,53 @@ else
         });
     }
 
+
     private async Task Logout()
     {
         await JS.InvokeVoidAsync(
             "localStorage.removeItem",
             "authToken");
 
+
         await JS.InvokeVoidAsync(
             "localStorage.removeItem",
             "userRole");
+
 
         await JS.InvokeVoidAsync(
             "localStorage.removeItem",
             "userEmail");
 
+
         await JS.InvokeVoidAsync(
             "localStorage.removeItem",
             "firstName");
+
 
         await JS.InvokeVoidAsync(
             "localStorage.removeItem",
             "lastName");
 
+
         role = "";
 
-        displayName = "Account";
+
+        displayName =
+            L["Account"];
+
 
         firstLetter = "U";
 
+
         menuOpen = false;
+
 
         Auth.Logout();
 
+
         Nav.NavigateTo("/");
     }
+
 
     public void Dispose()
     {

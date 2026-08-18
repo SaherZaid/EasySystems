@@ -1,239 +1,456 @@
 ﻿@page "/login"
 @rendermode InteractiveServer
+
 @inject HttpClient Http
 @inject NavigationManager Nav
 @inject IJSRuntime JS
 @inject EasySystems.Web.Services.AuthStateService Auth
+@inject EasySystems.Web.Services.TranslationService T
 
-<PageTitle>Login</PageTitle>
+<PageTitle>@T["Login.PageTitle"]</PageTitle>
 
 <div class="auth-page">
+
     <section class="auth-card">
 
         <div class="auth-left">
-            <p class="eyebrow">EasySystems</p>
-            <h1>Secure login</h1>
+
+            <p class="eyebrow">
+                EasySystems
+            </p>
+
+            <h1>
+                @T["Login.Hero.Title"]
+            </h1>
+
             <p>
-                Access your dashboard using a one-time secure email code.
-                Fast, simple, and passwordless.
+                @T["Login.Hero.Text"]
             </p>
 
             <ul>
-                <li>✓ Passwordless access</li>
-                <li>✓ Secure verification code</li>
-                <li>✓ Instant dashboard access</li>
-                <li>✓ Admin role support</li>
+
+                <li>
+                    ✓ @T["Login.Feature.Passwordless"]
+                </li>
+
+                <li>
+                    ✓ @T["Login.Feature.SecureCode"]
+                </li>
+
+                <li>
+                    ✓ @T["Login.Feature.Dashboard"]
+                </li>
+
+                <li>
+                    ✓ @T["Login.Feature.Admin"]
+                </li>
+
             </ul>
+
         </div>
 
+
         <div class="auth-right">
-            <h2>Login</h2>
+
+            <h2>
+                @T["Login.Title"]
+            </h2>
+
 
             @if (!codeSent)
             {
-                <input @bind="email" placeholder="Email address" />
+                <input @bind="email"
+                       placeholder="@T["Login.Email"]" />
 
-                <button class="auth-btn" @onclick="SendCode" disabled="@isLoading">
-                    @(isLoading ? "Sending..." : "Continue")
+
+                <button class="auth-btn"
+                        @onclick="SendCode"
+                        disabled="@isLoading">
+
+                    @(isLoading
+                        ? T["Login.Sending"]
+                        : T["Login.Continue"])
+
                 </button>
             }
             else
             {
                 <div class="success-badge">
-                    Code sent to: @email
+
+                    @T["Login.CodeSentTo"] @email
+
                 </div>
+
 
                 @if (!string.IsNullOrWhiteSpace(devCode))
                 {
                     <div class="dev-code-box">
-                        Test code: <strong>@devCode</strong>
+
+                        @T["Login.TestCode"]
+
+                        <strong>
+                            @devCode
+                        </strong>
+
                     </div>
                 }
 
-                <input @bind="code" placeholder="Enter verification code" />
 
-                <button class="auth-btn" @onclick="LoginWithCode" disabled="@isLoading">
-                    @(isLoading ? "Logging in..." : "Login now")
+                <input @bind="code"
+                       placeholder="@T["Login.Code"]" />
+
+
+                <button class="auth-btn"
+                        @onclick="LoginWithCode"
+                        disabled="@isLoading">
+
+                    @(isLoading
+                        ? T["Login.LoggingIn"]
+                        : T["Login.LoginNow"])
+
                 </button>
+
 
                 <button class="auth-btn-secondary"
                         @onclick="ResendCode"
                         disabled="@waitingResend">
-                    @(waitingResend ? $"Resend in {secondsLeft}s" : "Resend code")
+
+                    @(waitingResend
+                        ? $"{T["Login.ResendIn"]} {secondsLeft}s"
+                        : T["Login.Resend"])
+
                 </button>
 
-                <button class="auth-btn-secondary" @onclick="ChangeEmail">
-                    Change email
+
+                <button class="auth-btn-secondary"
+                        @onclick="ChangeEmail">
+
+                    @T["Login.ChangeEmail"]
+
                 </button>
             }
+
 
             @if (!string.IsNullOrWhiteSpace(message))
             {
-                <p class="auth-message">@message</p>
+                <p class="auth-message">
+                    @message
+                </p>
             }
 
+
             <p class="auth-link">
-                No account?
-                <NavLink href="/register">Create account</NavLink>
+
+                @T["Login.NoAccount"]
+
+                <NavLink href="/register">
+                    @T["Login.CreateAccount"]
+                </NavLink>
+
             </p>
+
         </div>
 
     </section>
+
 </div>
 
+
 @code {
+
     private string email = "";
+
     private string code = "";
+
     private string devCode = "";
+
     private string message = "";
 
+
     private bool codeSent;
+
     private bool waitingResend;
+
     private bool isLoading;
+
     private int secondsLeft = 30;
+
 
     private async Task SendCode()
     {
         message = "";
 
+
         if (string.IsNullOrWhiteSpace(email))
         {
-            message = "Please enter your email.";
+            message =
+                T["Login.Error.EmailRequired"];
+
             return;
         }
 
+
         isLoading = true;
 
-        var response = await Http.PostAsJsonAsync(
-            "https://localhost:7066/api/Auth/send-code",
-            email);
 
-        isLoading = false;
-
-        if (response.IsSuccessStatusCode)
+        try
         {
-            var result = await response.Content.ReadFromJsonAsync<SendCodeResponse>();
+            var response =
+                await Http.PostAsJsonAsync(
+                    "https://localhost:7066/api/Auth/send-code",
+                    email);
 
-            devCode = result?.Code ?? "";
-            code = devCode;
 
-            codeSent = true;
-            message = "Verification code was sent to your email.";
+            if (response.IsSuccessStatusCode)
+            {
+                var result =
+                    await response.Content
+                        .ReadFromJsonAsync<SendCodeResponse>();
 
-            _ = StartResendTimer();
+
+                devCode =
+                    result?.Code ?? "";
+
+
+                code =
+                    devCode;
+
+
+                codeSent = true;
+
+
+                message =
+                    T["Login.Success.CodeSent"];
+
+
+                _ = StartResendTimer();
+            }
+            else
+            {
+                message =
+                    await response.Content
+                        .ReadAsStringAsync();
+            }
         }
-        else
+        catch
         {
-            message = await response.Content.ReadAsStringAsync();
+            message =
+                T["Login.Error.Server"];
+        }
+        finally
+        {
+            isLoading = false;
         }
     }
+
 
     private async Task LoginWithCode()
     {
         message = "";
 
+
         if (string.IsNullOrWhiteSpace(code))
         {
-            message = "Please enter the verification code.";
+            message =
+                T["Login.Error.CodeRequired"];
+
             return;
         }
 
+
         isLoading = true;
+
 
         await ClearStoredUser();
 
-        var response = await Http.PostAsJsonAsync(
-            "https://localhost:7066/api/Auth/verify-code",
-            new
-            {
-                Email = email,
-                Code = code
-            });
 
-        isLoading = false;
-
-        if (response.IsSuccessStatusCode)
+        try
         {
-            var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
+            var response =
+                await Http.PostAsJsonAsync(
+                    "https://localhost:7066/api/Auth/verify-code",
+                    new
+                    {
+                        Email = email,
+                        Code = code
+                    });
 
-            if (result is not null)
+
+            if (response.IsSuccessStatusCode)
             {
-                await JS.InvokeVoidAsync("localStorage.setItem", "authToken", result.Token ?? "");
-                await JS.InvokeVoidAsync("localStorage.setItem", "userRole", result.Role ?? "User");
-                await JS.InvokeVoidAsync("localStorage.setItem", "userEmail", result.Email ?? "");
+                var result =
+                    await response.Content
+                        .ReadFromJsonAsync<LoginResponse>();
 
-                if (!string.IsNullOrWhiteSpace(result.FirstName))
-                    await JS.InvokeVoidAsync("localStorage.setItem", "firstName", result.FirstName);
 
-                if (!string.IsNullOrWhiteSpace(result.LastName))
-                    await JS.InvokeVoidAsync("localStorage.setItem", "lastName", result.LastName);
+                if (result is not null)
+                {
+                    await JS.InvokeVoidAsync(
+                        "localStorage.setItem",
+                        "authToken",
+                        result.Token ?? "");
 
-                Auth.SetUser(true, result.Role ?? "User");
+
+                    await JS.InvokeVoidAsync(
+                        "localStorage.setItem",
+                        "userRole",
+                        result.Role ?? "User");
+
+
+                    await JS.InvokeVoidAsync(
+                        "localStorage.setItem",
+                        "userEmail",
+                        result.Email ?? "");
+
+
+                    if (!string.IsNullOrWhiteSpace(
+                        result.FirstName))
+                    {
+                        await JS.InvokeVoidAsync(
+                            "localStorage.setItem",
+                            "firstName",
+                            result.FirstName);
+                    }
+
+
+                    if (!string.IsNullOrWhiteSpace(
+                        result.LastName))
+                    {
+                        await JS.InvokeVoidAsync(
+                            "localStorage.setItem",
+                            "lastName",
+                            result.LastName);
+                    }
+
+
+                    Auth.SetUser(
+                        true,
+                        result.Role ?? "User");
+                }
+
+
+                message =
+                    T["Login.Success.Login"];
+
+
+                await Task.Delay(400);
+
+
+                Nav.NavigateTo(
+                    "/dashboard");
             }
-
-            message = "Login successful.";
-
-            await Task.Delay(400);
-            Nav.NavigateTo("/dashboard");
+            else
+            {
+                message =
+                    await response.Content
+                        .ReadAsStringAsync();
+            }
         }
-        else
+        catch
         {
-            message = await response.Content.ReadAsStringAsync();
+            message =
+                T["Login.Error.Server"];
+        }
+        finally
+        {
+            isLoading = false;
         }
     }
+
 
     private async Task ResendCode()
     {
         await SendCode();
     }
 
+
     private void ChangeEmail()
     {
         codeSent = false;
+
         code = "";
+
         devCode = "";
+
         message = "";
     }
+
 
     private async Task StartResendTimer()
     {
         waitingResend = true;
+
         secondsLeft = 30;
+
 
         while (secondsLeft > 0)
         {
             await Task.Delay(1000);
+
             secondsLeft--;
-            await InvokeAsync(StateHasChanged);
+
+            await InvokeAsync(
+                StateHasChanged);
         }
 
+
         waitingResend = false;
-        await InvokeAsync(StateHasChanged);
+
+
+        await InvokeAsync(
+            StateHasChanged);
     }
+
 
     private async Task ClearStoredUser()
     {
-        await JS.InvokeVoidAsync("localStorage.removeItem", "authToken");
-        await JS.InvokeVoidAsync("localStorage.removeItem", "userRole");
-        await JS.InvokeVoidAsync("localStorage.removeItem", "userEmail");
-        await JS.InvokeVoidAsync("localStorage.removeItem", "firstName");
-        await JS.InvokeVoidAsync("localStorage.removeItem", "lastName");
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "authToken");
+
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "userRole");
+
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "userEmail");
+
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "firstName");
+
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "lastName");
+
 
         Auth.Logout();
     }
 
+
     public class SendCodeResponse
     {
         public string Message { get; set; } = "";
+
         public string Code { get; set; } = "";
     }
+
 
     public class LoginResponse
     {
         public string Email { get; set; } = "";
+
         public string Role { get; set; } = "";
+
         public string Token { get; set; } = "";
+
         public string FirstName { get; set; } = "";
+
         public string LastName { get; set; } = "";
     }
 }

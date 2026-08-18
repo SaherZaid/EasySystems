@@ -1,35 +1,56 @@
 ﻿@page "/admin/pricing"
 @rendermode InteractiveServer
+
 @using System.Net.Http.Headers
+
 @inject HttpClient Http
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 
 <PageTitle>Pricing Manager | EasySystems</PageTitle>
 
+
 <div class="pricing-admin-page">
 
     <section class="pricing-admin-hero">
+
         <div>
-            <p class="eyebrow">Admin Pricing</p>
-            <h1>Pricing Manager</h1>
+            <p class="eyebrow">
+                Admin Pricing
+            </p>
+
+            <h1>
+                Pricing Manager
+            </h1>
+
             <p>
-                Manage packages, discounts, visibility, badges, features and comparison table values.
+                Manage packages, translations, discounts, visibility,
+                badges, features and comparison table values.
             </p>
         </div>
 
+
         <div class="pricing-admin-hero-actions">
+
             <button class="admin-refresh"
                     @onclick="LoadPackages">
+
                 Refresh
+
             </button>
+
 
             <button class="add-package-btn"
                     @onclick="OpenCreatePackage">
+
                 + Add Package
+
             </button>
+
         </div>
+
     </section>
+
 
     @if (!string.IsNullOrWhiteSpace(message))
     {
@@ -37,6 +58,7 @@
             @message
         </div>
     }
+
 
     <section class="pricing-admin-stats">
 
@@ -61,6 +83,7 @@
         </div>
 
     </section>
+
 
     @if (isLoading)
     {
@@ -92,6 +115,7 @@
                                     @package.Name
                                 </h2>
 
+
                                 @if (package.IsFeatured)
                                 {
                                     <span class="pricing-status-badge featured">
@@ -99,12 +123,14 @@
                                     </span>
                                 }
 
+
                                 @if (!package.IsVisible)
                                 {
                                     <span class="pricing-status-badge hidden">
                                         Hidden
                                     </span>
                                 }
+
 
                                 @if (package.ShowDiscount)
                                 {
@@ -115,87 +141,123 @@
 
                             </div>
 
+
                             <p>
                                 @package.Description
                             </p>
 
                         </div>
 
+
                         <div class="pricing-admin-actions">
 
                             <button class="pricing-edit-btn"
                                     @onclick="() => EditPackage(package)">
+
                                 Edit Package
+
                             </button>
+
 
                             <button class="pricing-delete-btn"
                                     @onclick="() => DeletePackage(package)">
+
                                 Delete
+
                             </button>
 
                         </div>
 
                     </div>
 
+
                     <div class="pricing-admin-summary">
 
                         <div>
-                            <span>Current Price</span>
+
+                            <span>
+                                Current Price
+                            </span>
 
                             <strong>
                                 @package.Price.ToString("N0")
                                 @package.Currency
                             </strong>
+
                         </div>
 
+
                         <div>
-                            <span>Original Price</span>
+
+                            <span>
+                                Original Price
+                            </span>
 
                             <strong>
                                 @(package.OriginalPrice.HasValue
                                     ? $"{package.OriginalPrice.Value:N0} {package.Currency}"
                                     : "—")
                             </strong>
+
                         </div>
 
+
                         <div>
-                            <span>Discount</span>
+
+                            <span>
+                                Discount
+                            </span>
 
                             <strong>
                                 @(GetDiscountPercentage(package) > 0
                                     ? $"{GetDiscountPercentage(package)}%"
                                     : "—")
                             </strong>
+
                         </div>
 
+
                         <div>
-                            <span>Sort Order</span>
+
+                            <span>
+                                Sort Order
+                            </span>
 
                             <strong>
                                 @package.SortOrder
                             </strong>
+
                         </div>
 
                     </div>
+
 
                     <div class="pricing-feature-section">
 
                         <div class="pricing-feature-header">
 
                             <div>
-                                <h3>Package Features</h3>
+
+                                <h3>
+                                    Package Features
+                                </h3>
 
                                 <p>
                                     @package.Features.Count feature(s)
                                 </p>
+
                             </div>
+
 
                             <button class="feature-add-btn"
                                     @onclick="() => OpenAddFeature(package)">
+
                                 + Add Feature
+
                             </button>
 
                         </div>
+
 
                         <div class="pricing-feature-list">
 
@@ -209,15 +271,34 @@
                                             ✓
                                         </span>
 
+
                                         <div>
 
                                             <strong>
                                                 @feature.Text
                                             </strong>
 
+
+                                            @if (!string.IsNullOrWhiteSpace(feature.TextSv))
+                                            {
+                                                <small>
+                                                    SV: @feature.TextSv
+                                                </small>
+                                            }
+
+
+                                            @if (!string.IsNullOrWhiteSpace(feature.TextAr))
+                                            {
+                                                <small dir="rtl">
+                                                    AR: @feature.TextAr
+                                                </small>
+                                            }
+
+
                                             <small>
                                                 Order: @feature.SortOrder
                                             </small>
+
 
                                             @if (feature.ShowInComparison)
                                             {
@@ -237,11 +318,17 @@
 
                                     </div>
 
+
                                     <div class="pricing-feature-actions">
 
                                         <span class="feature-visibility @(feature.IsVisible ? "visible" : "hidden")">
-                                            @(feature.IsVisible ? "Visible" : "Hidden")
+
+                                            @(feature.IsVisible
+                                                ? "Visible"
+                                                : "Hidden")
+
                                         </span>
+
 
                                         @if (feature.ShowInComparison)
                                         {
@@ -250,13 +337,17 @@
                                             </span>
                                         }
 
+
                                         <button @onclick="() => EditFeature(package, feature)">
                                             Edit
                                         </button>
 
+
                                         <button class="feature-delete-btn"
                                                 @onclick="() => DeleteFeature(package, feature)">
+
                                             Delete
+
                                         </button>
 
                                     </div>
@@ -277,11 +368,13 @@
 </div>
 
 
+
 @if (editingPackage is not null)
 {
     <div class="pricing-modal-backdrop"
          @onclick="ClosePackageEditor">
     </div>
+
 
     <div class="pricing-modal">
 
@@ -290,18 +383,24 @@
             <div>
 
                 <p class="eyebrow">
+
                     @(editingPackage.Id == 0
                         ? "New Package"
                         : "Edit Package")
+
                 </p>
 
+
                 <h2>
+
                     @(editingPackage.Id == 0
                         ? "Create Package"
                         : editingPackage.Name)
+
                 </h2>
 
             </div>
+
 
             <button @onclick="ClosePackageEditor">
                 ×
@@ -309,64 +408,230 @@
 
         </div>
 
+
         <div class="pricing-modal-body">
 
-            <div class="pricing-editor-grid">
 
-                <label>
-                    Package Name
+            <div class="pricing-language-block">
 
-                    <input @bind="editingPackage.Name" />
-                </label>
+                <h3>
+                    English
+                </h3>
 
-                <label>
-                    Currency
 
-                    <input @bind="editingPackage.Currency" />
-                </label>
+                <div class="pricing-editor-grid">
 
-                <label class="full">
-                    Description
+                    <label>
 
-                    <textarea @bind="editingPackage.Description"></textarea>
-                </label>
+                        Package Name
 
-                <label>
-                    Current Price
+                        <input @bind="editingPackage.Name"
+                               placeholder="Example: Business" />
 
-                    <input type="number"
-                           step="1"
-                           @bind="editingPackage.Price" />
-                </label>
+                    </label>
 
-                <label>
-                    Original Price
 
-                    <input type="number"
-                           step="1"
-                           @bind="editingPackage.OriginalPrice" />
-                </label>
+                    <label>
 
-                <label>
-                    Button Text
+                        Button Text
 
-                    <input @bind="editingPackage.ButtonText" />
-                </label>
+                        <input @bind="editingPackage.ButtonText"
+                               placeholder="Example: Choose Business" />
 
-                <label>
-                    Sort Order
+                    </label>
 
-                    <input type="number"
-                           @bind="editingPackage.SortOrder" />
-                </label>
 
-                <label>
-                    Badge Text
+                    <label class="full">
 
-                    <input @bind="editingPackage.BadgeText" />
-                </label>
+                        Description
+
+                        <textarea @bind="editingPackage.Description"
+                                  placeholder="English package description">
+                            </textarea>
+
+                    </label>
+
+
+                    <label class="full">
+
+                        Badge Text
+
+                        <input @bind="editingPackage.BadgeText"
+                               placeholder="Example: Most Popular" />
+
+                    </label>
+
+                </div>
 
             </div>
+
+
+
+            <div class="pricing-language-block">
+
+                <h3>
+                    Svenska
+                </h3>
+
+
+                <div class="pricing-editor-grid">
+
+                    <label>
+
+                        Paketnamn
+
+                        <input @bind="editingPackage.NameSv"
+                               placeholder="Svenskt namn" />
+
+                    </label>
+
+
+                    <label>
+
+                        Knapptext
+
+                        <input @bind="editingPackage.ButtonTextSv"
+                               placeholder="Svensk knapptext" />
+
+                    </label>
+
+
+                    <label class="full">
+
+                        Beskrivning
+
+                        <textarea @bind="editingPackage.DescriptionSv"
+                                  placeholder="Svensk beskrivning">
+                            </textarea>
+
+                    </label>
+
+
+                    <label class="full">
+
+                        Märkestext
+
+                        <input @bind="editingPackage.BadgeTextSv"
+                               placeholder="Exempel: Mest populär" />
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="pricing-language-block"
+                 dir="rtl">
+
+                <h3>
+                    العربية
+                </h3>
+
+
+                <div class="pricing-editor-grid">
+
+                    <label>
+
+                        اسم الباقة
+
+                        <input @bind="editingPackage.NameAr"
+                               placeholder="مثال: الأعمال" />
+
+                    </label>
+
+
+                    <label>
+
+                        نص الزر
+
+                        <input @bind="editingPackage.ButtonTextAr"
+                               placeholder="مثال: اختر الباقة" />
+
+                    </label>
+
+
+                    <label class="full">
+
+                        وصف الباقة
+
+                        <textarea @bind="editingPackage.DescriptionAr"
+                                  placeholder="وصف الباقة باللغة العربية">
+                            </textarea>
+
+                    </label>
+
+
+                    <label class="full">
+
+                        نص الشارة
+
+                        <input @bind="editingPackage.BadgeTextAr"
+                               placeholder="مثال: الأكثر شعبية" />
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="pricing-language-block">
+
+                <h3>
+                    Pricing & Settings
+                </h3>
+
+
+                <div class="pricing-editor-grid">
+
+                    <label>
+
+                        Current Price
+
+                        <input type="number"
+                               step="1"
+                               @bind="editingPackage.Price" />
+
+                    </label>
+
+
+                    <label>
+
+                        Original Price
+
+                        <input type="number"
+                               step="1"
+                               @bind="editingPackage.OriginalPrice" />
+
+                    </label>
+
+
+                    <label>
+
+                        Currency
+
+                        <input @bind="editingPackage.Currency" />
+
+                    </label>
+
+
+                    <label>
+
+                        Sort Order
+
+                        <input type="number"
+                               @bind="editingPackage.SortOrder" />
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
 
             <div class="pricing-switch-grid">
 
@@ -381,6 +646,7 @@
 
                 </label>
 
+
                 <label class="pricing-switch">
 
                     <input type="checkbox"
@@ -391,6 +657,7 @@
                     Featured Package
 
                 </label>
+
 
                 <label class="pricing-switch">
 
@@ -403,6 +670,7 @@
 
                 </label>
 
+
                 <label class="pricing-switch">
 
                     <input type="checkbox"
@@ -413,6 +681,7 @@
                     Show Discount
 
                 </label>
+
 
                 <label class="pricing-switch">
 
@@ -427,6 +696,8 @@
 
             </div>
 
+
+
             @if (editingPackage.OriginalPrice.HasValue &&
            editingPackage.OriginalPrice.Value > editingPackage.Price)
             {
@@ -436,6 +707,7 @@
                         Offer Preview
                     </span>
 
+
                     <div>
 
                         <del>
@@ -443,10 +715,12 @@
                             @editingPackage.Currency
                         </del>
 
+
                         <strong>
                             @editingPackage.Price.ToString("N0")
                             @editingPackage.Currency
                         </strong>
+
 
                         <b>
                             Save @GetDiscountPercentage(editingPackage)%
@@ -457,12 +731,17 @@
                 </div>
             }
 
+
+
             <div class="pricing-modal-footer">
 
                 <button class="pricing-cancel-btn"
                         @onclick="ClosePackageEditor">
+
                     Cancel
+
                 </button>
+
 
                 <button class="pricing-save-btn"
                         @onclick="SavePackage"
@@ -473,6 +752,7 @@
                         : "Save Package")
 
                 </button>
+
 
                 @if (packageSaved)
                 {
@@ -489,11 +769,14 @@
 }
 
 
-@if (editingFeature is not null && featurePackage is not null)
+
+@if (editingFeature is not null &&
+    featurePackage is not null)
 {
     <div class="pricing-modal-backdrop"
          @onclick="CloseFeatureEditor">
     </div>
+
 
     <div class="pricing-modal pricing-feature-modal">
 
@@ -505,11 +788,13 @@
                     Package Feature
                 </p>
 
+
                 <h2>
                     @featurePackage.Name
                 </h2>
 
             </div>
+
 
             <button @onclick="CloseFeatureEditor">
                 ×
@@ -517,18 +802,144 @@
 
         </div>
 
+
         <div class="pricing-modal-body">
 
+
+            <div class="pricing-language-block">
+
+                <h3>
+                    English
+                </h3>
+
+
+                <div class="pricing-editor-grid">
+
+                    <label class="full">
+
+                        Feature Text
+
+                        <input @bind="editingFeature.Text"
+                               placeholder="Example: Up to 10 products" />
+
+                    </label>
+
+
+                    <label>
+
+                        Comparison Label
+
+                        <input @bind="editingFeature.CompareLabel"
+                               placeholder="Example: Products" />
+
+                    </label>
+
+
+                    <label>
+
+                        Comparison Value
+
+                        <input @bind="editingFeature.CompareValue"
+                               placeholder="Example: Up to 10" />
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="pricing-language-block">
+
+                <h3>
+                    Svenska
+                </h3>
+
+
+                <div class="pricing-editor-grid">
+
+                    <label class="full">
+
+                        Funktionstext
+
+                        <input @bind="editingFeature.TextSv"
+                               placeholder="Exempel: Upp till 10 produkter" />
+
+                    </label>
+
+
+                    <label>
+
+                        Jämförelseetikett
+
+                        <input @bind="editingFeature.CompareLabelSv"
+                               placeholder="Exempel: Produkter" />
+
+                    </label>
+
+
+                    <label>
+
+                        Jämförelsevärde
+
+                        <input @bind="editingFeature.CompareValueSv"
+                               placeholder="Exempel: Upp till 10" />
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="pricing-language-block"
+                 dir="rtl">
+
+                <h3>
+                    العربية
+                </h3>
+
+
+                <div class="pricing-editor-grid">
+
+                    <label class="full">
+
+                        نص الميزة
+
+                        <input @bind="editingFeature.TextAr"
+                               placeholder="مثال: حتى 10 منتجات" />
+
+                    </label>
+
+
+                    <label>
+
+                        اسم المقارنة
+
+                        <input @bind="editingFeature.CompareLabelAr"
+                               placeholder="مثال: المنتجات" />
+
+                    </label>
+
+
+                    <label>
+
+                        قيمة المقارنة
+
+                        <input @bind="editingFeature.CompareValueAr"
+                               placeholder="مثال: حتى 10" />
+
+                    </label>
+
+                </div>
+
+            </div>
+
+
+
             <div class="pricing-editor-grid">
-
-                <label class="full">
-
-                    Feature Text
-
-                    <input @bind="editingFeature.Text"
-                           placeholder="Example: Up to 10 products" />
-
-                </label>
 
                 <label>
 
@@ -541,28 +952,6 @@
 
             </div>
 
-
-            <div class="pricing-editor-grid">
-
-                <label>
-
-                    Comparison Label
-
-                    <input @bind="editingFeature.CompareLabel"
-                           placeholder="Example: Products" />
-
-                </label>
-
-                <label>
-
-                    Comparison Value
-
-                    <input @bind="editingFeature.CompareValue"
-                           placeholder="Example: Up to 10" />
-
-                </label>
-
-            </div>
 
 
             <div class="pricing-switch-grid">
@@ -578,6 +967,7 @@
 
                 </label>
 
+
                 <label class="pricing-switch">
 
                     <input type="checkbox"
@@ -592,6 +982,7 @@
             </div>
 
 
+
             @if (editingFeature.ShowInComparison)
             {
                 <div class="pricing-offer-preview">
@@ -600,18 +991,24 @@
                         Comparison Preview
                     </span>
 
+
                     <div>
 
                         <strong>
+
                             @(string.IsNullOrWhiteSpace(editingFeature.CompareLabel)
                                 ? "Feature label"
                                 : editingFeature.CompareLabel)
+
                         </strong>
 
+
                         <b>
+
                             @(string.IsNullOrWhiteSpace(editingFeature.CompareValue)
                                 ? "Package value"
                                 : editingFeature.CompareValue)
+
                         </b>
 
                     </div>
@@ -620,12 +1017,16 @@
             }
 
 
+
             <div class="pricing-modal-footer">
 
                 <button class="pricing-cancel-btn"
                         @onclick="CloseFeatureEditor">
+
                     Cancel
+
                 </button>
+
 
                 <button class="pricing-save-btn"
                         @onclick="SaveFeature"
@@ -636,6 +1037,7 @@
                         : "Save Feature")
 
                 </button>
+
 
                 @if (featureSaved)
                 {
@@ -652,19 +1054,24 @@
 }
 
 
+
 @code {
 
     private bool isLoading = true;
 
     private bool savingPackage;
+
     private bool savingFeature;
 
     private bool packageSaved;
+
     private bool featureSaved;
 
     private string message = "";
 
+
     private List<PricingPackageVm> packages = new();
+
 
     private PricingPackageVm? editingPackage;
 
@@ -673,21 +1080,28 @@
     private PricingFeatureVm? editingFeature;
 
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
     {
         if (!firstRender)
             return;
 
-        var role = await JS.InvokeAsync<string>(
-            "localStorage.getItem",
-            "userRole");
+
+        var role =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userRole");
+
 
         if (role != "Admin" &&
             role != "SuperAdmin")
         {
             Nav.NavigateTo("/");
+
             return;
         }
+
 
         await LoadPackages();
 
@@ -695,25 +1109,33 @@
     }
 
 
+
     private async Task LoadPackages()
     {
         isLoading = true;
 
-        var token = await JS.InvokeAsync<string>(
-            "localStorage.getItem",
-            "authToken");
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Get,
-            "https://localhost:7066/api/Pricing/admin");
+        var token =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "authToken");
+
+
+        using var request =
+            new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://localhost:7066/api/Pricing/admin");
+
 
         request.Headers.Authorization =
             new AuthenticationHeaderValue(
                 "Bearer",
                 token);
 
+
         var response =
             await Http.SendAsync(request);
+
 
         if (!response.IsSuccessStatusCode)
         {
@@ -725,12 +1147,15 @@
             return;
         }
 
+
         var result =
             await response.Content
                 .ReadFromJsonAsync<List<PricingPackageVm>>();
 
+
         packages =
             result ?? new();
+
 
         message = "";
 
@@ -738,29 +1163,72 @@
     }
 
 
+
     private void EditPackage(
         PricingPackageVm package)
     {
-        editingPackage = new PricingPackageVm
-            {
-                Id = package.Id,
-                Name = package.Name,
-                Description = package.Description,
-                Price = package.Price,
-                OriginalPrice = package.OriginalPrice,
-                Currency = package.Currency,
-                IsVisible = package.IsVisible,
-                IsFeatured = package.IsFeatured,
-                ShowOriginalPrice = package.ShowOriginalPrice,
-                ShowDiscount = package.ShowDiscount,
-                BadgeText = package.BadgeText,
-                ShowBadge = package.ShowBadge,
-                ButtonText = package.ButtonText,
-                SortOrder = package.SortOrder
-            };
+        editingPackage =
+            new PricingPackageVm
+                {
+                    Id = package.Id,
+
+                    Name = package.Name,
+                    NameSv = package.NameSv,
+                    NameAr = package.NameAr,
+
+                    Description = package.Description,
+                    DescriptionSv = package.DescriptionSv,
+                    DescriptionAr = package.DescriptionAr,
+
+                    Price = package.Price,
+
+                    OriginalPrice =
+                        package.OriginalPrice,
+
+                    Currency =
+                        package.Currency,
+
+                    IsVisible =
+                        package.IsVisible,
+
+                    IsFeatured =
+                        package.IsFeatured,
+
+                    ShowOriginalPrice =
+                        package.ShowOriginalPrice,
+
+                    ShowDiscount =
+                        package.ShowDiscount,
+
+                    BadgeText =
+                        package.BadgeText,
+
+                    BadgeTextSv =
+                        package.BadgeTextSv,
+
+                    BadgeTextAr =
+                        package.BadgeTextAr,
+
+                    ShowBadge =
+                        package.ShowBadge,
+
+                    ButtonText =
+                        package.ButtonText,
+
+                    ButtonTextSv =
+                        package.ButtonTextSv,
+
+                    ButtonTextAr =
+                        package.ButtonTextAr,
+
+                    SortOrder =
+                        package.SortOrder
+                };
+
 
         packageSaved = false;
     }
+
 
 
     private void OpenCreatePackage()
@@ -770,33 +1238,64 @@
                 ? packages.Max(x => x.SortOrder) + 1
                 : 1;
 
-        editingPackage = new PricingPackageVm
-            {
-                Id = 0,
-                Name = "",
-                Description = "",
-                Price = 0,
-                OriginalPrice = null,
-                Currency = "kr",
-                IsVisible = true,
-                IsFeatured = false,
-                ShowOriginalPrice = false,
-                ShowDiscount = false,
-                BadgeText = "",
-                ShowBadge = false,
-                ButtonText = "Choose Package",
-                SortOrder = nextOrder
-            };
+
+        editingPackage =
+            new PricingPackageVm
+                {
+                    Id = 0,
+
+                    Name = "",
+                    NameSv = "",
+                    NameAr = "",
+
+                    Description = "",
+                    DescriptionSv = "",
+                    DescriptionAr = "",
+
+                    Price = 0,
+
+                    OriginalPrice = null,
+
+                    Currency = "kr",
+
+                    IsVisible = true,
+
+                    IsFeatured = false,
+
+                    ShowOriginalPrice = false,
+
+                    ShowDiscount = false,
+
+                    BadgeText = "",
+                    BadgeTextSv = "",
+                    BadgeTextAr = "",
+
+                    ShowBadge = false,
+
+                    ButtonText =
+                        "Choose Package",
+
+                    ButtonTextSv = "",
+
+                    ButtonTextAr = "",
+
+                    SortOrder =
+                        nextOrder
+                };
+
 
         packageSaved = false;
     }
+
 
 
     private void ClosePackageEditor()
     {
         editingPackage = null;
+
         packageSaved = false;
     }
+
 
 
     private async Task SavePackage()
@@ -804,23 +1303,28 @@
         if (editingPackage is null)
             return;
 
+
         if (string.IsNullOrWhiteSpace(
-            editingPackage.Name))
+                editingPackage.Name))
         {
             message =
-                "Package name is required.";
+                "English package name is required.";
 
             return;
         }
 
+
         savingPackage = true;
+
 
         var token =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "authToken");
 
+
         HttpRequestMessage request;
+
 
         if (editingPackage.Id == 0)
         {
@@ -837,33 +1341,54 @@
                     $"https://localhost:7066/api/Pricing/{editingPackage.Id}");
         }
 
+
         request.Headers.Authorization =
             new AuthenticationHeaderValue(
                 "Bearer",
                 token);
 
+
         request.Content =
             JsonContent.Create(new
             {
                 editingPackage.Name,
+                editingPackage.NameSv,
+                editingPackage.NameAr,
+
                 editingPackage.Description,
+                editingPackage.DescriptionSv,
+                editingPackage.DescriptionAr,
+
                 editingPackage.Price,
                 editingPackage.OriginalPrice,
                 editingPackage.Currency,
+
                 editingPackage.IsVisible,
                 editingPackage.IsFeatured,
+
                 editingPackage.ShowOriginalPrice,
                 editingPackage.ShowDiscount,
+
                 editingPackage.BadgeText,
+                editingPackage.BadgeTextSv,
+                editingPackage.BadgeTextAr,
+
                 editingPackage.ShowBadge,
+
                 editingPackage.ButtonText,
+                editingPackage.ButtonTextSv,
+                editingPackage.ButtonTextAr,
+
                 editingPackage.SortOrder
             });
+
 
         var response =
             await Http.SendAsync(request);
 
+
         savingPackage = false;
+
 
         if (!response.IsSuccessStatusCode)
         {
@@ -873,16 +1398,21 @@
             return;
         }
 
+
         packageSaved = true;
+
 
         await LoadPackages();
 
-        await Task.Delay(1000);
+
+        await Task.Delay(700);
+
 
         packageSaved = false;
 
         editingPackage = null;
     }
+
 
 
     private async Task DeletePackage(
@@ -893,26 +1423,32 @@
                 "confirm",
                 $"Delete {package.Name}? This will also delete its features.");
 
+
         if (!confirmed)
             return;
+
 
         var token =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "authToken");
 
+
         using var request =
             new HttpRequestMessage(
                 HttpMethod.Delete,
                 $"https://localhost:7066/api/Pricing/{package.Id}");
+
 
         request.Headers.Authorization =
             new AuthenticationHeaderValue(
                 "Bearer",
                 token);
 
+
         var response =
             await Http.SendAsync(request);
+
 
         if (response.IsSuccessStatusCode)
         {
@@ -929,10 +1465,13 @@
     }
 
 
+
     private void OpenAddFeature(
         PricingPackageVm package)
     {
-        featurePackage = package;
+        featurePackage =
+            package;
+
 
         var nextOrder =
             package.Features.Any()
@@ -940,40 +1479,61 @@
                     x => x.SortOrder) + 1
                 : 1;
 
+
         editingFeature =
             new PricingFeatureVm
                 {
                     Id = 0,
 
                     Text = "",
+                    TextSv = "",
+                    TextAr = "",
 
                     IsVisible = true,
 
-                    SortOrder = nextOrder,
+                    SortOrder =
+                        nextOrder,
 
                     CompareLabel = "",
+                    CompareLabelSv = "",
+                    CompareLabelAr = "",
 
                     CompareValue = "",
+                    CompareValueSv = "",
+                    CompareValueAr = "",
 
-                    ShowInComparison = true
+                    ShowInComparison =
+                        true
                 };
+
 
         featureSaved = false;
     }
+
 
 
     private void EditFeature(
         PricingPackageVm package,
         PricingFeatureVm feature)
     {
-        featurePackage = package;
+        featurePackage =
+            package;
+
 
         editingFeature =
             new PricingFeatureVm
                 {
-                    Id = feature.Id,
+                    Id =
+                        feature.Id,
 
-                    Text = feature.Text,
+                    Text =
+                        feature.Text,
+
+                    TextSv =
+                        feature.TextSv,
+
+                    TextAr =
+                        feature.TextAr,
 
                     IsVisible =
                         feature.IsVisible,
@@ -984,15 +1544,29 @@
                     CompareLabel =
                         feature.CompareLabel,
 
+                    CompareLabelSv =
+                        feature.CompareLabelSv,
+
+                    CompareLabelAr =
+                        feature.CompareLabelAr,
+
                     CompareValue =
                         feature.CompareValue,
+
+                    CompareValueSv =
+                        feature.CompareValueSv,
+
+                    CompareValueAr =
+                        feature.CompareValueAr,
 
                     ShowInComparison =
                         feature.ShowInComparison
                 };
 
+
         featureSaved = false;
     }
+
 
 
     private void CloseFeatureEditor()
@@ -1005,6 +1579,7 @@
     }
 
 
+
     private async Task SaveFeature()
     {
         if (editingFeature is null ||
@@ -1013,23 +1588,28 @@
             return;
         }
 
+
         if (string.IsNullOrWhiteSpace(
-            editingFeature.Text))
+                editingFeature.Text))
         {
             message =
-                "Feature text is required.";
+                "English feature text is required.";
 
             return;
         }
 
+
         savingFeature = true;
+
 
         var token =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "authToken");
 
+
         HttpRequestMessage request;
+
 
         if (editingFeature.Id == 0)
         {
@@ -1046,31 +1626,42 @@
                     $"https://localhost:7066/api/Pricing/features/{editingFeature.Id}");
         }
 
+
         request.Headers.Authorization =
             new AuthenticationHeaderValue(
                 "Bearer",
                 token);
 
+
         request.Content =
             JsonContent.Create(new
             {
                 editingFeature.Text,
+                editingFeature.TextSv,
+                editingFeature.TextAr,
 
                 editingFeature.IsVisible,
 
                 editingFeature.SortOrder,
 
                 editingFeature.CompareLabel,
+                editingFeature.CompareLabelSv,
+                editingFeature.CompareLabelAr,
 
                 editingFeature.CompareValue,
+                editingFeature.CompareValueSv,
+                editingFeature.CompareValueAr,
 
                 editingFeature.ShowInComparison
             });
 
+
         var response =
             await Http.SendAsync(request);
 
+
         savingFeature = false;
+
 
         if (!response.IsSuccessStatusCode)
         {
@@ -1080,11 +1671,15 @@
             return;
         }
 
+
         featureSaved = true;
+
 
         await LoadPackages();
 
-        await Task.Delay(900);
+
+        await Task.Delay(700);
+
 
         featureSaved = false;
 
@@ -1092,6 +1687,7 @@
 
         featurePackage = null;
     }
+
 
 
     private async Task DeleteFeature(
@@ -1103,26 +1699,32 @@
                 "confirm",
                 $"Delete feature \"{feature.Text}\"?");
 
+
         if (!confirmed)
             return;
+
 
         var token =
             await JS.InvokeAsync<string>(
                 "localStorage.getItem",
                 "authToken");
 
+
         using var request =
             new HttpRequestMessage(
                 HttpMethod.Delete,
                 $"https://localhost:7066/api/Pricing/features/{feature.Id}");
+
 
         request.Headers.Authorization =
             new AuthenticationHeaderValue(
                 "Bearer",
                 token);
 
+
         var response =
             await Http.SendAsync(request);
+
 
         if (response.IsSuccessStatusCode)
         {
@@ -1139,6 +1741,7 @@
     }
 
 
+
     private int GetDiscountPercentage(
         PricingPackageVm package)
     {
@@ -1149,6 +1752,7 @@
             return 0;
         }
 
+
         var discount =
             ((package.OriginalPrice.Value -
               package.Price)
@@ -1156,23 +1760,42 @@
              package.OriginalPrice.Value)
             * 100;
 
-        return (int)Math.Round(discount);
+
+        return (int)Math.Round(
+            discount);
     }
+
 
 
     public class PricingPackageVm
     {
         public int Id { get; set; }
 
+
+        // English
         public string Name { get; set; } = "";
 
         public string Description { get; set; } = "";
+
+
+        // Swedish
+        public string NameSv { get; set; } = "";
+
+        public string DescriptionSv { get; set; } = "";
+
+
+        // Arabic
+        public string NameAr { get; set; } = "";
+
+        public string DescriptionAr { get; set; } = "";
+
 
         public decimal Price { get; set; }
 
         public decimal? OriginalPrice { get; set; }
 
         public string Currency { get; set; } = "kr";
+
 
         public bool IsVisible { get; set; }
 
@@ -1182,32 +1805,64 @@
 
         public bool ShowDiscount { get; set; }
 
+
         public string BadgeText { get; set; } = "";
+
+        public string BadgeTextSv { get; set; } = "";
+
+        public string BadgeTextAr { get; set; } = "";
+
 
         public bool ShowBadge { get; set; }
 
+
         public string ButtonText { get; set; } = "";
 
+        public string ButtonTextSv { get; set; } = "";
+
+        public string ButtonTextAr { get; set; } = "";
+
+
         public int SortOrder { get; set; }
+
 
         public List<PricingFeatureVm> Features { get; set; } =
             new();
     }
 
 
+
     public class PricingFeatureVm
     {
         public int Id { get; set; }
 
+
         public string Text { get; set; } = "";
+
+        public string TextSv { get; set; } = "";
+
+        public string TextAr { get; set; } = "";
+
 
         public bool IsVisible { get; set; }
 
+
         public int SortOrder { get; set; }
+
 
         public string CompareLabel { get; set; } = "";
 
+        public string CompareLabelSv { get; set; } = "";
+
+        public string CompareLabelAr { get; set; } = "";
+
+
         public string CompareValue { get; set; } = "";
+
+        public string CompareValueSv { get; set; } = "";
+
+        public string CompareValueAr { get; set; } = "";
+
 
         public bool ShowInComparison { get; set; }
     }

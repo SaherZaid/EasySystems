@@ -9,46 +9,121 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EasySystems.Api.Controllers;
 
+
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
 public class StoreRequestsController : ControllerBase
 {
     private readonly AppDbContext _dbContext;
+
     private readonly EmailService _emailService;
+
     private readonly IConfiguration _configuration;
+
 
     public StoreRequestsController(
         AppDbContext dbContext,
         EmailService emailService,
         IConfiguration configuration)
     {
-        _dbContext = dbContext;
-        _emailService = emailService;
-        _configuration = configuration;
+        _dbContext =
+            dbContext;
+
+        _emailService =
+            emailService;
+
+        _configuration =
+            configuration;
     }
 
+
+    // =========================================================
+    // CREATE STORE REQUEST
+    // =========================================================
+
     [HttpPost]
-    public async Task<IActionResult> Create(CreateStoreRequestDto request)
+    public async Task<IActionResult> Create(
+        CreateStoreRequestDto request)
     {
         var userIdValue =
-            User.FindFirstValue(ClaimTypes.NameIdentifier);
+            User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
 
-        if (!int.TryParse(userIdValue, out var userId))
+
+        if (!int.TryParse(
+                userIdValue,
+                out var userId))
+        {
             return Unauthorized();
+        }
+
 
         var user =
             await _dbContext.UserAccounts
-                .FirstOrDefaultAsync(x => x.Id == userId);
+                .FirstOrDefaultAsync(
+                    x => x.Id == userId);
+
 
         if (user is null)
+        {
             return Unauthorized();
+        }
 
-        var package =
-            await _dbContext.PricingPackages
-                .FirstOrDefaultAsync(x =>
-                    x.Name == request.PackageName &&
-                    x.IsVisible);
+
+        // =====================================================
+        // FIND PACKAGE
+        // =====================================================
+
+        PricingPackage? package =
+            null;
+
+
+        /*
+         * الطريقة الجديدة والصحيحة:
+         *
+         * نبحث عن الباقة باستخدام Id.
+         *
+         * الاسم المعروض للعميل ممكن يكون:
+         *
+         * Business
+         * Företag
+         * الأعمال
+         *
+         * لكن Id يظل دائمًا نفسه.
+         */
+        if (request.PackageId.HasValue &&
+            request.PackageId.Value > 0)
+        {
+            package =
+                await _dbContext.PricingPackages
+                    .FirstOrDefaultAsync(
+                        x =>
+                            x.Id ==
+                            request.PackageId.Value &&
+                            x.IsVisible);
+        }
+
+
+        /*
+         * Fallback مؤقت للطلبات القديمة
+         * التي ما زالت ترسل PackageName.
+         *
+         * نبحث فقط بالاسم الإنجليزي الأساسي.
+         */
+        if (package is null &&
+            !string.IsNullOrWhiteSpace(
+                request.PackageName))
+        {
+            package =
+                await _dbContext.PricingPackages
+                    .FirstOrDefaultAsync(
+                        x =>
+                            x.Name ==
+                            request.PackageName &&
+                            x.IsVisible);
+        }
+
 
         if (package is null)
         {
@@ -56,56 +131,114 @@ public class StoreRequestsController : ControllerBase
                 "The selected package is no longer available.");
         }
 
-        int? discountPercentage = null;
+
+        // =====================================================
+        // CALCULATE DISCOUNT
+        // =====================================================
+
+        int? discountPercentage =
+            null;
+
 
         if (package.OriginalPrice.HasValue &&
-            package.OriginalPrice.Value > package.Price)
+            package.OriginalPrice.Value >
+            package.Price)
         {
             var discount =
-                ((package.OriginalPrice.Value - package.Price)
-                 / package.OriginalPrice.Value)
+                ((package.OriginalPrice.Value -
+                  package.Price)
+                 /
+                 package.OriginalPrice.Value)
                 * 100;
 
+
             discountPercentage =
-                (int)Math.Round(discount);
+                (int)Math.Round(
+                    discount);
         }
 
-        var storeRequest = new StoreRequest
-        {
-            UserAccountId = userId,
 
-            StoreName = request.StoreName,
+        // =====================================================
+        // CREATE REQUEST
+        // =====================================================
 
-            BusinessType = request.BusinessType,
+        var storeRequest =
+            new StoreRequest
+            {
+                UserAccountId =
+                    userId,
 
-            PackageName = package.Name,
 
-            PackagePrice = package.Price,
+                StoreName =
+                    request.StoreName,
 
-            OriginalPackagePrice =
-                package.OriginalPrice,
 
-            DiscountPercentage =
-                discountPercentage,
+                BusinessType =
+                    request.BusinessType,
 
-            PackageCurrency =
-                package.Currency,
 
-            Notes = request.Notes,
+                /*
+                 * الربط الحقيقي مع الباقة.
+                 */
+                PricingPackageId =
+                    package.Id,
 
-            Status = "Pending",
 
-            Priority =
-                package.Name.Equals(
-                    "Premium",
-                    StringComparison.OrdinalIgnoreCase)
-                    ? "Hot Lead"
-                    : "Medium"
-        };
+                /*
+                 * نخزن الاسم الإنجليزي كـSnapshot.
+                 *
+                 * ما نستخدم الاسم المرسل من العميل.
+                 */
+                PackageName =
+                    package.Name,
 
-        _dbContext.StoreRequests.Add(storeRequest);
+
+                /*
+                 * نحفظ الأسعار الحالية كـSnapshot.
+                 */
+                PackagePrice =
+                    package.Price,
+
+
+                OriginalPackagePrice =
+                    package.OriginalPrice,
+
+
+                DiscountPercentage =
+                    discountPercentage,
+
+
+                PackageCurrency =
+                    package.Currency,
+
+
+                Notes =
+                    request.Notes,
+
+
+                Status =
+                    "Pending",
+
+
+                Priority =
+                    package.Name.Equals(
+                        "Premium",
+                        StringComparison.OrdinalIgnoreCase)
+                            ? "Hot Lead"
+                            : "Medium"
+            };
+
+
+        _dbContext.StoreRequests.Add(
+            storeRequest);
+
 
         await _dbContext.SaveChangesAsync();
+
+
+        // =====================================================
+        // SAVE QUESTIONS / ANSWERS
+        // =====================================================
 
         foreach (var answer in request.Answers)
         {
@@ -115,26 +248,54 @@ public class StoreRequestsController : ControllerBase
                     StoreRequestId =
                         storeRequest.Id,
 
+
                     Question =
                         answer.Question,
+
 
                     Answer =
                         answer.Answer
                 });
         }
 
+
         await _dbContext.SaveChangesAsync();
 
+
+        // =====================================================
+        // CLIENT NAME
+        // =====================================================
+
         var clientName =
-            $"{user.FirstName} {user.LastName}".Trim();
+            $"{user.FirstName} {user.LastName}"
+                .Trim();
+
+
+        // =====================================================
+        // EMAIL TO CLIENT
+        // =====================================================
 
         await _emailService
             .SendProjectRequestConfirmationToClient(
-                toEmail: user.Email,
-                clientName: clientName,
-                storeName: storeRequest.StoreName,
-                packageName: storeRequest.PackageName,
-                status: storeRequest.Status);
+                toEmail:
+                    user.Email,
+
+                clientName:
+                    clientName,
+
+                storeName:
+                    storeRequest.StoreName,
+
+                packageName:
+                    storeRequest.PackageName,
+
+                status:
+                    storeRequest.Status);
+
+
+        // =====================================================
+        // EMAIL TO ADMIN
+        // =====================================================
 
         await _emailService
             .SendNewProjectRequestToAdmin(
@@ -162,30 +323,51 @@ public class StoreRequestsController : ControllerBase
                 notes:
                     storeRequest.Notes);
 
-        return Ok(new
-        {
-            message =
-                "Store request created successfully.",
 
-            storeRequestId =
-                storeRequest.Id,
+        // =====================================================
+        // RESPONSE
+        // =====================================================
 
-            package =
-                storeRequest.PackageName,
+        return Ok(
+            new
+            {
+                message =
+                    "Store request created successfully.",
 
-            price =
-                storeRequest.PackagePrice,
 
-            originalPrice =
-                storeRequest.OriginalPackagePrice,
+                storeRequestId =
+                    storeRequest.Id,
 
-            discountPercentage =
-                storeRequest.DiscountPercentage,
 
-            currency =
-                storeRequest.PackageCurrency
-        });
+                packageId =
+                    storeRequest.PricingPackageId,
+
+
+                package =
+                    storeRequest.PackageName,
+
+
+                price =
+                    storeRequest.PackagePrice,
+
+
+                originalPrice =
+                    storeRequest.OriginalPackagePrice,
+
+
+                discountPercentage =
+                    storeRequest.DiscountPercentage,
+
+
+                currency =
+                    storeRequest.PackageCurrency
+            });
     }
+
+
+    // =========================================================
+    // GET ALL REQUESTS - ADMIN
+    // =========================================================
 
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpGet]
@@ -196,77 +378,148 @@ public class StoreRequestsController : ControllerBase
                 from storeRequest
                     in _dbContext.StoreRequests
 
+
                 join user
                     in _dbContext.UserAccounts
 
                 on storeRequest.UserAccountId
                     equals user.Id
 
+
                 orderby storeRequest.CreatedAtUtc
                     descending
+
 
                 select new
                 {
                     storeRequest.Id,
 
+
                     storeRequest.UserAccountId,
+
 
                     CustomerFullName =
                         user.FirstName +
                         " " +
                         user.LastName,
 
+
                     CustomerEmail =
                         user.Email,
+
 
                     CustomerPhoneNumber =
                         user.PhoneNumber,
 
+
                     storeRequest.StoreName,
+
 
                     storeRequest.BusinessType,
 
+
+                    /*
+                     * Package Id الجديد.
+                     */
+                    storeRequest.PricingPackageId,
+
+
+                    /*
+                     * Snapshot الإنجليزي.
+                     */
                     storeRequest.PackageName,
+
+
+                    /*
+                     * الترجمات الحالية للباقة.
+                     *
+                     * إذا الباقة ما زالت موجودة،
+                     * الـAdmin أو الواجهة تقدر تستخدمها.
+                     */
+                    PackageNameSv =
+                        storeRequest.PricingPackageId.HasValue
+                            ? _dbContext.PricingPackages
+                                .Where(p =>
+                                    p.Id ==
+                                    storeRequest.PricingPackageId.Value)
+                                .Select(p =>
+                                    p.NameSv)
+                                .FirstOrDefault()
+                            : "",
+
+
+                    PackageNameAr =
+                        storeRequest.PricingPackageId.HasValue
+                            ? _dbContext.PricingPackages
+                                .Where(p =>
+                                    p.Id ==
+                                    storeRequest.PricingPackageId.Value)
+                                .Select(p =>
+                                    p.NameAr)
+                                .FirstOrDefault()
+                            : "",
+
 
                     storeRequest.PackagePrice,
 
+
                     storeRequest.OriginalPackagePrice,
+
 
                     storeRequest.DiscountPercentage,
 
+
                     storeRequest.PackageCurrency,
+
 
                     storeRequest.Priority,
 
+
                     storeRequest.AssignedTo,
+
 
                     storeRequest.InternalNote,
 
+
                     storeRequest.Notes,
+
 
                     storeRequest.Status,
 
+
                     storeRequest.CreatedAtUtc,
+
 
                     Answers =
                         _dbContext.StoreQuestionAnswers
-                            .Where(a =>
-                                a.StoreRequestId ==
-                                storeRequest.Id)
 
-                            .Select(a => new
-                            {
-                                a.Question,
-                                a.Answer
-                            })
+                            .Where(
+                                a =>
+                                    a.StoreRequestId ==
+                                    storeRequest.Id)
+
+                            .Select(
+                                a => new
+                                {
+                                    a.Question,
+
+                                    a.Answer
+                                })
 
                             .ToList()
                 }
             )
             .ToListAsync();
 
-        return Ok(requests);
+
+        return Ok(
+            requests);
     }
+
+
+    // =========================================================
+    // UPDATE STATUS
+    // =========================================================
 
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpPut("{id:int}/status")]
@@ -274,26 +527,31 @@ public class StoreRequestsController : ControllerBase
         int id,
         UpdateStoreRequestStatusDto request)
     {
-        var allowedStatuses = new[]
-        {
-            "Pending",
-            "In Review",
-            "Approved",
-            "In Progress",
-            "Completed",
-            "Rejected"
-        };
+        var allowedStatuses =
+            new[]
+            {
+                "Pending",
+                "In Review",
+                "Approved",
+                "In Progress",
+                "Completed",
+                "Rejected"
+            };
 
-        if (!allowedStatuses.Contains(request.Status))
+
+        if (!allowedStatuses.Contains(
+                request.Status))
         {
             return BadRequest(
                 "Invalid status.");
         }
 
+
         var storeRequest =
             await _dbContext.StoreRequests
-                .FirstOrDefaultAsync(x =>
-                    x.Id == id);
+                .FirstOrDefaultAsync(
+                    x => x.Id == id);
+
 
         if (storeRequest is null)
         {
@@ -301,11 +559,14 @@ public class StoreRequestsController : ControllerBase
                 "Store request not found.");
         }
 
+
         var user =
             await _dbContext.UserAccounts
-                .FirstOrDefaultAsync(x =>
-                    x.Id ==
-                    storeRequest.UserAccountId);
+                .FirstOrDefaultAsync(
+                    x =>
+                        x.Id ==
+                        storeRequest.UserAccountId);
+
 
         if (user is null)
         {
@@ -313,13 +574,18 @@ public class StoreRequestsController : ControllerBase
                 "User not found.");
         }
 
+
         storeRequest.Status =
             request.Status;
 
+
         await _dbContext.SaveChangesAsync();
 
+
         var clientName =
-            $"{user.FirstName} {user.LastName}".Trim();
+            $"{user.FirstName} {user.LastName}"
+                .Trim();
+
 
         await _emailService
             .SendProjectStatusUpdateToClient(
@@ -335,16 +601,25 @@ public class StoreRequestsController : ControllerBase
                 status:
                     storeRequest.Status);
 
-        return Ok(new
-        {
-            message =
-                "Status updated successfully.",
 
-            storeRequest.Id,
+        return Ok(
+            new
+            {
+                message =
+                    "Status updated successfully.",
 
-            storeRequest.Status
-        });
+
+                storeRequest.Id,
+
+
+                storeRequest.Status
+            });
     }
+
+
+    // =========================================================
+    // GET CURRENT USER REQUESTS
+    // =========================================================
 
     [HttpGet("my")]
     public async Task<IActionResult> GetMyRequests()
@@ -353,6 +628,7 @@ public class StoreRequestsController : ControllerBase
             User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
 
+
         if (!int.TryParse(
                 userIdValue,
                 out var userId))
@@ -360,41 +636,112 @@ public class StoreRequestsController : ControllerBase
             return Unauthorized();
         }
 
+
         var requests =
             await _dbContext.StoreRequests
-                .Where(x =>
-                    x.UserAccountId == userId)
 
-                .OrderByDescending(x =>
-                    x.CreatedAtUtc)
+                .Where(
+                    x =>
+                        x.UserAccountId ==
+                        userId)
 
-                .Select(x => new
-                {
-                    x.Id,
+                .OrderByDescending(
+                    x =>
+                        x.CreatedAtUtc)
 
-                    x.StoreName,
+                .Select(
+                    x => new
+                    {
+                        x.Id,
 
-                    x.BusinessType,
 
-                    x.PackageName,
+                        x.StoreName,
 
-                    x.PackagePrice,
 
-                    x.OriginalPackagePrice,
+                        x.BusinessType,
 
-                    x.DiscountPercentage,
 
-                    x.PackageCurrency,
+                        /*
+                         * Package Id
+                         */
+                        x.PricingPackageId,
 
-                    x.Status,
 
-                    x.CreatedAtUtc
-                })
+                        /*
+                         * Snapshot الإنجليزي
+                         */
+                        x.PackageName,
+
+
+                        /*
+                         * الاسم السويدي الحالي.
+                         */
+                        PackageNameSv =
+                            x.PricingPackageId.HasValue
+                                ? _dbContext.PricingPackages
+
+                                    .Where(
+                                        p =>
+                                            p.Id ==
+                                            x.PricingPackageId.Value)
+
+                                    .Select(
+                                        p =>
+                                            p.NameSv)
+
+                                    .FirstOrDefault()
+                                : "",
+
+
+                        /*
+                         * الاسم العربي الحالي.
+                         */
+                        PackageNameAr =
+                            x.PricingPackageId.HasValue
+                                ? _dbContext.PricingPackages
+
+                                    .Where(
+                                        p =>
+                                            p.Id ==
+                                            x.PricingPackageId.Value)
+
+                                    .Select(
+                                        p =>
+                                            p.NameAr)
+
+                                    .FirstOrDefault()
+                                : "",
+
+
+                        x.PackagePrice,
+
+
+                        x.OriginalPackagePrice,
+
+
+                        x.DiscountPercentage,
+
+
+                        x.PackageCurrency,
+
+
+                        x.Status,
+
+
+                        x.CreatedAtUtc
+                    })
 
                 .ToListAsync();
 
-        return Ok(requests);
+
+        return Ok(
+            requests);
     }
+
+
+    // =========================================================
+    // UPDATE CRM
+    // =========================================================
 
     [Authorize(Roles = "Admin,SuperAdmin")]
     [HttpPut("{id:int}/crm")]
@@ -404,29 +751,44 @@ public class StoreRequestsController : ControllerBase
     {
         var request =
             await _dbContext.StoreRequests
-                .FirstOrDefaultAsync(x =>
-                    x.Id == id);
+                .FirstOrDefaultAsync(
+                    x =>
+                        x.Id == id);
+
 
         if (request is null)
+        {
             return NotFound();
+        }
+
 
         request.Priority =
             dto.Priority;
 
+
         request.AssignedTo =
             dto.AssignedTo;
+
 
         request.InternalNote =
             dto.InternalNote;
 
+
         await _dbContext.SaveChangesAsync();
 
-        return Ok(new
-        {
-            message =
-                "CRM updated successfully."
-        });
+
+        return Ok(
+            new
+            {
+                message =
+                    "CRM updated successfully."
+            });
     }
+
+
+    // =========================================================
+    // DTO
+    // =========================================================
 
     public class UpdateCrmDto
     {

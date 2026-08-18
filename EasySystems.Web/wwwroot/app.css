@@ -7055,3 +7055,1152 @@
     display: grid;
     grid-template-columns: minmax(170px, 1.35fr) repeat( calc(var(--compare-columns) - 1), minmax(140px, 1fr) );
 }
+
+
+/* =========================================
+   LANGUAGE SELECTOR - DESKTOP
+========================================= */
+
+.language-menu {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.language-menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 850;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+    .language-menu-button:hover {
+        border-color: #bfdbfe;
+        background: #eff6ff;
+        color: #2563eb;
+        box-shadow: 0 6px 18px rgba(37, 99, 235, .08);
+    }
+
+.language-icon {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.language-arrow {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+
+.language-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    z-index: 4000;
+    width: 230px;
+    padding: 8px;
+    transform: translateX(-50%);
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 20px 55px rgba(15, 23, 42, .14);
+    overflow: hidden;
+}
+
+
+    .language-dropdown a {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) 22px;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 11px;
+        box-sizing: border-box;
+        border-radius: 12px;
+        color: #0f172a;
+        text-decoration: none;
+        transition: background .16s ease, color .16s ease;
+    }
+
+
+        .language-dropdown a:hover {
+            background: #f8fafc;
+        }
+
+
+        .language-dropdown a.active {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+
+.language-code {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 950;
+}
+
+
+.language-dropdown a.active .language-code {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+
+.language-dropdown a > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+
+.language-dropdown strong {
+    font-size: 13px;
+    font-weight: 900;
+}
+
+
+.language-dropdown small {
+    margin-top: 2px;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+.language-selected {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 950;
+}
+
+
+/* =========================================
+   MOBILE LANGUAGE SELECTOR
+========================================= */
+
+.mobile-language-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+.mobile-language-title {
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+
+.mobile-language-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+
+.mobile-language-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 66px;
+    padding: 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #ffffff;
+    color: #334155;
+    text-decoration: none;
+    transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+
+
+    .mobile-language-option strong {
+        font-size: 13px;
+        font-weight: 950;
+    }
+
+
+    .mobile-language-option span {
+        margin-top: 3px;
+        font-size: 10px;
+        font-weight: 650;
+    }
+
+
+    .mobile-language-option:hover {
+        border-color: #bfdbfe;
+        background: #f8fbff;
+        color: #2563eb;
+    }
+
+
+    .mobile-language-option.active {
+        border-color: #93c5fd;
+        background: #eff6ff;
+        color: #1d4ed8;
+        box-shadow: 0 6px 18px rgba(37, 99, 235, .08);
+    }
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 992px) {
+
+    .language-menu {
+        display: none;
+    }
+}
+
+
+@media (max-width: 420px) {
+
+    .mobile-language-grid {
+        gap: 6px;
+    }
+
+    .mobile-language-option {
+        min-height: 60px;
+        padding: 7px 4px;
+    }
+
+        .mobile-language-option strong {
+            font-size: 12px;
+        }
+
+        .mobile-language-option span {
+            font-size: 9px;
+        }
+}
+
+/* =========================================
+   MULTI LANGUAGE / RTL
+========================================= */
+
+.app-language-root {
+    width: 100%;
+    min-height: 100vh;
+}
+
+    .app-language-root[dir="rtl"] {
+        direction: rtl;
+        text-align: right;
+    }
+
+        .app-language-root[dir="rtl"] .site-header {
+            direction: rtl;
+        }
+
+        .app-language-root[dir="rtl"] .main-nav {
+            direction: rtl;
+        }
+
+        .app-language-root[dir="rtl"] .header-actions {
+            direction: rtl;
+        }
+
+        .app-language-root[dir="rtl"] .mobile-menu-panel {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .app-language-root[dir="rtl"] .mobile-account-left {
+            direction: rtl;
+        }
+
+        .app-language-root[dir="rtl"] .language-dropdown {
+            text-align: right;
+        }
+
+        .app-language-root[dir="rtl"] input,
+        .app-language-root[dir="rtl"] textarea,
+        .app-language-root[dir="rtl"] select {
+            text-align: right;
+        }
+
+/* =========================================
+   LANGUAGE DROPDOWN BUTTONS
+========================================= */
+
+.language-dropdown-item {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 22px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #0f172a;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease;
+}
+
+    .language-dropdown-item:hover {
+        background: #f8fafc;
+    }
+
+    .language-dropdown-item.active {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .language-dropdown-item > div {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .language-dropdown-item strong {
+        font-size: 13px;
+        font-weight: 900;
+    }
+
+    .language-dropdown-item small {
+        margin-top: 2px;
+        color: #94a3b8;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+
+/* Mobile language buttons */
+
+.mobile-language-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 66px;
+    padding: 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #ffffff;
+    color: #334155;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+
+    .mobile-language-option:hover {
+        border-color: #bfdbfe;
+        background: #f8fbff;
+        color: #2563eb;
+    }
+
+    .mobile-language-option.active {
+        border-color: #93c5fd;
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+
+html:lang(ar) .arabic-text,
+html:lang(ar) input,
+html:lang(ar) textarea {
+    direction: rtl;
+    text-align: right;
+}
+
+
+/* =========================================================
+   ARABIC / RTL
+   ========================================================= */
+
+.app-language-root[dir="rtl"] {
+    direction: rtl;
+    text-align: right;
+}
+
+
+    /* =========================================================
+   GENERAL TEXT
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] h1,
+    .app-language-root[dir="rtl"] h2,
+    .app-language-root[dir="rtl"] h3,
+    .app-language-root[dir="rtl"] h4,
+    .app-language-root[dir="rtl"] p,
+    .app-language-root[dir="rtl"] label,
+    .app-language-root[dir="rtl"] small {
+        text-align: right;
+    }
+
+
+    /* =========================================================
+   INPUTS
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] input,
+    .app-language-root[dir="rtl"] textarea,
+    .app-language-root[dir="rtl"] select {
+        direction: rtl;
+        text-align: right;
+    }
+
+
+        /* Emails, phone numbers and numeric information should
+   remain readable from left to right.
+*/
+
+        .app-language-root[dir="rtl"] input[type="email"],
+        .app-language-root[dir="rtl"] input[type="tel"],
+        .app-language-root[dir="rtl"] input[type="number"] {
+            direction: ltr;
+            text-align: left;
+        }
+
+
+    /* =========================================================
+   HEADER
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .site-header {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .brand {
+        direction: ltr;
+    }
+
+
+    .app-language-root[dir="rtl"] .main-nav {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .header-actions {
+        direction: rtl;
+    }
+
+
+    /* Keep language selector codes normal */
+
+    .app-language-root[dir="rtl"] .language-menu,
+    .app-language-root[dir="rtl"] .language-dropdown {
+        direction: ltr;
+        text-align: left;
+    }
+
+
+    .app-language-root[dir="rtl"] .language-dropdown-item {
+        direction: ltr;
+        text-align: left;
+    }
+
+
+    /* =========================================================
+   HOME HERO
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .hero-content {
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .hero-actions {
+        justify-content: flex-start;
+    }
+
+
+    .app-language-root[dir="rtl"] .trust-row {
+        direction: rtl;
+    }
+
+
+    /* =========================================================
+   SECTION HEADINGS
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .section-heading {
+        text-align: right;
+    }
+
+
+        .app-language-root[dir="rtl"] .section-heading h2,
+        .app-language-root[dir="rtl"] .section-heading p {
+            text-align: right;
+        }
+
+
+    /* =========================================================
+   CARDS
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .service-card,
+    .app-language-root[dir="rtl"] .about-card,
+    .app-language-root[dir="rtl"] .faq-item,
+    .app-language-root[dir="rtl"] .contact-card,
+    .app-language-root[dir="rtl"] .price-card,
+    .app-language-root[dir="rtl"] .process-step,
+    .app-language-root[dir="rtl"] .why-grid > div {
+        text-align: right;
+    }
+
+
+    /* =========================================================
+   PRICING
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .price-card {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .package-price-area {
+        direction: rtl;
+    }
+
+
+    /*
+   Prices themselves should stay LTR.
+   Example:
+   9 900 kr
+*/
+
+    .app-language-root[dir="rtl"] .current-price-pro,
+    .app-language-root[dir="rtl"] .old-price-pro {
+        direction: ltr;
+    }
+
+
+    .app-language-root[dir="rtl"] .current-price-number,
+    .app-language-root[dir="rtl"] .current-price-currency {
+        direction: ltr;
+    }
+
+
+    .app-language-root[dir="rtl"] .home-package-feature,
+    .app-language-root[dir="rtl"] .package-picker-feature-item {
+        direction: rtl;
+        text-align: right;
+    }
+
+
+    /* =========================================================
+   COMPARISON TABLE
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .compare-table {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .compare-head,
+    .app-language-root[dir="rtl"] .compare-row {
+        direction: rtl;
+    }
+
+
+        .app-language-root[dir="rtl"] .compare-head span,
+        .app-language-root[dir="rtl"] .compare-row span {
+            text-align: right;
+        }
+
+
+    /* =========================================================
+   CREATE STORE
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .store-page {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .store-hero-pro {
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .package-picker-heading {
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .package-picker-card {
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .package-picker-top {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .selected-package-heading {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .selected-package-pro {
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .selected-package-current-price {
+        direction: ltr;
+    }
+
+
+    /* =========================================================
+   LOGIN / REGISTER / VERIFY
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .auth-card {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .auth-left,
+    .app-language-root[dir="rtl"] .auth-right {
+        text-align: right;
+    }
+
+
+        .app-language-root[dir="rtl"] .auth-left ul {
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+
+        .app-language-root[dir="rtl"] .auth-left li {
+            text-align: right;
+        }
+
+
+    .app-language-root[dir="rtl"] .auth-link {
+        text-align: right;
+    }
+
+
+    /* Email and verification codes stay LTR */
+
+    .app-language-root[dir="rtl"] .auth-right input {
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .dev-code-box {
+        direction: ltr;
+        text-align: left;
+    }
+
+
+    /* =========================================================
+   CONTACT
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .contact-hero,
+    .app-language-root[dir="rtl"] .contact-form-box {
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .contact-grid {
+        direction: rtl;
+    }
+
+
+    /* =========================================================
+   DASHBOARD
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .customer-dashboard {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .dashboard-hero-pro {
+        direction: rtl;
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .dashboard-main-panel,
+    .app-language-root[dir="rtl"] .dashboard-side-panel {
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .project-card-top {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .project-footer-pro {
+        direction: rtl;
+    }
+
+
+        /* Project ID and dates stay easy to read */
+
+        .app-language-root[dir="rtl"] .project-footer-pro span {
+            unicode-bidi: plaintext;
+        }
+
+
+    /* =========================================================
+   PROFILE
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .profile-page {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .profile-top {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .profile-box {
+        text-align: right;
+    }
+
+
+    /* =========================================================
+   FOOTER
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] .site-footer {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .footer-brand,
+    .app-language-root[dir="rtl"] .footer-column {
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .footer-logo {
+        direction: ltr;
+    }
+
+
+    .app-language-root[dir="rtl"] .footer-bottom {
+        direction: rtl;
+    }
+
+
+    /* =========================================================
+   BUTTONS
+   ========================================================= */
+
+    .app-language-root[dir="rtl"] button,
+    .app-language-root[dir="rtl"] a {
+        unicode-bidi: plaintext;
+    }
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    .app-language-root[dir="rtl"] .mobile-menu-panel {
+        direction: rtl;
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .mobile-links {
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .mobile-account-button {
+        direction: rtl;
+    }
+
+
+    .app-language-root[dir="rtl"] .mobile-account-menu {
+        direction: rtl;
+        text-align: right;
+    }
+
+
+    .app-language-root[dir="rtl"] .mobile-language-section {
+        direction: rtl;
+        text-align: right;
+    }
+}
+
+/* =========================================================
+   ARABIC HEADER SPACING
+   Space between EasySystems logo and Home link
+   ========================================================= */
+
+.app-language-root[dir="rtl"] .brand {
+    margin-left: 32px;
+}
+
+/* =========================================================
+   ADMIN CRM - DESKTOP SIZE FIX
+   ========================================================= */
+
+.admin-saas {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+}
+
+.admin-sidebar {
+    width: 220px;
+    min-width: 220px;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+    width: calc(100% - 220px);
+    padding: 24px;
+}
+
+
+/* TOP BAR */
+
+.admin-topbar {
+    gap: 20px;
+}
+
+    .admin-topbar h1 {
+        font-size: 30px;
+    }
+
+
+/* STAT CARDS */
+
+.saas-stats {
+    gap: 12px;
+}
+
+.revenue-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.saas-stats > div {
+    padding: 16px;
+}
+
+.saas-stats span {
+    font-size: 24px;
+}
+
+
+/* PANELS */
+
+.chart-panel,
+.saas-panel {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 22px;
+}
+
+
+    /* REQUEST PANEL HEADER */
+
+    .saas-panel .panel-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+        .saas-panel .panel-header > div:first-child {
+            flex: 0 0 260px;
+        }
+
+        .saas-panel .panel-header h2 {
+            font-size: 25px;
+            margin: 0 0 6px;
+        }
+
+.panel-subtitle {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* SEARCH AND FILTERS */
+
+.panel-tools {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(180px, 1.6fr) minmax(130px, 1fr) minmax(130px, 1fr) minmax(145px, 1fr);
+    gap: 10px;
+}
+
+    .panel-tools input,
+    .panel-tools select {
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        padding: 0 12px;
+        box-sizing: border-box;
+        font-size: 14px;
+    }
+
+
+/* =========================================================
+   CRM TABLE
+   ========================================================= */
+
+.request-table {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.crm-table-head,
+.crm-table-row {
+    width: 100%;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(170px, 1.45fr) minmax(120px, 1fr) minmax(110px, .9fr) minmax(90px, .75fr) minmax(100px, .8fr) minmax(90px, .7fr) minmax(110px, .8fr);
+    column-gap: 12px;
+    align-items: center;
+}
+
+.crm-table-head {
+    padding: 13px 14px;
+}
+
+    .crm-table-head span {
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+.crm-table-row {
+    padding: 14px;
+    margin-bottom: 10px;
+}
+
+
+/* CUSTOMER */
+
+.customer-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.customer-avatar {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 15px;
+}
+
+.customer-cell > div:last-child {
+    min-width: 0;
+}
+
+.customer-cell strong {
+    display: block;
+    font-size: 14px;
+}
+
+.customer-cell p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* PROJECT */
+
+.crm-table-row > div {
+    min-width: 0;
+}
+
+    .crm-table-row > div > strong {
+        font-size: 14px;
+    }
+
+    .crm-table-row > div > p {
+        font-size: 12px;
+        margin: 3px 0 0;
+    }
+
+
+/* PACKAGE */
+
+.crm-package-column {
+    gap: 4px;
+}
+
+.package-chip {
+    font-size: 12px;
+    padding: 5px 9px;
+}
+
+.crm-package-price {
+    font-size: 14px;
+}
+
+.crm-package-old-price,
+.crm-package-discount {
+    font-size: 11px;
+}
+
+
+/* PRIORITY */
+
+.mini-select {
+    width: 100%;
+    max-width: 105px;
+    height: 38px;
+    padding: 0 7px;
+    font-size: 12px;
+}
+
+
+/* STATUS */
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    padding: 6px 9px;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+}
+
+
+/* DATE */
+
+.crm-date {
+    min-width: 0;
+}
+
+    .crm-date strong {
+        display: block;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .crm-date span {
+        display: block;
+        margin-top: 3px;
+        font-size: 11px;
+    }
+
+
+/* ACTIONS */
+
+.row-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+    .row-actions button {
+        width: 100%;
+        min-width: 0;
+        padding: 7px 8px;
+        font-size: 11px;
+    }
+
+
+/* =========================================================
+   MEDIUM DESKTOP / LAPTOP
+   ========================================================= */
+
+@media (max-width: 1350px) {
+
+    .admin-sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .admin-main {
+        width: calc(100% - 190px);
+        padding: 18px;
+    }
+
+    .chart-panel,
+    .saas-panel {
+        padding: 18px;
+    }
+
+    .crm-table-head,
+    .crm-table-row {
+        grid-template-columns: minmax(150px, 1.4fr) minmax(105px, .95fr) minmax(100px, .9fr) minmax(85px, .7fr) minmax(90px, .75fr) minmax(80px, .7fr) minmax(95px, .75fr);
+        column-gap: 8px;
+    }
+
+    .panel-tools {
+        grid-template-columns: minmax(160px, 1.4fr) minmax(115px, 1fr) minmax(115px, 1fr) minmax(130px, 1fr);
+    }
+}
+
+
+/* =========================================================
+   SMALL LAPTOP
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    .admin-sidebar {
+        width: 170px;
+        min-width: 170px;
+    }
+
+    .admin-main {
+        width: calc(100% - 170px);
+        padding: 14px;
+    }
+
+    .revenue-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel-tools {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .request-table {
+        overflow-x: auto;
+    }
+
+    .crm-table-head,
+    .crm-table-row {
+        min-width: 850px;
+    }
+}

@@ -1,8 +1,12 @@
 ﻿@page "/"
 @rendermode InteractiveServer
-@inject HttpClient Http
 
-<PageTitle>EasySystems | Professional Online Stores</PageTitle>
+@inject HttpClient Http
+@inject EasySystems.Web.Services.TranslationService T
+
+
+<PageTitle>@T["Home.PageTitle"]</PageTitle>
+
 
 <div class="home-page">
 
@@ -15,117 +19,154 @@
             </p>
 
             <h1>
-                We build professional online stores for growing businesses
+                @T["Home.HeroTitle"]
             </h1>
 
             <p class="hero-text">
-                Launch a modern e-commerce store with beautiful design, payment setup,
-                mobile-friendly pages, product structure, and a clear process from request to launch.
+                @T["Home.HeroText"]
             </p>
 
             <div class="hero-actions">
 
                 <a href="/create-store"
                    class="home-btn-primary">
-                    Start your store
+                    @T["Home.StartStore"]
                 </a>
 
                 <a href="/pricing"
                    class="home-btn-secondary">
-                    View packages
+                    @T["Home.ViewPackages"]
                 </a>
 
             </div>
 
             <div class="trust-row">
 
-                <span>✓ Built in Sweden</span>
-                <span>✓ Mobile first</span>
-                <span>✓ Email updates</span>
-                <span>✓ Admin tracking</span>
+                <span>✓ @T["Home.BuiltInSweden"]</span>
+                <span>✓ @T["Home.MobileFirst"]</span>
+                <span>✓ @T["Home.EmailUpdates"]</span>
+                <span>✓ @T["Home.AdminTracking"]</span>
 
             </div>
 
         </div>
+
 
         <div class="hero-card easysystems-journey-card">
 
             <div class="journey-topbar">
 
                 <div class="journey-brand">
-                    <span class="journey-brand-icon">E</span>
+
+                    <span class="journey-brand-icon">
+                        E
+                    </span>
 
                     <div>
                         <strong>EasySystems</strong>
-                        <span>Store Project</span>
+
+                        <span>
+                            @T["Home.Journey.StoreProject"]
+                        </span>
                     </div>
+
                 </div>
 
                 <span class="journey-live-status">
-                    ● Project Active
+                    ● @T["Home.Journey.ProjectActive"]
                 </span>
 
             </div>
+
 
             <div class="journey-main">
 
                 <div class="journey-heading">
 
                     <span class="journey-eyebrow">
-                        YOUR STORE JOURNEY
+                        @T["Home.Journey.Eyebrow"]
                     </span>
 
                     <h3>
-                        From your idea to a professional online store.
+                        @T["Home.Journey.Title"]
                     </h3>
 
                     <p>
-                        Choose your package, tell us about your business
-                        and follow your project until launch.
+                        @T["Home.Journey.Description"]
                     </p>
 
                 </div>
+
 
                 <div class="journey-project-box">
 
                     <div class="journey-project-top">
 
                         <div>
-                            <span>Current Project</span>
-                            <strong>Your Online Store</strong>
+
+                            <span>
+                                @T["Home.Journey.CurrentProject"]
+                            </span>
+
+                            <strong>
+                                @T["Home.Journey.YourOnlineStore"]
+                            </strong>
+
                         </div>
 
                         <span class="journey-status-pill">
-                            In Progress
+                            @T["Home.Journey.InProgress"]
                         </span>
 
                     </div>
 
+
                     <div class="journey-project-grid">
 
                         <div>
-                            <span>Package</span>
-                            <strong>Business</strong>
+                            <span>
+                                @T["Home.Journey.Package"]
+                            </span>
+
+                            <strong>
+                                @T["Home.Journey.Business"]
+                            </strong>
                         </div>
 
                         <div>
-                            <span>Store Type</span>
-                            <strong>E-commerce</strong>
+                            <span>
+                                @T["Home.Journey.StoreType"]
+                            </span>
+
+                            <strong>
+                                @T["Home.Journey.Ecommerce"]
+                            </strong>
                         </div>
 
                         <div>
-                            <span>Design</span>
-                            <strong>Professional</strong>
+                            <span>
+                                @T["Home.Journey.Design"]
+                            </span>
+
+                            <strong>
+                                @T["Home.Journey.Professional"]
+                            </strong>
                         </div>
 
                         <div>
-                            <span>Project Tracking</span>
-                            <strong>Included</strong>
+                            <span>
+                                @T["Home.Journey.ProjectTracking"]
+                            </span>
+
+                            <strong>
+                                @T["Home.Journey.Included"]
+                            </strong>
                         </div>
 
                     </div>
 
                 </div>
+
 
                 <div class="journey-progress">
 
@@ -136,13 +177,22 @@
                         </span>
 
                         <div>
-                            <strong>Choose your package</strong>
-                            <small>Plan selected</small>
+
+                            <strong>
+                                @T["Home.Journey.ChoosePackage"]
+                            </strong>
+
+                            <small>
+                                @T["Home.Journey.PlanSelected"]
+                            </small>
+
                         </div>
 
                     </div>
 
+
                     <div class="journey-line completed-line"></div>
+
 
                     <div class="journey-step completed">
 
@@ -151,13 +201,22 @@
                         </span>
 
                         <div>
-                            <strong>Tell us what you need</strong>
-                            <small>Project details submitted</small>
+
+                            <strong>
+                                @T["Home.Journey.TellUsWhatYouNeed"]
+                            </strong>
+
+                            <small>
+                                @T["Home.Journey.DetailsSubmitted"]
+                            </small>
+
                         </div>
 
                     </div>
 
+
                     <div class="journey-line active-line"></div>
+
 
                     <div class="journey-step active">
 
@@ -166,13 +225,22 @@
                         </span>
 
                         <div>
-                            <strong>We build your store</strong>
-                            <small>Design & development</small>
+
+                            <strong>
+                                @T["Home.Journey.BuildStore"]
+                            </strong>
+
+                            <small>
+                                @T["Home.Journey.DesignDevelopment"]
+                            </small>
+
                         </div>
 
                     </div>
 
+
                     <div class="journey-line"></div>
+
 
                     <div class="journey-step">
 
@@ -181,47 +249,75 @@
                         </span>
 
                         <div>
-                            <strong>Launch your business</strong>
-                            <small>Ready for customers</small>
+
+                            <strong>
+                                @T["Home.Journey.LaunchBusiness"]
+                            </strong>
+
+                            <small>
+                                @T["Home.Journey.ReadyCustomers"]
+                            </small>
+
                         </div>
 
                     </div>
 
                 </div>
 
+
                 <div class="journey-features">
 
                     <div>
                         <span>✓</span>
-                        <p>Professional design</p>
+
+                        <p>
+                            @T["Home.Journey.ProfessionalDesign"]
+                        </p>
                     </div>
 
                     <div>
                         <span>✓</span>
-                        <p>Mobile ready</p>
+
+                        <p>
+                            @T["Home.Journey.MobileReady"]
+                        </p>
                     </div>
 
                     <div>
                         <span>✓</span>
-                        <p>Online payments</p>
+
+                        <p>
+                            @T["Home.Journey.OnlinePayments"]
+                        </p>
                     </div>
 
                     <div>
                         <span>✓</span>
-                        <p>Project updates</p>
+
+                        <p>
+                            @T["Home.Journey.ProjectUpdates"]
+                        </p>
                     </div>
 
                 </div>
 
+
                 <div class="journey-footer">
 
                     <div>
-                        <span>EasySystems workflow</span>
-                        <strong>Clear. Professional. Trackable.</strong>
+
+                        <span>
+                            @T["Home.Journey.Workflow"]
+                        </span>
+
+                        <strong>
+                            @T["Home.Journey.WorkflowText"]
+                        </strong>
+
                     </div>
 
                     <a href="/create-store">
-                        Start →
+                        @T["Home.Journey.Start"] →
                     </a>
 
                 </div>
@@ -232,193 +328,282 @@
 
     </section>
 
+
     <section class="home-services">
 
         <div class="section-heading">
 
             <p class="eyebrow">
-                What we do
+                @T["Home.Services.Eyebrow"]
             </p>
 
             <h2>
-                Everything your business needs to sell online
+                @T["Home.Services.Title"]
             </h2>
 
         </div>
 
+
         <div class="service-grid">
 
             <div class="service-card">
-                <h3>Online store development</h3>
+
+                <h3>
+                    @T["Home.Services.StoreDevelopmentTitle"]
+                </h3>
+
                 <p>
-                    Professional e-commerce stores where customers can explore products and send orders easily.
+                    @T["Home.Services.StoreDevelopmentText"]
                 </p>
+
             </div>
 
-            <div class="service-card">
-                <h3>Payment & checkout setup</h3>
-                <p>
-                    We prepare your store for smooth checkout and online payment options.
-                </p>
-            </div>
 
             <div class="service-card">
-                <h3>Premium design</h3>
+
+                <h3>
+                    @T["Home.Services.PaymentTitle"]
+                </h3>
+
                 <p>
-                    A clean, modern design that matches your brand and builds customer trust.
+                    @T["Home.Services.PaymentText"]
                 </p>
+
             </div>
 
-            <div class="service-card">
-                <h3>Product structure</h3>
-                <p>
-                    Categories, product pages, descriptions, and store layout built in a clear way.
-                </p>
-            </div>
 
             <div class="service-card">
-                <h3>Multilingual stores</h3>
+
+                <h3>
+                    @T["Home.Services.DesignTitle"]
+                </h3>
+
                 <p>
-                    Swedish, Arabic, English, or the language mix your customers need.
+                    @T["Home.Services.DesignText"]
                 </p>
+
             </div>
 
+
             <div class="service-card">
-                <h3>Launch support</h3>
+
+                <h3>
+                    @T["Home.Services.ProductStructureTitle"]
+                </h3>
+
                 <p>
-                    We guide you after delivery so your store stays stable, clean, and ready for customers.
+                    @T["Home.Services.ProductStructureText"]
                 </p>
+
+            </div>
+
+
+            <div class="service-card">
+
+                <h3>
+                    @T["Home.Services.LanguagesTitle"]
+                </h3>
+
+                <p>
+                    @T["Home.Services.LanguagesText"]
+                </p>
+
+            </div>
+
+
+            <div class="service-card">
+
+                <h3>
+                    @T["Home.Services.LaunchSupportTitle"]
+                </h3>
+
+                <p>
+                    @T["Home.Services.LaunchSupportText"]
+                </p>
+
             </div>
 
         </div>
 
     </section>
+
 
     <section class="why-section">
 
         <div class="section-heading">
 
             <p class="eyebrow">
-                Why EasySystems
+                @T["Home.Why.Eyebrow"]
             </p>
 
             <h2>
-                Not just a website. A complete launch system.
+                @T["Home.Why.Title"]
             </h2>
 
         </div>
 
+
         <div class="why-grid">
 
             <div>
+
                 <span>01</span>
-                <h3>Clear request process</h3>
+
+                <h3>
+                    @T["Home.Why.RequestTitle"]
+                </h3>
+
                 <p>
-                    Your customer answers structured questions, so every project starts with the right information.
+                    @T["Home.Why.RequestText"]
                 </p>
+
             </div>
 
+
             <div>
+
                 <span>02</span>
-                <h3>Project tracking</h3>
+
+                <h3>
+                    @T["Home.Why.TrackingTitle"]
+                </h3>
+
                 <p>
-                    Customers can log in, follow status updates, and receive emails when progress changes.
+                    @T["Home.Why.TrackingText"]
                 </p>
+
             </div>
 
+
             <div>
+
                 <span>03</span>
-                <h3>Admin control</h3>
+
+                <h3>
+                    @T["Home.Why.AdminTitle"]
+                </h3>
+
                 <p>
-                    You manage requests, customers, project statuses, and details from one admin dashboard.
+                    @T["Home.Why.AdminText"]
                 </p>
+
             </div>
 
         </div>
 
     </section>
+
 
     <section class="home-process">
 
         <div class="section-heading">
 
             <p class="eyebrow">
-                How it works
+                @T["Home.Process.Eyebrow"]
             </p>
 
             <h2>
-                From idea to online store
+                @T["Home.Process.Title"]
             </h2>
 
         </div>
 
+
         <div class="process-grid">
 
             <div class="process-step">
+
                 <span>01</span>
-                <h3>Choose package</h3>
+
+                <h3>
+                    @T["Home.Process.ChooseTitle"]
+                </h3>
+
                 <p>
-                    Select the package that fits your business and budget.
+                    @T["Home.Process.ChooseText"]
                 </p>
+
             </div>
 
+
             <div class="process-step">
+
                 <span>02</span>
-                <h3>Answer questions</h3>
+
+                <h3>
+                    @T["Home.Process.QuestionsTitle"]
+                </h3>
+
                 <p>
-                    Tell us about products, design, payment, shipping, languages, and launch goals.
+                    @T["Home.Process.QuestionsText"]
                 </p>
+
             </div>
 
+
             <div class="process-step">
+
                 <span>03</span>
-                <h3>We review</h3>
+
+                <h3>
+                    @T["Home.Process.ReviewTitle"]
+                </h3>
+
                 <p>
-                    We check the request and update the project status in your dashboard.
+                    @T["Home.Process.ReviewText"]
                 </p>
+
             </div>
 
+
             <div class="process-step">
+
                 <span>04</span>
-                <h3>Launch</h3>
+
+                <h3>
+                    @T["Home.Process.LaunchTitle"]
+                </h3>
+
                 <p>
-                    Your online store becomes ready for real customers.
+                    @T["Home.Process.LaunchText"]
                 </p>
+
             </div>
 
         </div>
 
     </section>
 
+
     <section class="pricing-preview home-dynamic-pricing">
 
         <div class="section-heading">
 
             <p class="eyebrow">
-                Packages
+                @T["Home.Packages.Eyebrow"]
             </p>
 
             <h2>
-                Start small or build a complete store
+                @T["Home.Packages.Title"]
             </h2>
 
             <p class="home-package-subtitle">
-                Choose the solution that fits your business today.
-                You can always upgrade later as your store grows.
+                @T["Home.Packages.Subtitle"]
             </p>
 
         </div>
 
+
         @if (packagesLoading)
         {
             <div class="home-package-loading">
-                Loading packages...
+                @T["Home.Packages.Loading"]
             </div>
         }
         else if (!packages.Any())
         {
             <div class="home-package-loading">
-                No packages available right now.
+                @T["Home.Packages.Empty"]
             </div>
         }
         else
@@ -430,40 +615,46 @@
                     <article class="price-card home-package-card @(package.IsFeatured ? "featured-price" : "")">
 
                         @if (package.ShowBadge &&
-                             !string.IsNullOrWhiteSpace(package.BadgeText))
+                       !string.IsNullOrWhiteSpace(package.BadgeText))
                         {
                             <span class="popular-badge">
                                 @package.BadgeText
                             </span>
                         }
 
+
                         <h3>
                             @package.Name
                         </h3>
+
 
                         <p class="price-desc">
                             @package.Description
                         </p>
 
+
                         <div class="package-price-area">
 
                             @if (package.ShowOriginalPrice &&
-                                 package.OriginalPrice.HasValue &&
-                                 package.OriginalPrice.Value > package.Price)
+                           package.OriginalPrice.HasValue &&
+                           package.OriginalPrice.Value > package.Price)
                             {
                                 <div class="old-price-wrap">
 
                                     <span class="old-price-label">
-                                        Regular price
+                                        @T["Home.Packages.RegularPrice"]
                                     </span>
 
                                     <span class="old-price-pro">
+
                                         @package.OriginalPrice.Value.ToString("N0")
                                         @package.Currency
+
                                     </span>
 
                                 </div>
                             }
+
 
                             <div class="current-price-pro">
 
@@ -477,16 +668,17 @@
 
                             </div>
 
+
                             @if (package.ShowDiscount &&
-                                 package.OriginalPrice.HasValue &&
-                                 package.OriginalPrice.Value > package.Price)
+                           package.OriginalPrice.HasValue &&
+                           package.OriginalPrice.Value > package.Price)
                             {
                                 <div class="discount-offer-pro">
 
                                     <div class="discount-percent-pro">
 
                                         <span>
-                                            YOU SAVE
+                                            @T["Home.Packages.YouSave"]
                                         </span>
 
                                         <strong>
@@ -495,15 +687,18 @@
 
                                     </div>
 
+
                                     <div class="discount-saving-pro">
 
                                         <span>
-                                            Your saving
+                                            @T["Home.Packages.YourSaving"]
                                         </span>
 
                                         <strong>
+
                                             @GetSavingAmount(package).ToString("N0")
                                             @package.Currency
+
                                         </strong>
 
                                     </div>
@@ -513,13 +708,14 @@
 
                         </div>
 
+
                         @if (package.Features.Any(x => x.IsVisible))
                         {
                             <div class="home-package-features">
 
                                 @foreach (var feature in package.Features
-                                    .Where(x => x.IsVisible)
-                                    .OrderBy(x => x.SortOrder))
+                               .Where(x => x.IsVisible)
+                               .OrderBy(x => x.SortOrder))
                                 {
                                     <div class="home-package-feature">
 
@@ -537,7 +733,8 @@
                             </div>
                         }
 
-                        <a href="@($"/create-store?package={Uri.EscapeDataString(package.Name)}")"
+
+                        <a href="@($"/create-store?packageId={package.Id}")"
                            class="@(package.IsFeatured ? "price-btn-main" : "price-btn-light") home-package-button">
 
                             @package.ButtonText
@@ -550,35 +747,42 @@
             </div>
         }
 
+
         <div class="pricing-action">
 
             <a href="/pricing"
                class="home-btn-secondary">
-                Compare all packages
+
+                @T["Home.Packages.Compare"]
+
             </a>
 
         </div>
 
     </section>
 
+
     <section class="home-cta">
 
         <h2>
-            Ready to build your online store?
+            @T["Home.Cta.Title"]
         </h2>
 
         <p>
-            Submit your request, choose your package, and we’ll contact you with the next step.
+            @T["Home.Cta.Text"]
         </p>
 
         <a href="/create-store"
            class="home-btn-primary">
-            Start now
+
+            @T["Home.Cta.Button"]
+
         </a>
 
     </section>
 
 </div>
+
 
 @code {
 
@@ -586,10 +790,12 @@
 
     private List<PricingPackageVm> packages = new();
 
+
     protected override async Task OnInitializedAsync()
     {
         await LoadPackages();
     }
+
 
     private async Task LoadPackages()
     {
@@ -597,9 +803,12 @@
 
         try
         {
+            var language =
+                T.CurrentLanguage;
+
             var result =
                 await Http.GetFromJsonAsync<List<PricingPackageVm>>(
-                    "https://localhost:7066/api/Pricing");
+                    $"https://localhost:7066/api/Pricing?lang={language}");
 
             packages =
                 result?
@@ -616,6 +825,7 @@
             packagesLoading = false;
         }
     }
+
 
     private int GetDiscountPercentage(
         PricingPackageVm package)
@@ -635,6 +845,7 @@
         return (int)Math.Round(discount);
     }
 
+
     private decimal GetSavingAmount(
         PricingPackageVm package)
     {
@@ -647,6 +858,7 @@
         return package.OriginalPrice.Value -
                package.Price;
     }
+
 
     public class PricingPackageVm
     {
@@ -678,6 +890,7 @@
 
         public List<PricingFeatureVm> Features { get; set; } = new();
     }
+
 
     public class PricingFeatureVm
     {

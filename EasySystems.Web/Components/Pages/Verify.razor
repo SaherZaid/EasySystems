@@ -1,77 +1,236 @@
 ﻿@page "/verify"
 @rendermode InteractiveServer
+
 @inject HttpClient Http
 @inject NavigationManager Nav
 @inject IJSRuntime JS
+@inject EasySystems.Web.Services.TranslationService T
 
-<PageTitle>Verify Email</PageTitle>
+<PageTitle>@T["Verify.PageTitle"]</PageTitle>
 
-<h1>Verify Email</h1>
+<div class="auth-page">
 
-<div class="register-box">
-    <input @bind="email" placeholder="Email" />
+    <section class="auth-card">
 
-    <button @onclick="SendCode">Send Code</button>
+        <div class="auth-left">
 
-    <input @bind="code" placeholder="Verification Code" />
+            <p class="eyebrow">
+                EasySystems
+            </p>
 
-    <button @onclick="VerifyCode">Verify</button>
+            <h1>
+                @T["Verify.Hero.Title"]
+            </h1>
 
-    @if (!string.IsNullOrWhiteSpace(message))
-    {
-        <p>@message</p>
-    }
+            <p>
+                @T["Verify.Hero.Text"]
+            </p>
+
+            <ul>
+
+                <li>
+                    ✓ @T["Verify.Feature.Secure"]
+                </li>
+
+                <li>
+                    ✓ @T["Verify.Feature.Fast"]
+                </li>
+
+                <li>
+                    ✓ @T["Verify.Feature.Passwordless"]
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <div class="auth-right">
+
+            <h2>
+                @T["Verify.Title"]
+            </h2>
+
+
+            <input @bind="email"
+                   placeholder="@T["Verify.Email"]" />
+
+
+            <button class="auth-btn"
+                    @onclick="SendCode"
+                    disabled="@isSending">
+
+                @(isSending
+                    ? T["Verify.Sending"]
+                    : T["Verify.SendCode"])
+
+            </button>
+
+
+            <input @bind="code"
+                   placeholder="@T["Verify.Code"]" />
+
+
+            <button class="auth-btn"
+                    @onclick="VerifyCode"
+                    disabled="@isVerifying">
+
+                @(isVerifying
+                    ? T["Verify.Verifying"]
+                    : T["Verify.Verify"])
+
+            </button>
+
+
+            @if (!string.IsNullOrWhiteSpace(message))
+            {
+                <p class="auth-message">
+                    @message
+                </p>
+            }
+
+        </div>
+
+    </section>
+
 </div>
 
+
 @code {
+
     private string email = "";
+
     private string code = "";
+
     private string message = "";
+
+
+    private bool isSending;
+
+    private bool isVerifying;
+
 
     private async Task SendCode()
     {
-        var response = await Http.PostAsJsonAsync(
-            "https://localhost:7066/api/Auth/send-code",
-            email);
+        message = "";
 
-        if (response.IsSuccessStatusCode)
+
+        if (string.IsNullOrWhiteSpace(email))
         {
-            message = "Verification code sent.";
+            message =
+                T["Verify.Error.EmailRequired"];
+
+            return;
         }
-        else
+
+
+        isSending = true;
+
+
+        try
         {
-            message = "Could not send code.";
+            var response =
+                await Http.PostAsJsonAsync(
+                    "https://localhost:7066/api/Auth/send-code",
+                    email);
+
+
+            if (response.IsSuccessStatusCode)
+            {
+                message =
+                    T["Verify.Success.CodeSent"];
+            }
+            else
+            {
+                message =
+                    T["Verify.Error.Send"];
+            }
+        }
+        catch
+        {
+            message =
+                T["Verify.Error.Server"];
+        }
+        finally
+        {
+            isSending = false;
         }
     }
+
 
     private async Task VerifyCode()
     {
-        var response = await Http.PostAsJsonAsync(
-            "https://localhost:7066/api/Auth/verify-code",
-            new
-            {
-                Email = email,
-                Code = code
-            });
+        message = "";
 
-        if (response.IsSuccessStatusCode)
+
+        if (string.IsNullOrWhiteSpace(email) ||
+            string.IsNullOrWhiteSpace(code))
         {
-            var result = await response.Content.ReadFromJsonAsync<VerifyResponse>();
+            message =
+                T["Verify.Error.FieldsRequired"];
 
-            if (result is not null)
-            {
-                await JS.InvokeVoidAsync("localStorage.setItem", "authToken", result.Token);
-            }
-
-            message = "Email verified successfully.";
-            await Task.Delay(1000);
-            Nav.NavigateTo("/dashboard");
+            return;
         }
-        else
+
+
+        isVerifying = true;
+
+
+        try
         {
-            message = "Invalid or expired code.";
+            var response =
+                await Http.PostAsJsonAsync(
+                    "https://localhost:7066/api/Auth/verify-code",
+                    new
+                    {
+                        Email = email,
+                        Code = code
+                    });
+
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result =
+                    await response.Content
+                        .ReadFromJsonAsync<VerifyResponse>();
+
+
+                if (result is not null)
+                {
+                    await JS.InvokeVoidAsync(
+                        "localStorage.setItem",
+                        "authToken",
+                        result.Token);
+                }
+
+
+                message =
+                    T["Verify.Success.Verified"];
+
+
+                await Task.Delay(1000);
+
+
+                Nav.NavigateTo(
+                    "/dashboard");
+            }
+            else
+            {
+                message =
+                    T["Verify.Error.InvalidCode"];
+            }
+        }
+        catch
+        {
+            message =
+                T["Verify.Error.Server"];
+        }
+        finally
+        {
+            isVerifying = false;
         }
     }
+
 
     public class VerifyResponse
     {

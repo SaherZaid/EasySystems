@@ -1,74 +1,141 @@
 ﻿@page "/profile"
 @rendermode InteractiveServer
+
 @inject HttpClient Http
 @inject IJSRuntime JS
 @inject NavigationManager Nav
+@inject EasySystems.Web.Services.TranslationService T
 
-<PageTitle>Profile</PageTitle>
+<PageTitle>@T["Profile.PageTitle"]</PageTitle>
 
 <div class="profile-page">
 
     <section class="profile-card">
 
         <div class="profile-top">
+
             <div class="avatar-circle">
                 @FirstLetter
             </div>
 
+
             <div>
-                <p class="eyebrow">My Account</p>
-                <h1>@FullName</h1>
-                <p>@model.Email</p>
+
+                <p class="eyebrow">
+                    @T["Profile.Eyebrow"]
+                </p>
+
+                <h1>
+                    @FullName
+                </h1>
+
+                <p>
+                    @model.Email
+                </p>
+
             </div>
+
         </div>
+
 
         @if (!string.IsNullOrWhiteSpace(message))
         {
-            <div class="admin-message">@message</div>
+            <div class="admin-message">
+                @message
+            </div>
         }
+
 
         @if (isLoading)
         {
-            <div class="admin-message">Loading profile...</div>
+            <div class="admin-message">
+                @T["Profile.Loading"]
+            </div>
         }
         else
         {
             <div class="profile-grid">
 
                 <div class="profile-box">
-                    <span>First Name</span>
+
+                    <span>
+                        @T["Profile.FirstName"]
+                    </span>
+
                     <input @bind="model.FirstName" />
+
                 </div>
 
+
                 <div class="profile-box">
-                    <span>Last Name</span>
+
+                    <span>
+                        @T["Profile.LastName"]
+                    </span>
+
                     <input @bind="model.LastName" />
+
                 </div>
 
+
                 <div class="profile-box">
-                    <span>Email</span>
+
+                    <span>
+                        @T["Profile.Email"]
+                    </span>
+
                     <input @bind="model.Email" />
+
                 </div>
 
+
                 <div class="profile-box">
-                    <span>Phone</span>
+
+                    <span>
+                        @T["Profile.Phone"]
+                    </span>
+
                     <input @bind="model.PhoneNumber" />
+
                 </div>
 
-                <div class="profile-box">
-                    <span>Role</span>
-                    <strong>@model.Role</strong>
-                </div>
 
                 <div class="profile-box">
-                    <span>Status</span>
-                    <strong>Active</strong>
+
+                    <span>
+                        @T["Profile.Role"]
+                    </span>
+
+                    <strong>
+                        @GetRoleDisplayName()
+                    </strong>
+
+                </div>
+
+
+                <div class="profile-box">
+
+                    <span>
+                        @T["Profile.Status"]
+                    </span>
+
+                    <strong>
+                        @T["Profile.Active"]
+                    </strong>
+
                 </div>
 
             </div>
 
-            <button class="auth-btn" @onclick="SaveProfile" disabled="@isSaving">
-                @(isSaving ? "Saving..." : "Save Changes")
+
+            <button class="auth-btn"
+                    @onclick="SaveProfile"
+                    disabled="@isSaving">
+
+                @(isSaving
+                    ? T["Profile.Saving"]
+                    : T["Profile.Save"])
+
             </button>
         }
 
@@ -76,112 +143,220 @@
 
 </div>
 
-@code {
-    private string message = "";
-    private bool isLoading = true;
-    private bool isSaving = false;
 
-    private ProfileModel model = new();
+@code {
+
+    private string message = "";
+
+    private bool isLoading = true;
+
+    private bool isSaving;
+
+
+    private ProfileModel model =
+        new();
+
 
     private string FullName =>
-        string.IsNullOrWhiteSpace($"{model.FirstName} {model.LastName}".Trim())
-            ? "User Account"
-            : $"{model.FirstName} {model.LastName}".Trim();
+        string.IsNullOrWhiteSpace(
+            $"{model.FirstName} {model.LastName}".Trim())
+                ? T["Profile.UserAccount"]
+                : $"{model.FirstName} {model.LastName}".Trim();
+
 
     private string FirstLetter =>
         string.IsNullOrWhiteSpace(model.FirstName)
             ? "U"
-            : model.FirstName.Substring(0, 1).ToUpper();
+            : model.FirstName[..1].ToUpper();
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
     {
-        if (firstRender)
-        {
-            await LoadProfile();
-            StateHasChanged();
-        }
+        if (!firstRender)
+            return;
+
+
+        await LoadProfile();
+
+        StateHasChanged();
     }
+
 
     private async Task LoadProfile()
     {
-        var token = await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
+        var token =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "authToken");
+
 
         if (string.IsNullOrWhiteSpace(token))
         {
             Nav.NavigateTo("/login");
+
             return;
         }
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Get,
-            "https://localhost:7066/api/Profile/me");
+
+        using var request =
+            new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://localhost:7066/api/Profile/me");
+
 
         request.Headers.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer",
+                token);
 
-        var response = await Http.SendAsync(request);
 
-        if (!response.IsSuccessStatusCode)
+        try
         {
-            message = "Could not load profile.";
-            isLoading = false;
-            return;
+            var response =
+                await Http.SendAsync(request);
+
+
+            if (!response.IsSuccessStatusCode)
+            {
+                message =
+                    T["Profile.Error.Load"];
+
+                return;
+            }
+
+
+            var result =
+                await response.Content
+                    .ReadFromJsonAsync<ProfileModel>();
+
+
+            if (result is not null)
+            {
+                model =
+                    result;
+            }
         }
-
-        var result = await response.Content.ReadFromJsonAsync<ProfileModel>();
-
-        if (result is not null)
-            model = result;
-
-        isLoading = false;
+        catch
+        {
+            message =
+                T["Profile.Error.Server"];
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
+
 
     private async Task SaveProfile()
     {
         message = "";
+
         isSaving = true;
 
-        var token = await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Put,
-            "https://localhost:7066/api/Profile/update");
+        var token =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "authToken");
+
+
+        using var request =
+            new HttpRequestMessage(
+                HttpMethod.Put,
+                "https://localhost:7066/api/Profile/update");
+
 
         request.Headers.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer",
+                token);
 
-        request.Content = JsonContent.Create(new
+
+        request.Content =
+            JsonContent.Create(new
+            {
+                model.FirstName,
+                model.LastName,
+                model.Email,
+                model.PhoneNumber
+            });
+
+
+        try
         {
-            model.FirstName,
-            model.LastName,
-            model.Email,
-            model.PhoneNumber
-        });
+            var response =
+                await Http.SendAsync(request);
 
-        var response = await Http.SendAsync(request);
 
-        isSaving = false;
+            if (response.IsSuccessStatusCode)
+            {
+                await JS.InvokeVoidAsync(
+                    "localStorage.setItem",
+                    "userEmail",
+                    model.Email);
 
-        if (response.IsSuccessStatusCode)
-        {
-            await JS.InvokeVoidAsync("localStorage.setItem", "userEmail", model.Email);
-            await JS.InvokeVoidAsync("localStorage.setItem", "firstName", model.FirstName);
-            await JS.InvokeVoidAsync("localStorage.setItem", "lastName", model.LastName);
 
-            message = "Profile updated successfully.";
+                await JS.InvokeVoidAsync(
+                    "localStorage.setItem",
+                    "firstName",
+                    model.FirstName);
+
+
+                await JS.InvokeVoidAsync(
+                    "localStorage.setItem",
+                    "lastName",
+                    model.LastName);
+
+
+                message =
+                    T["Profile.Success"];
+            }
+            else
+            {
+                message =
+                    T["Profile.Error.Update"];
+            }
         }
-        else
+        catch
         {
-            message = "Could not update profile.";
+            message =
+                T["Profile.Error.Server"];
+        }
+        finally
+        {
+            isSaving = false;
         }
     }
+
+
+    private string GetRoleDisplayName()
+    {
+        return model.Role switch
+        {
+            "SuperAdmin" =>
+                T["Profile.Role.SuperAdmin"],
+
+            "Admin" =>
+                T["Profile.Role.Admin"],
+
+            _ =>
+                T["Profile.Role.User"]
+        };
+    }
+
 
     public class ProfileModel
     {
         public string FirstName { get; set; } = "";
+
         public string LastName { get; set; } = "";
+
         public string Email { get; set; } = "";
+
         public string PhoneNumber { get; set; } = "";
+
         public string Role { get; set; } = "";
     }
 }

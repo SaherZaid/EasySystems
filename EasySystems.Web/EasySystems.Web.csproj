@@ -10,4 +10,8 @@
     <ProjectReference Include="..\EasySystems.Application\EasySystems.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Resources\" />
+  </ItemGroup>
+
 </Project>

@@ -1,45 +1,107 @@
 ﻿@page "/faq"
 
-<PageTitle>FAQ | EasySystems</PageTitle>
+@inject EasySystems.Web.Services.TranslationService T
+
+<PageTitle>@T["Faq.PageTitle"]</PageTitle>
 
 <div class="faq-page">
 
     <section class="faq-hero">
-        <p class="eyebrow">FAQ</p>
-        <h1>Frequently asked questions</h1>
-        <p>Answers to common questions about online stores, pricing, delivery, and support.</p>
+
+        <p class="eyebrow">
+            @T["Faq.Eyebrow"]
+        </p>
+
+        <h1>
+            @T["Faq.Hero.Title"]
+        </h1>
+
+        <p>
+            @T["Faq.Hero.Text"]
+        </p>
+
     </section>
 
+
     <section class="faq-list">
-        <div class="faq-item">
-            <h3>How do I start?</h3>
-            <p>Create an account, choose a package, and submit your store request.</p>
-        </div>
 
         <div class="faq-item">
-            <h3>How long does delivery take?</h3>
-            <p>Starter usually takes around 7 days, Business around 14 days, and Premium depends on project scope.</p>
+
+            <h3>
+                @T["Faq.Start.Question"]
+            </h3>
+
+            <p>
+                @T["Faq.Start.Answer"]
+            </p>
+
         </div>
 
-        <div class="faq-item">
-            <h3>Can I update my request later?</h3>
-            <p>Yes. You can contact us or follow updates through your dashboard.</p>
-        </div>
 
         <div class="faq-item">
-            <h3>Do you support multiple languages?</h3>
-            <p>Yes. We can build stores in Swedish, Arabic, English, or multiple languages.</p>
+
+            <h3>
+                @T["Faq.Delivery.Question"]
+            </h3>
+
+            <p>
+                @T["Faq.Delivery.Answer"]
+            </p>
+
         </div>
 
-        <div class="faq-item">
-            <h3>Do you help after launch?</h3>
-            <p>Yes. Support is available depending on the package and agreement.</p>
-        </div>
 
         <div class="faq-item">
-            <h3>Can I get a custom solution?</h3>
-            <p>Yes. Premium and custom projects can include special features and integrations.</p>
+
+            <h3>
+                @T["Faq.Update.Question"]
+            </h3>
+
+            <p>
+                @T["Faq.Update.Answer"]
+            </p>
+
         </div>
+
+
+        <div class="faq-item">
+
+            <h3>
+                @T["Faq.Languages.Question"]
+            </h3>
+
+            <p>
+                @T["Faq.Languages.Answer"]
+            </p>
+
+        </div>
+
+
+        <div class="faq-item">
+
+            <h3>
+                @T["Faq.Support.Question"]
+            </h3>
+
+            <p>
+                @T["Faq.Support.Answer"]
+            </p>
+
+        </div>
+
+
+        <div class="faq-item">
+
+            <h3>
+                @T["Faq.Custom.Question"]
+            </h3>
+
+            <p>
+                @T["Faq.Custom.Answer"]
+            </p>
+
+        </div>
+
     </section>
 
 </div>

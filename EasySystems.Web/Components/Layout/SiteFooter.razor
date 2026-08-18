@@ -1,68 +1,155 @@
-﻿<footer class="site-footer">
+﻿@inject EasySystems.Web.Services.TranslationService T
+
+<footer class="site-footer">
 
     <div class="footer-grid">
 
         <div class="footer-brand">
 
             <div class="footer-logo">
-                <span>E</span>
-                <strong>EasySystems</strong>
+
+                <span>
+                    E
+                </span>
+
+                <strong>
+                    EasySystems
+                </strong>
+
             </div>
+
 
             <p>
-                We help businesses launch professional online stores with modern design,
-                organized systems, and a clear path to grow online.
+                @T["Footer.Description"]
             </p>
 
+
             <div class="footer-badges">
-                <span>✓ Sweden Based</span>
-                <span>✓ Fast Delivery</span>
-                <span>✓ Premium Support</span>
+
+                <span>
+                    ✓ @T["Footer.Badge.Sweden"]
+                </span>
+
+                <span>
+                    ✓ @T["Footer.Badge.Delivery"]
+                </span>
+
+                <span>
+                    ✓ @T["Footer.Badge.Support"]
+                </span>
+
             </div>
 
         </div>
 
-        <div class="footer-column">
-            <h3>Company</h3>
-
-            <a href="/">Home</a>
-            <a href="/about">About Us</a>
-            <a href="/pricing">Pricing</a>
-            <a href="/faq">FAQ</a>
-            <a href="/contact">Contact</a>
-        </div>
 
         <div class="footer-column">
-            <h3>Get Started</h3>
 
-            <a href="/create-store">Start Project</a>
-            <a href="/register">Create Account</a>
-            <a href="/login">Customer Login</a>
-            <a href="/dashboard">Dashboard</a>
-        </div>
+            <h3>
+                @T["Footer.Company"]
+            </h3>
 
-        <div class="footer-column">
-            <h3>Contact</h3>
-
-            <span>rentconnectab@gmail.com</span>
-            <span>Sweden</span>
-            <span>Replies within 24 hours</span>
-
-            <a href="/contact" class="footer-contact-btn">
-                Send Message
+            <a href="/">
+                @T["Footer.Home"]
             </a>
+
+            <a href="/about">
+                @T["Footer.About"]
+            </a>
+
+            <a href="/pricing">
+                @T["Footer.Pricing"]
+            </a>
+
+            <a href="/faq">
+                @T["Footer.Faq"]
+            </a>
+
+            <a href="/contact">
+                @T["Footer.Contact"]
+            </a>
+
+        </div>
+
+
+        <div class="footer-column">
+
+            <h3>
+                @T["Footer.GetStarted"]
+            </h3>
+
+            <a href="/create-store">
+                @T["Footer.StartProject"]
+            </a>
+
+            <a href="/register">
+                @T["Footer.CreateAccount"]
+            </a>
+
+            <a href="/login">
+                @T["Footer.CustomerLogin"]
+            </a>
+
+            <a href="/dashboard">
+                @T["Footer.Dashboard"]
+            </a>
+
+        </div>
+
+
+        <div class="footer-column">
+
+            <h3>
+                @T["Footer.Contact"]
+            </h3>
+
+            <span>
+                rentconnectab@gmail.com
+            </span>
+
+            <span>
+                @T["Footer.Sweden"]
+            </span>
+
+            <span>
+                @T["Footer.ReplyTime"]
+            </span>
+
+            <a href="/contact"
+               class="footer-contact-btn">
+
+                @T["Footer.SendMessage"]
+
+            </a>
+
         </div>
 
     </div>
 
+
     <div class="footer-bottom">
-        <p>© 2026 EasySystems. All rights reserved.</p>
+
+        <p>
+            © 2026 EasySystems. @T["Footer.Rights"]
+        </p>
+
 
         <div class="footer-mini-links">
-            <a href="/faq">Support</a>
-            <a href="/contact">Contact</a>
-            <a href="/pricing">Pricing</a>
+
+            <a href="/faq">
+                @T["Footer.Support"]
+            </a>
+
+            <a href="/contact">
+                @T["Footer.Contact"]
+            </a>
+
+            <a href="/pricing">
+                @T["Footer.Pricing"]
+            </a>
+
         </div>
+
     </div>
 
 </footer>
