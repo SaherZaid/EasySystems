@@ -1,0 +1,475 @@
+﻿@inherits LayoutComponentBase
+
+@using Microsoft.AspNetCore.Components.Routing
+@using System.Globalization
+
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject EasySystems.Web.Services.AuthStateService Auth
+@inject EasySystems.Web.Services.TranslationService T
+
+@implements IDisposable
+
+
+<div class="admin-layout app-language-root"
+     lang="@CurrentCulture"
+     dir="@CurrentDirection">
+
+    <aside class="admin-layout-sidebar">
+
+        <NavLink href="/"
+                 class="admin-layout-brand">
+
+            <span class="admin-layout-logo">
+                E
+            </span>
+
+            <div>
+
+                <strong>
+                    EasySystems
+                </strong>
+
+                <small>
+                    @T["AdminLayout.Admin"]
+                </small>
+
+            </div>
+
+        </NavLink>
+
+
+        <nav class="admin-layout-nav">
+
+            <NavLink href="/admin/requests"
+                     Match="NavLinkMatch.Prefix">
+
+                <span>▦</span>
+
+                <span>
+                    @T["AdminLayout.RequestsCRM"]
+                </span>
+
+            </NavLink>
+
+
+            <NavLink href="/admin/pricing"
+                     Match="NavLinkMatch.Prefix">
+
+                <span>◈</span>
+
+                <span>
+                    @T["AdminLayout.PricingManager"]
+                </span>
+
+            </NavLink>
+
+
+            <NavLink href="/admin/users"
+                     Match="NavLinkMatch.Prefix">
+
+                <span>♙</span>
+
+                <span>
+                    @T["AdminLayout.UsersRoles"]
+                </span>
+
+            </NavLink>
+
+
+            <NavLink href="/admin/leads"
+                     Match="NavLinkMatch.Prefix">
+
+                <span>✉</span>
+
+                <span>
+                    @T["AdminLayout.Inbox"]
+                </span>
+
+            </NavLink>
+
+        </nav>
+
+
+        <div class="admin-layout-sidebar-bottom">
+
+            <NavLink href="/">
+                @T["AdminLayout.ViewWebsite"]
+            </NavLink>
+
+
+            <button type="button"
+                    @onclick="Logout">
+
+                @T["AdminLayout.Logout"]
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <div class="admin-layout-content">
+
+        <header class="admin-layout-topbar">
+
+            <div class="admin-layout-topbar-title">
+
+                <strong>
+                    @T["AdminLayout.AdminDashboard"]
+                </strong>
+
+                <span>
+                    EasySystems
+                </span>
+
+            </div>
+
+
+            <div class="admin-layout-topbar-actions">
+
+                <div class="admin-language-menu">
+
+                    <button type="button"
+                            class="admin-language-button"
+                            @onclick="ToggleLanguageMenu">
+
+                        <span>
+                            🌐
+                        </span>
+
+                        <strong>
+                            @CurrentLanguageShort
+                        </strong>
+
+                        <span>
+                            ▾
+                        </span>
+
+                    </button>
+
+
+                    @if (languageMenuOpen)
+                    {
+                        <div class="admin-language-dropdown">
+
+                            <button type="button"
+                                    class="@(CurrentCulture == "en" ? "active" : "")"
+                                    @onclick='() => ChangeLanguage("en")'>
+
+                                <strong>
+                                    EN
+                                </strong>
+
+                                <span>
+                                    English
+                                </span>
+
+                            </button>
+
+
+                            <button type="button"
+                                    class="@(CurrentCulture == "sv" ? "active" : "")"
+                                    @onclick='() => ChangeLanguage("sv")'>
+
+                                <strong>
+                                    SV
+                                </strong>
+
+                                <span>
+                                    Svenska
+                                </span>
+
+                            </button>
+
+
+                            <button type="button"
+                                    class="@(CurrentCulture == "ar" ? "active" : "")"
+                                    @onclick='() => ChangeLanguage("ar")'>
+
+                                <strong>
+                                    AR
+                                </strong>
+
+                                <span>
+                                    العربية
+                                </span>
+
+                            </button>
+
+                        </div>
+                    }
+
+                </div>
+
+
+                <div class="admin-layout-user">
+
+                    <span class="admin-layout-avatar">
+                        @firstLetter
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            @displayName
+                        </strong>
+
+                        <span>
+                            @GetRoleDisplayName()
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <main class="admin-layout-main">
+            @Body
+        </main>
+
+    </div>
+
+</div>
+
+
+@code {
+
+    private string displayName = "Admin";
+
+    private string firstLetter = "A";
+
+    private string role = "";
+
+    private bool languageMenuOpen;
+
+
+    private string CurrentCulture
+    {
+        get
+        {
+            var culture =
+                CultureInfo.CurrentUICulture
+                    .TwoLetterISOLanguageName
+                    .ToLowerInvariant();
+
+            return culture switch
+            {
+                "sv" => "sv",
+                "ar" => "ar",
+                _ => "en"
+            };
+        }
+    }
+
+
+    private string CurrentDirection =>
+        CurrentCulture == "ar"
+            ? "rtl"
+            : "ltr";
+
+
+    private string CurrentLanguageShort =>
+        CurrentCulture switch
+        {
+            "sv" => "SV",
+            "ar" => "AR",
+            _ => "EN"
+        };
+
+
+    protected override void OnInitialized()
+    {
+        Auth.OnChange +=
+            HandleAuthChanged;
+
+        Nav.LocationChanged +=
+            HandleLocationChanged;
+    }
+
+
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+
+        await LoadAdminInfo();
+
+
+        if (role != "Admin" &&
+            role != "SuperAdmin")
+        {
+            Nav.NavigateTo(
+                "/",
+                true);
+
+            return;
+        }
+
+
+        StateHasChanged();
+    }
+
+
+    private async Task LoadAdminInfo()
+    {
+        role =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userRole")
+            ?? "";
+
+
+        var firstName =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "firstName");
+
+
+        var email =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userEmail");
+
+
+        displayName =
+            !string.IsNullOrWhiteSpace(firstName)
+                ? firstName
+                : !string.IsNullOrWhiteSpace(email)
+                    ? email.Split('@')[0]
+                    : T["AdminLayout.Admin"];
+
+
+        firstLetter =
+            string.IsNullOrWhiteSpace(displayName)
+                ? "A"
+                : displayName[..1].ToUpper();
+    }
+
+
+    private void ToggleLanguageMenu()
+    {
+        languageMenuOpen =
+            !languageMenuOpen;
+    }
+
+
+    private void ChangeLanguage(
+        string culture)
+    {
+        languageMenuOpen =
+            false;
+
+
+        var currentUri =
+            Nav.ToAbsoluteUri(
+                Nav.Uri);
+
+
+        var returnUrl =
+            currentUri.PathAndQuery;
+
+
+        var url =
+            $"/set-language" +
+            $"?culture={Uri.EscapeDataString(culture)}" +
+            $"&returnUrl={Uri.EscapeDataString(returnUrl)}";
+
+
+        Nav.NavigateTo(
+            url,
+            forceLoad: true);
+    }
+
+
+    private string GetRoleDisplayName()
+    {
+        return role switch
+        {
+            "SuperAdmin" =>
+                T["AdminLayout.SuperAdmin"],
+
+            "Admin" =>
+                T["AdminLayout.Admin"],
+
+            _ =>
+                T["AdminLayout.User"]
+        };
+    }
+
+
+    private void HandleLocationChanged(
+        object? sender,
+        LocationChangedEventArgs e)
+    {
+        languageMenuOpen =
+            false;
+
+        StateHasChanged();
+    }
+
+
+    private void HandleAuthChanged()
+    {
+        _ = InvokeAsync(
+            async () =>
+            {
+                await LoadAdminInfo();
+
+                StateHasChanged();
+            });
+    }
+
+
+    private async Task Logout()
+    {
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "authToken");
+
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "userRole");
+
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "userEmail");
+
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "firstName");
+
+
+        await JS.InvokeVoidAsync(
+            "localStorage.removeItem",
+            "lastName");
+
+
+        Auth.Logout();
+
+
+        Nav.NavigateTo(
+            "/",
+            true);
+    }
+
+
+    public void Dispose()
+    {
+        Auth.OnChange -=
+            HandleAuthChanged;
+
+        Nav.LocationChanged -=
+            HandleLocationChanged;
+    }
+}

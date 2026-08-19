@@ -8204,3 +8204,361 @@ html:lang(ar) textarea {
         min-width: 850px;
     }
 }
+
+
+/* =========================================================
+   ADMIN LAYOUT
+   ========================================================= */
+
+.admin-layout {
+    min-height: 100vh;
+    display: flex;
+    background: #f6f8fc;
+}
+
+.admin-layout-sidebar {
+    width: 230px;
+    min-width: 230px;
+    min-height: 100vh;
+    background: #111b34;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 16px;
+}
+
+.admin-layout-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: white;
+    margin-bottom: 28px;
+}
+
+.admin-layout-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #3478f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.admin-layout-brand div {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-layout-brand strong {
+    font-size: 18px;
+}
+
+.admin-layout-brand small {
+    opacity: .65;
+    margin-top: 2px;
+}
+
+.admin-layout-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+}
+
+    .admin-layout-nav a {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 11px 12px;
+        border-radius: 10px;
+        color: #dce4f7;
+        text-decoration: none;
+        font-size: 14px;
+        transition: .2s;
+    }
+
+        .admin-layout-nav a:hover {
+            background: rgba(255, 255, 255, .08);
+            color: white;
+        }
+
+        .admin-layout-nav a.active {
+            background: #2865e8;
+            color: white;
+        }
+
+        .admin-layout-nav a > span:first-child {
+            width: 20px;
+            text-align: center;
+        }
+
+.admin-layout-sidebar-bottom {
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .admin-layout-sidebar-bottom a,
+    .admin-layout-sidebar-bottom button {
+        width: 100%;
+        border: none;
+        padding: 10px 12px;
+        border-radius: 9px;
+        text-align: left;
+        font-size: 13px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .admin-layout-sidebar-bottom a {
+        color: #dce4f7;
+        background: transparent;
+    }
+
+    .admin-layout-sidebar-bottom button {
+        background: rgba(255, 255, 255, .08);
+        color: white;
+    }
+
+.admin-layout-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-layout-topbar {
+    min-height: 72px;
+    background: white;
+    border-bottom: 1px solid #e7ebf2;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+    .admin-layout-topbar > div:first-child {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .admin-layout-topbar > div:first-child strong {
+            font-size: 16px;
+        }
+
+        .admin-layout-topbar > div:first-child span {
+            font-size: 12px;
+            color: #8a94a7;
+        }
+
+.admin-layout-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-layout-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #2865e8;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.admin-layout-user div {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-layout-user strong {
+    font-size: 13px;
+}
+
+.admin-layout-user span {
+    font-size: 11px;
+    color: #8993a6;
+}
+
+.admin-layout-main {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+    overflow-x: hidden;
+}
+
+
+/* =========================================================
+   REMOVE OLD ADMIN SIDEBAR WHEN USING ADMIN LAYOUT
+   ========================================================= */
+
+.admin-layout .admin-saas {
+    display: block;
+    min-height: auto;
+}
+
+    .admin-layout .admin-saas > .admin-sidebar {
+        display: none;
+    }
+
+    .admin-layout .admin-saas > .admin-main {
+        width: 100%;
+        padding: 0;
+    }
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 1000px) {
+
+    .admin-layout-sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .admin-layout-main {
+        padding: 18px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 750px) {
+
+    .admin-layout {
+        display: block;
+    }
+
+    .admin-layout-sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        padding: 14px;
+    }
+
+    .admin-layout-brand {
+        margin-bottom: 14px;
+    }
+
+    .admin-layout-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-layout-sidebar-bottom {
+        display: none;
+    }
+
+    .admin-layout-topbar {
+        padding: 10px 14px;
+    }
+
+    .admin-layout-main {
+        padding: 12px;
+    }
+}
+
+/* =========================================================
+   ADMIN LANGUAGE MENU
+   ========================================================= */
+
+.admin-layout-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.admin-language-menu {
+    position: relative;
+}
+
+.admin-language-button {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #e3e8f0;
+    border-radius: 10px;
+    background: white;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+    .admin-language-button:hover {
+        background: #f7f9fc;
+    }
+
+.admin-language-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 180px;
+    background: white;
+    border: 1px solid #e3e8f0;
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, .12);
+    z-index: 1000;
+}
+
+    .admin-language-dropdown button {
+        width: 100%;
+        border: none;
+        background: transparent;
+        padding: 10px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        text-align: left;
+    }
+
+        .admin-language-dropdown button:hover {
+            background: #f5f7fb;
+        }
+
+        .admin-language-dropdown button.active {
+            background: #edf3ff;
+            color: #245fd6;
+        }
+
+    .admin-language-dropdown strong {
+        width: 26px;
+    }
+
+    .admin-language-dropdown span {
+        font-size: 13px;
+    }
+
+
+/* RTL */
+
+.admin-layout[dir="rtl"] .admin-language-dropdown {
+    right: auto;
+    left: 0;
+}
+
+    .admin-layout[dir="rtl"] .admin-language-dropdown button {
+        direction: rtl;
+        text-align: right;
+    }
+
+.admin-layout[dir="rtl"] .admin-layout-topbar-actions {
+    direction: rtl;
+}

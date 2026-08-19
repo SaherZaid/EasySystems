@@ -1,90 +1,160 @@
 ﻿@page "/admin/leads"
+@layout EasySystems.Web.Components.Layout.AdminLayout
 @rendermode InteractiveServer
+
 @inject HttpClient Http
 @inject IJSRuntime JS
 @inject NavigationManager Nav
+@inject EasySystems.Web.Services.TranslationService T
 
-<PageTitle>Leads Inbox | EasySystems</PageTitle>
+<PageTitle>@T["AdminLeads.PageTitle"] | EasySystems</PageTitle>
 
 <div class="admin-saas">
-
-    <aside class="admin-sidebar">
-        <div class="admin-logo">
-            <span>E</span>
-            <strong>EasySystems</strong>
-        </div>
-
-        <nav>
-            <NavLink href="/admin/requests">Requests CRM</NavLink>
-            <NavLink href="/admin/leads" class="active">Leads Inbox</NavLink>
-            <NavLink href="/admin/users">Users & Roles</NavLink>
-            <a>Analytics</a>
-            <a>Settings</a>
-        </nav>
-    </aside>
 
     <main class="admin-main">
 
         <header class="admin-topbar">
+
             <div>
-                <p class="eyebrow">CRM Inbox</p>
-                <h1>Leads Inbox</h1>
-                <p class="panel-subtitle">Manage contact messages from website visitors.</p>
+
+                <p class="eyebrow">
+                    @T["AdminLeads.Eyebrow"]
+                </p>
+
+                <h1>
+                    @T["AdminLeads.Title"]
+                </h1>
+
+                <p class="panel-subtitle">
+                    @T["AdminLeads.Subtitle"]
+                </p>
+
             </div>
 
-            <button class="admin-refresh" @onclick="LoadLeads">
-                Refresh
+            <button class="admin-refresh"
+                    @onclick="LoadLeads">
+
+                @T["Common.Refresh"]
+
             </button>
+
         </header>
+
 
         @if (!string.IsNullOrWhiteSpace(message))
         {
-            <div class="admin-message">@message</div>
+            <div class="admin-message">
+                @message
+            </div>
         }
 
+
         <section class="saas-stats">
-            <div><span>@leads.Count</span><p>Total Leads</p></div>
-            <div><span>@leads.Count(x => !x.IsRead)</span><p>Unread</p></div>
-            <div><span>@leads.Count(x => x.IsRead)</span><p>Read</p></div>
-            <div><span>@leads.Count(x => x.CreatedAtUtc.Date == DateTime.UtcNow.Date)</span><p>Today</p></div>
+
+            <div>
+                <span>@leads.Count</span>
+                <p>@T["AdminLeads.Stats.Total"]</p>
+            </div>
+
+            <div>
+                <span>@leads.Count(x => !x.IsRead)</span>
+                <p>@T["AdminLeads.Stats.Unread"]</p>
+            </div>
+
+            <div>
+                <span>@leads.Count(x => x.IsRead)</span>
+                <p>@T["AdminLeads.Stats.Read"]</p>
+            </div>
+
+            <div>
+                <span>
+                    @leads.Count(x =>
+                             x.CreatedAtUtc.Date == DateTime.UtcNow.Date)
+                </span>
+
+                <p>
+                    @T["AdminLeads.Stats.Today"]
+                </p>
+            </div>
+
         </section>
+
 
         <section class="saas-panel">
 
             <div class="panel-header">
+
                 <div>
-                    <h2>Contact Leads</h2>
-                    <p class="panel-subtitle">Search, open, reply, and mark leads as read.</p>
+
+                    <h2>
+                        @T["AdminLeads.ContactLeads"]
+                    </h2>
+
+                    <p class="panel-subtitle">
+                        @T["AdminLeads.ContactLeadsSubtitle"]
+                    </p>
+
                 </div>
+
 
                 <div class="panel-tools">
+
                     <input @bind="search"
                            @bind:event="oninput"
-                           placeholder="Search name, email, subject..." />
+                           placeholder="@T["AdminLeads.SearchPlaceholder"]" />
+
 
                     <select @bind="selectedFilter">
-                        <option value="">All leads</option>
-                        <option value="Unread">Unread</option>
-                        <option value="Read">Read</option>
+
+                        <option value="">
+                            @T["AdminLeads.Filter.All"]
+                        </option>
+
+                        <option value="Unread">
+                            @T["AdminLeads.Filter.Unread"]
+                        </option>
+
+                        <option value="Read">
+                            @T["AdminLeads.Filter.Read"]
+                        </option>
+
                     </select>
 
+
                     <select @bind="selectedSort">
-                        <option value="Newest">Newest</option>
-                        <option value="Oldest">Oldest</option>
-                        <option value="Unread">Unread first</option>
+
+                        <option value="Newest">
+                            @T["Common.Sort.Newest"]
+                        </option>
+
+                        <option value="Oldest">
+                            @T["Common.Sort.Oldest"]
+                        </option>
+
+                        <option value="Unread">
+                            @T["AdminLeads.Sort.UnreadFirst"]
+                        </option>
+
                     </select>
+
                 </div>
+
             </div>
+
 
             <div class="leads-list">
 
                 @if (isLoading)
                 {
-                    <div class="admin-message">Loading leads...</div>
+                    <div class="admin-message">
+                        @T["AdminLeads.Loading"]
+                    </div>
                 }
                 else if (!FilteredLeads.Any())
                 {
-                    <div class="admin-message">No leads found.</div>
+                    <div class="admin-message">
+                        @T["AdminLeads.Empty"]
+                    </div>
                 }
                 else
                 {
@@ -96,32 +166,71 @@
                                 @GetInitial(lead.Name)
                             </div>
 
+
                             <div class="lead-main">
+
                                 <div class="lead-title-row">
+
                                     <div>
-                                        <h3>@lead.Name</h3>
-                                        <p>@lead.Email</p>
+
+                                        <h3>
+                                            @lead.Name
+                                        </h3>
+
+                                        <p>
+                                            @lead.Email
+                                        </p>
+
                                     </div>
 
+
                                     <span class="status-pill @(lead.IsRead ? "status-completed" : "status-pending")">
-                                        @(lead.IsRead ? "Read" : "New")
+
+                                        @(lead.IsRead
+                                            ? T["AdminLeads.Status.Read"]
+                                            : T["AdminLeads.Status.New"])
+
                                     </span>
+
                                 </div>
 
+
                                 <div class="lead-meta">
-                                    <span>@lead.Subject</span>
-                                    <span>@lead.Business</span>
-                                    <span>@lead.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</span>
+
+                                    <span>
+                                        @lead.Subject
+                                    </span>
+
+                                    <span>
+                                        @lead.Business
+                                    </span>
+
+                                    <span>
+                                        @(lead.CreatedAtUtc
+                                            .ToLocalTime()
+                                            .ToString("yyyy-MM-dd HH:mm"))
+                                    </span>
+
                                 </div>
+
 
                                 <p class="lead-preview">
                                     @lead.Message
                                 </p>
+
                             </div>
 
+
                             <div class="lead-actions">
-                                <a href="mailto:@lead.Email">Reply</a>
-                                <button @onclick="() => OpenLead(lead)">Open</button>
+
+                                <a href="mailto:@lead.Email">
+                                    @T["AdminLeads.Reply"]
+                                </a>
+
+                                <button @onclick="() => OpenLead(lead)">
+                                    @T["Common.Open"]
+                                </button>
+
                             </div>
 
                         </article>
@@ -134,62 +243,140 @@
 
     </main>
 
+
     @if (selectedLead is not null)
     {
-        <div class="details-backdrop" @onclick="CloseLead"></div>
+        <div class="details-backdrop"
+             @onclick="CloseLead">
+        </div>
+
 
         <aside class="details-drawer">
 
             <div class="drawer-header">
+
                 <div>
-                    <p class="eyebrow">Lead Details</p>
-                    <h2>@selectedLead.Name</h2>
+
+                    <p class="eyebrow">
+                        @T["AdminLeads.Details"]
+                    </p>
+
+                    <h2>
+                        @selectedLead.Name
+                    </h2>
+
                 </div>
 
-                <button @onclick="CloseLead">×</button>
+
+                <button @onclick="CloseLead">
+                    ×
+                </button>
+
             </div>
 
+
             <div class="drawer-section">
-                <h3>Contact</h3>
+
+                <h3>
+                    @T["AdminLeads.Contact"]
+                </h3>
+
 
                 <div class="drawer-grid">
-                    <div><span>Name</span><strong>@selectedLead.Name</strong></div>
-                    <div><span>Email</span><strong>@selectedLead.Email</strong></div>
-                    <div><span>Phone</span><strong>@selectedLead.Phone</strong></div>
-                    <div><span>Business</span><strong>@selectedLead.Business</strong></div>
+
+                    <div>
+                        <span>@T["Common.Name"]</span>
+                        <strong>@selectedLead.Name</strong>
+                    </div>
+
+                    <div>
+                        <span>@T["Common.Email"]</span>
+                        <strong>@selectedLead.Email</strong>
+                    </div>
+
+                    <div>
+                        <span>@T["Common.Phone"]</span>
+                        <strong>@selectedLead.Phone</strong>
+                    </div>
+
+                    <div>
+                        <span>@T["Common.Business"]</span>
+                        <strong>@selectedLead.Business</strong>
+                    </div>
+
                 </div>
+
 
                 <div class="crm-contact-actions">
-                    <a href="mailto:@selectedLead.Email">Reply by Email</a>
-                    <a href="tel:@selectedLead.Phone">Call</a>
+
+                    <a href="mailto:@selectedLead.Email">
+                        @T["AdminLeads.ReplyByEmail"]
+                    </a>
+
+                    <a href="tel:@selectedLead.Phone">
+                        @T["AdminLeads.Call"]
+                    </a>
+
                 </div>
+
             </div>
 
-            <div class="drawer-section">
-                <h3>Subject</h3>
-                <p class="drawer-notes">@selectedLead.Subject</p>
-            </div>
 
             <div class="drawer-section">
-                <h3>Message</h3>
-                <p class="drawer-notes">@selectedLead.Message</p>
+
+                <h3>
+                    @T["AdminLeads.Subject"]
+                </h3>
+
+                <p class="drawer-notes">
+                    @selectedLead.Subject
+                </p>
+
             </div>
 
+
             <div class="drawer-section">
-                <h3>Lead Status</h3>
+
+                <h3>
+                    @T["AdminLeads.Message"]
+                </h3>
+
+                <p class="drawer-notes">
+                    @selectedLead.Message
+                </p>
+
+            </div>
+
+
+            <div class="drawer-section">
+
+                <h3>
+                    @T["AdminLeads.LeadStatus"]
+                </h3>
+
 
                 <div class="drawer-status-row">
+
                     <span class="status-pill @(selectedLead.IsRead ? "status-completed" : "status-pending")">
-                        @(selectedLead.IsRead ? "Read" : "New")
+
+                        @(selectedLead.IsRead
+                            ? T["AdminLeads.Status.Read"]
+                            : T["AdminLeads.Status.New"])
+
                     </span>
+
 
                     @if (!selectedLead.IsRead)
                     {
                         <button @onclick="MarkRead">
-                            Mark as Read
+
+                            @T["AdminLeads.MarkRead"]
+
                         </button>
                     }
+
                 </div>
+
             </div>
 
         </aside>
@@ -197,148 +384,270 @@
 
 </div>
 
+
 @code {
+
     private string message = "";
+
     private string search = "";
+
     private string selectedFilter = "";
+
     private string selectedSort = "Newest";
+
     private bool isLoading = true;
 
+
     private List<LeadModel> leads = new();
+
     private LeadModel? selectedLead;
+
 
     private IEnumerable<LeadModel> FilteredLeads
     {
         get
         {
-            var query = leads.Where(x =>
-                string.IsNullOrWhiteSpace(search)
-                || x.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
-                || x.Email.Contains(search, StringComparison.OrdinalIgnoreCase)
-                || x.Subject.Contains(search, StringComparison.OrdinalIgnoreCase)
-                || x.Business.Contains(search, StringComparison.OrdinalIgnoreCase));
+            var query =
+                leads.Where(x =>
+                    string.IsNullOrWhiteSpace(search)
+                    ||
+                    x.Name.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    x.Email.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    x.Subject.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    x.Business.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase));
 
-            query = selectedFilter switch
-            {
-                "Unread" => query.Where(x => !x.IsRead),
-                "Read" => query.Where(x => x.IsRead),
-                _ => query
-            };
+
+            query =
+                selectedFilter switch
+                {
+                    "Unread" =>
+                        query.Where(x => !x.IsRead),
+
+                    "Read" =>
+                        query.Where(x => x.IsRead),
+
+                    _ =>
+                        query
+                };
+
 
             return selectedSort switch
             {
-                "Oldest" => query.OrderBy(x => x.CreatedAtUtc),
-                "Unread" => query.OrderBy(x => x.IsRead).ThenByDescending(x => x.CreatedAtUtc),
-                _ => query.OrderByDescending(x => x.CreatedAtUtc)
+                "Oldest" =>
+                    query.OrderBy(
+                        x => x.CreatedAtUtc),
+
+                "Unread" =>
+                    query
+                        .OrderBy(x => x.IsRead)
+                        .ThenByDescending(
+                            x => x.CreatedAtUtc),
+
+                _ =>
+                    query.OrderByDescending(
+                        x => x.CreatedAtUtc)
             };
         }
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
     {
-        if (firstRender)
+        if (!firstRender)
+            return;
+
+
+        var role =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userRole");
+
+
+        if (role != "Admin" &&
+            role != "SuperAdmin")
         {
-            var role = await JS.InvokeAsync<string>("localStorage.getItem", "userRole");
+            Nav.NavigateTo("/");
 
-            if (role != "Admin" && role != "SuperAdmin")
-            {
-                Nav.NavigateTo("/");
-                return;
-            }
-
-            await LoadLeads();
-            StateHasChanged();
+            return;
         }
+
+
+        await LoadLeads();
+
+        StateHasChanged();
     }
+
 
     private async Task LoadLeads()
     {
         isLoading = true;
 
-        var token = await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Get,
-            "https://localhost:7066/api/Contact/admin");
+        var token =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "authToken");
+
+
+        using var request =
+            new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://localhost:7066/api/Contact/admin");
+
 
         request.Headers.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer",
+                token);
 
-        var response = await Http.SendAsync(request);
 
-        if (!response.IsSuccessStatusCode)
+        try
         {
-            message = $"Could not load leads. Status: {(int)response.StatusCode}";
-            isLoading = false;
-            return;
+            var response =
+                await Http.SendAsync(request);
+
+
+            if (!response.IsSuccessStatusCode)
+            {
+                message =
+                    $"{T["AdminLeads.Error.Load"]} {(int)response.StatusCode}";
+
+                return;
+            }
+
+
+            var result =
+                await response.Content
+                    .ReadFromJsonAsync<List<LeadModel>>();
+
+
+            leads =
+                result ?? new();
+
+
+            message = "";
         }
-
-        var result = await response.Content.ReadFromJsonAsync<List<LeadModel>>();
-
-        leads = result ?? new();
-
-        message = "";
-        isLoading = false;
+        catch
+        {
+            message =
+                T["Common.Error.Server"];
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 
-    private void OpenLead(LeadModel lead)
+
+    private void OpenLead(
+        LeadModel lead)
     {
-        selectedLead = lead;
+        selectedLead =
+            lead;
     }
+
 
     private void CloseLead()
     {
-        selectedLead = null;
+        selectedLead =
+            null;
     }
+
 
     private async Task MarkRead()
     {
         if (selectedLead is null)
             return;
 
-        var token = await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Put,
-            $"https://localhost:7066/api/Contact/{selectedLead.Id}/read");
+        var token =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "authToken");
+
+
+        using var request =
+            new HttpRequestMessage(
+                HttpMethod.Put,
+                $"https://localhost:7066/api/Contact/{selectedLead.Id}/read");
+
 
         request.Headers.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer",
+                token);
 
-        var response = await Http.SendAsync(request);
+
+        var response =
+            await Http.SendAsync(request);
+
 
         if (response.IsSuccessStatusCode)
         {
-            selectedLead.IsRead = true;
+            selectedLead.IsRead =
+                true;
 
-            var lead = leads.FirstOrDefault(x => x.Id == selectedLead.Id);
+
+            var lead =
+                leads.FirstOrDefault(
+                    x =>
+                        x.Id ==
+                        selectedLead.Id);
+
+
             if (lead is not null)
-                lead.IsRead = true;
+            {
+                lead.IsRead =
+                    true;
+            }
 
-            message = "Lead marked as read.";
+
+            message =
+                T["AdminLeads.Success.Read"];
         }
         else
         {
-            message = "Could not update lead.";
+            message =
+                T["AdminLeads.Error.Update"];
         }
     }
 
-    private string GetInitial(string value)
+
+    private string GetInitial(
+        string value)
     {
         return string.IsNullOrWhiteSpace(value)
             ? "?"
-            : value.Substring(0, 1).ToUpper();
+            : value[..1].ToUpper();
     }
+
 
     public class LeadModel
     {
         public int Id { get; set; }
 
         public string Name { get; set; } = "";
+
         public string Email { get; set; } = "";
+
         public string Phone { get; set; } = "";
+
         public string Business { get; set; } = "";
+
         public string Subject { get; set; } = "";
+
         public string Message { get; set; } = "";
 
         public bool IsRead { get; set; }

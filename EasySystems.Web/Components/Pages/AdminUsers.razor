@@ -1,26 +1,45 @@
 ﻿@page "/admin/users"
+@layout EasySystems.Web.Components.Layout.AdminLayout
 @rendermode InteractiveServer
+
 @inject HttpClient Http
 @inject IJSRuntime JS
 @inject NavigationManager Nav
+@inject EasySystems.Web.Services.TranslationService T
 
-<PageTitle>Users Management | EasySystems</PageTitle>
+<PageTitle>@T["AdminUsers.PageTitle"] | EasySystems</PageTitle>
+
 
 <div class="users-pro-page">
 
     <section class="users-hero">
 
         <div>
-            <p class="eyebrow">Super Admin Panel</p>
-            <h1>Users Management</h1>
-            <p>Manage accounts, roles, permissions and search users instantly.</p>
+
+            <p class="eyebrow">
+                @T["AdminUsers.Eyebrow"]
+            </p>
+
+            <h1>
+                @T["AdminUsers.Title"]
+            </h1>
+
+            <p>
+                @T["AdminUsers.Subtitle"]
+            </p>
+
         </div>
 
-        <button class="users-refresh-btn" @onclick="LoadUsers">
-            Refresh
+
+        <button class="users-refresh-btn"
+                @onclick="LoadUsers">
+
+            @T["Common.Refresh"]
+
         </button>
 
     </section>
+
 
     @if (!string.IsNullOrWhiteSpace(message))
     {
@@ -29,29 +48,62 @@
         </div>
     }
 
+
     <section class="users-stats-grid">
 
         <div class="users-stat-card">
-            <span>@users.Count</span>
-            <p>Total Users</p>
+
+            <span>
+                @users.Count
+            </span>
+
+            <p>
+                @T["AdminUsers.Stats.Total"]
+            </p>
+
         </div>
 
-        <div class="users-stat-card">
-            <span>@users.Count(x => x.Role == "User")</span>
-            <p>Users</p>
-        </div>
 
         <div class="users-stat-card">
-            <span>@users.Count(x => x.Role == "Admin")</span>
-            <p>Admins</p>
+
+            <span>
+                @users.Count(x => x.Role == "User")
+            </span>
+
+            <p>
+                @T["AdminUsers.Stats.Users"]
+            </p>
+
         </div>
 
+
         <div class="users-stat-card">
-            <span>@users.Count(x => x.Role == "SuperAdmin")</span>
-            <p>Super Admins</p>
+
+            <span>
+                @users.Count(x => x.Role == "Admin")
+            </span>
+
+            <p>
+                @T["AdminUsers.Stats.Admins"]
+            </p>
+
+        </div>
+
+
+        <div class="users-stat-card">
+
+            <span>
+                @users.Count(x => x.Role == "SuperAdmin")
+            </span>
+
+            <p>
+                @T["AdminUsers.Stats.SuperAdmins"]
+            </p>
+
         </div>
 
     </section>
+
 
     <section class="users-main-panel">
 
@@ -60,34 +112,51 @@
             <input class="users-search"
                    @bind="search"
                    @bind:event="oninput"
-                   placeholder="Search name, email, role..." />
+                   placeholder="@T["AdminUsers.SearchPlaceholder"]" />
+
 
             <select class="users-filter"
                     @bind="selectedRole">
 
-                <option value="">All Roles</option>
-                <option value="User">User</option>
-                <option value="Admin">Admin</option>
-                <option value="SuperAdmin">SuperAdmin</option>
+                <option value="">
+                    @T["AdminUsers.AllRoles"]
+                </option>
+
+                <option value="User">
+                    @T["AdminUsers.Role.User"]
+                </option>
+
+                <option value="Admin">
+                    @T["AdminUsers.Role.Admin"]
+                </option>
+
+                <option value="SuperAdmin">
+                    @T["AdminUsers.Role.SuperAdmin"]
+                </option>
 
             </select>
 
+
             <span class="users-result-count">
-                @FilteredUsers.Count() results
+
+                @FilteredUsers.Count()
+                @T["AdminUsers.Results"]
+
             </span>
 
         </div>
 
+
         @if (isLoading)
         {
             <div class="users-empty">
-                Loading users...
+                @T["AdminUsers.Loading"]
             </div>
         }
         else if (!FilteredUsers.Any())
         {
             <div class="users-empty">
-                No users found.
+                @T["AdminUsers.Empty"]
             </div>
         }
         else
@@ -104,18 +173,33 @@
                                 @GetInitial(user.FullName)
                             </div>
 
+
                             <div class="user-meta">
-                                <h3>@user.FullName</h3>
-                                <p>@user.Email</p>
+
+                                <h3>
+                                    @user.FullName
+                                </h3>
+
+                                <p>
+                                    @user.Email
+                                </p>
+
 
                                 <div class="user-badges">
 
                                     <span class="role-badge @GetRoleClass(user.Role)">
-                                        @user.Role
+
+                                        @GetRoleDisplayName(user.Role)
+
                                     </span>
 
+
                                     <span class="verify-badge @(user.IsEmailVerified ? "ok" : "no")">
-                                        @(user.IsEmailVerified ? "Verified" : "Not Verified")
+
+                                        @(user.IsEmailVerified
+                                            ? T["AdminUsers.Verified"]
+                                            : T["AdminUsers.NotVerified"])
+
                                     </span>
 
                                 </div>
@@ -124,21 +208,33 @@
 
                         </div>
 
+
                         <div class="user-right">
 
                             <select class="role-select"
                                     @bind="user.SelectedRole">
 
-                                <option>User</option>
-                                <option>Admin</option>
-                                <option>SuperAdmin</option>
+                                <option value="User">
+                                    @T["AdminUsers.Role.User"]
+                                </option>
+
+                                <option value="Admin">
+                                    @T["AdminUsers.Role.Admin"]
+                                </option>
+
+                                <option value="SuperAdmin">
+                                    @T["AdminUsers.Role.SuperAdmin"]
+                                </option>
 
                             </select>
+
 
                             <button class="save-role-btn"
                                     disabled="@(user.SelectedRole == user.Role)"
                                     @onclick="() => UpdateRole(user)">
-                                Save Role
+
+                                @T["AdminUsers.SaveRole"]
+
                             </button>
 
                         </div>
@@ -153,137 +249,255 @@
 
 </div>
 
+
 @code {
 
     private string message = "";
+
     private string search = "";
+
     private string selectedRole = "";
+
     private bool isLoading = true;
 
-    private List<UserViewModel> users = new();
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    private List<UserViewModel> users =
+        new();
+
+
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
     {
-        if (firstRender)
+        if (!firstRender)
+            return;
+
+
+        var role =
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "userRole");
+
+
+        if (role != "SuperAdmin")
         {
-            var role =
-                await JS.InvokeAsync<string>("localStorage.getItem", "userRole");
+            Nav.NavigateTo("/");
 
-            if (role != "SuperAdmin")
-            {
-                Nav.NavigateTo("/");
-                return;
-            }
-
-            await LoadUsers();
-            StateHasChanged();
+            return;
         }
+
+
+        await LoadUsers();
+
+        StateHasChanged();
     }
+
 
     private async Task LoadUsers()
     {
-        isLoading = true;
+        isLoading =
+            true;
+
 
         var token =
-            await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "authToken");
 
-        using var req = new HttpRequestMessage(
-            HttpMethod.Get,
-            "https://localhost:7066/api/Auth/users");
+
+        using var req =
+            new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://localhost:7066/api/Auth/users");
+
 
         req.Headers.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer",
+                token);
 
-        var response = await Http.SendAsync(req);
 
-        if (response.IsSuccessStatusCode)
+        try
         {
-            var result =
-                await response.Content.ReadFromJsonAsync<List<UserViewModel>>();
+            var response =
+                await Http.SendAsync(req);
 
-            users = result ?? new();
 
-            foreach (var user in users)
-                user.SelectedRole = user.Role;
+            if (response.IsSuccessStatusCode)
+            {
+                var result =
+                    await response.Content
+                        .ReadFromJsonAsync<List<UserViewModel>>();
 
-            message = "";
+
+                users =
+                    result ?? new();
+
+
+                foreach (var user in users)
+                {
+                    user.SelectedRole =
+                        user.Role;
+                }
+
+
+                message =
+                    "";
+            }
+            else
+            {
+                message =
+                    T["AdminUsers.Error.Load"];
+            }
         }
-        else
+        catch
         {
-            message = "Failed to load users.";
+            message =
+                T["Common.Error.Server"];
         }
-
-        isLoading = false;
+        finally
+        {
+            isLoading =
+                false;
+        }
     }
 
-    private async Task UpdateRole(UserViewModel user)
+
+    private async Task UpdateRole(
+        UserViewModel user)
     {
         var token =
-            await JS.InvokeAsync<string>("localStorage.getItem", "authToken");
+            await JS.InvokeAsync<string>(
+                "localStorage.getItem",
+                "authToken");
 
-        using var req = new HttpRequestMessage(
-            HttpMethod.Post,
-            "https://localhost:7066/api/Auth/update-role");
+
+        using var req =
+            new HttpRequestMessage(
+                HttpMethod.Post,
+                "https://localhost:7066/api/Auth/update-role");
+
 
         req.Headers.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer",
+                token);
 
-        req.Content = JsonContent.Create(new
-        {
-            email = user.Email,
-            role = user.SelectedRole
-        });
 
-        var response = await Http.SendAsync(req);
+        req.Content =
+            JsonContent.Create(new
+            {
+                email =
+                    user.Email,
+
+                role =
+                    user.SelectedRole
+            });
+
+
+        var response =
+            await Http.SendAsync(req);
+
 
         if (response.IsSuccessStatusCode)
         {
-            user.Role = user.SelectedRole;
-            message = $"✅ Role updated for {user.FullName}";
+            user.Role =
+                user.SelectedRole;
+
+
+            message =
+                $"{T["AdminUsers.Success.RoleUpdated"]} {user.FullName}";
         }
         else
         {
-            message = $"❌ Failed updating {user.FullName}";
+            message =
+                $"{T["AdminUsers.Error.RoleUpdate"]} {user.FullName}";
         }
     }
+
 
     private IEnumerable<UserViewModel> FilteredUsers =>
         users
-        .Where(x =>
-            (string.IsNullOrWhiteSpace(search)
-            || x.FullName.Contains(search, StringComparison.OrdinalIgnoreCase)
-            || x.Email.Contains(search, StringComparison.OrdinalIgnoreCase)
-            || x.Role.Contains(search, StringComparison.OrdinalIgnoreCase))
-            &&
-            (string.IsNullOrWhiteSpace(selectedRole)
-            || x.Role == selectedRole))
-        .OrderBy(x => x.FullName);
 
-    private string GetInitial(string value)
+            .Where(x =>
+                (
+                    string.IsNullOrWhiteSpace(search)
+                    ||
+                    x.FullName.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    x.Email.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase)
+                    ||
+                    x.Role.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase)
+                )
+                &&
+                (
+                    string.IsNullOrWhiteSpace(selectedRole)
+                    ||
+                    x.Role == selectedRole
+                ))
+
+            .OrderBy(
+                x => x.FullName);
+
+
+    private string GetInitial(
+        string value)
     {
         return string.IsNullOrWhiteSpace(value)
             ? "U"
-            : value.Substring(0, 1).ToUpper();
+            : value[..1].ToUpper();
     }
 
-    private string GetRoleClass(string role)
+
+    private string GetRoleClass(
+        string role)
     {
         return role switch
         {
-            "SuperAdmin" => "super-role",
-            "Admin" => "admin-role",
-            _ => "user-role"
+            "SuperAdmin" =>
+                "super-role",
+
+            "Admin" =>
+                "admin-role",
+
+            _ =>
+                "user-role"
         };
     }
+
+
+    private string GetRoleDisplayName(
+        string role)
+    {
+        return role switch
+        {
+            "SuperAdmin" =>
+                T["AdminUsers.Role.SuperAdmin"],
+
+            "Admin" =>
+                T["AdminUsers.Role.Admin"],
+
+            _ =>
+                T["AdminUsers.Role.User"]
+        };
+    }
+
 
     public class UserViewModel
     {
         public int Id { get; set; }
 
         public string FullName { get; set; } = "";
+
         public string Email { get; set; } = "";
 
         public string Role { get; set; } = "";
+
         public string SelectedRole { get; set; } = "";
 
         public bool IsEmailVerified { get; set; }

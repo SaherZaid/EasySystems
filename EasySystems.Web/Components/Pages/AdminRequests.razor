@@ -1,4 +1,5 @@
 ﻿@page "/admin/requests"
+@layout EasySystems.Web.Components.Layout.AdminLayout
 @rendermode InteractiveServer
 
 @using System.Net.Http.Headers
@@ -7,49 +8,12 @@
 @inject HttpClient Http
 @inject IJSRuntime JS
 @inject NavigationManager Nav
+@inject EasySystems.Web.Services.TranslationService T
 
-<PageTitle>Admin CRM | EasySystems</PageTitle>
+<PageTitle>@T["AdminRequests.PageTitle"] | EasySystems</PageTitle>
 
 
 <div class="admin-saas">
-
-    <aside class="admin-sidebar">
-
-        <div class="admin-logo">
-            <span>E</span>
-            <strong>EasySystems</strong>
-        </div>
-
-
-        <nav>
-
-            <NavLink href="/admin/requests"
-                     class="active">
-                Requests CRM
-            </NavLink>
-
-            <NavLink href="/admin/pricing">
-                Pricing Manager
-            </NavLink>
-
-            <NavLink href="/admin/users">
-                Users & Roles
-            </NavLink>
-
-            <NavLink href="/admin/leads">
-                Inbox
-            </NavLink>
-
-            <a>Customers</a>
-
-            <a>Analytics</a>
-
-            <a>Settings</a>
-
-        </nav>
-
-    </aside>
-
 
     <main class="admin-main">
 
@@ -58,11 +22,11 @@
             <div>
 
                 <p class="eyebrow">
-                    EasySystems CRM
+                    @T["AdminRequests.Eyebrow"]
                 </p>
 
                 <h1>
-                    Project Requests
+                    @T["AdminRequests.Title"]
                 </h1>
 
             </div>
@@ -71,7 +35,7 @@
             <button class="admin-refresh"
                     @onclick="LoadRequests">
 
-                Refresh
+                @T["Common.Refresh"]
 
             </button>
 
@@ -90,32 +54,32 @@
 
             <div>
                 <span>@requests.Count</span>
-                <p>Total Requests</p>
+                <p>@T["AdminRequests.Stats.Total"]</p>
             </div>
 
             <div>
                 <span>@PendingCount</span>
-                <p>Pending</p>
+                <p>@T["AdminRequests.Status.Pending"]</p>
             </div>
 
             <div>
                 <span>@CompletedCount</span>
-                <p>Completed</p>
+                <p>@T["AdminRequests.Status.Completed"]</p>
             </div>
 
             <div>
                 <span>@TotalRevenue.ToString("N0") kr</span>
-                <p>Total Revenue</p>
+                <p>@T["AdminRequests.Stats.TotalRevenue"]</p>
             </div>
 
             <div>
                 <span>@PendingRevenue.ToString("N0") kr</span>
-                <p>Open Pipeline</p>
+                <p>@T["AdminRequests.Stats.OpenPipeline"]</p>
             </div>
 
             <div>
                 <span>@MonthlyRevenue.ToString("N0") kr</span>
-                <p>This Month</p>
+                <p>@T["AdminRequests.Stats.ThisMonth"]</p>
             </div>
 
         </section>
@@ -128,11 +92,11 @@
                 <div>
 
                     <h2>
-                        Revenue Analytics
+                        @T["AdminRequests.Revenue.Title"]
                     </h2>
 
                     <p class="panel-subtitle">
-                        Completed projects income by month
+                        @T["AdminRequests.Revenue.Subtitle"]
                     </p>
 
                 </div>
@@ -154,8 +118,9 @@
 
                         </div>
 
+
                         <strong>
-                            @item.Month
+                            @GetMonthName(item.MonthNumber)
                         </strong>
 
                         <span>
@@ -177,11 +142,11 @@
                 <div>
 
                     <h2>
-                        Requests Pipeline
+                        @T["AdminRequests.Pipeline.Title"]
                     </h2>
 
                     <p class="panel-subtitle">
-                        Manage leads, project status, pricing and customer follow-up.
+                        @T["AdminRequests.Pipeline.Subtitle"]
                     </p>
 
                 </div>
@@ -191,19 +156,19 @@
 
                     <input @bind="search"
                            @bind:event="oninput"
-                           placeholder="Search name, email, store, phone..." />
+                           placeholder="@T["AdminRequests.SearchPlaceholder"]" />
 
 
                     <select @bind="selectedStatus">
 
                         <option value="">
-                            All statuses
+                            @T["AdminRequests.Filter.AllStatuses"]
                         </option>
 
                         @foreach (var status in statuses)
                         {
                             <option value="@status">
-                                @status
+                                @GetStatusText(status)
                             </option>
                         }
 
@@ -213,41 +178,40 @@
                     <select @bind="selectedSort">
 
                         <option value="Newest">
-                            Newest
+                            @T["Common.Sort.Newest"]
                         </option>
 
                         <option value="Oldest">
-                            Oldest
+                            @T["Common.Sort.Oldest"]
                         </option>
 
                         <option value="HighestPrice">
-                            Highest value
+                            @T["AdminRequests.Sort.HighestValue"]
                         </option>
 
                         <option value="Premium">
-                            Premium first
+                            @T["AdminRequests.Sort.PremiumFirst"]
                         </option>
 
                         <option value="Pending">
-                            Pending first
+                            @T["AdminRequests.Sort.PendingFirst"]
                         </option>
 
                     </select>
 
 
-                    <select @bind="invoiceCulture"
-                            title="Invoice language">
+                    <select @bind="invoiceCulture">
 
                         <option value="en">
-                            Invoice: English
+                            @T["AdminRequests.Invoice.English"]
                         </option>
 
                         <option value="sv">
-                            Invoice: Svenska
+                            @T["AdminRequests.Invoice.Swedish"]
                         </option>
 
                         <option value="ar">
-                            Invoice: العربية
+                            @T["AdminRequests.Invoice.Arabic"]
                         </option>
 
                     </select>
@@ -261,13 +225,13 @@
 
                 <div class="table-head crm-table-head">
 
-                    <span>Customer</span>
-                    <span>Project</span>
-                    <span>Package</span>
-                    <span>Priority</span>
-                    <span>Status</span>
-                    <span>Date</span>
-                    <span>Action</span>
+                    <span>@T["AdminRequests.Table.Customer"]</span>
+                    <span>@T["AdminRequests.Table.Project"]</span>
+                    <span>@T["AdminRequests.Table.Package"]</span>
+                    <span>@T["AdminRequests.Table.Priority"]</span>
+                    <span>@T["AdminRequests.Table.Status"]</span>
+                    <span>@T["AdminRequests.Table.Date"]</span>
+                    <span>@T["AdminRequests.Table.Action"]</span>
 
                 </div>
 
@@ -275,13 +239,13 @@
                 @if (isLoading)
                 {
                     <div class="admin-message">
-                        Loading requests...
+                        @T["AdminRequests.Loading"]
                     </div>
                 }
                 else if (!FilteredRequests.Any())
                 {
                     <div class="admin-message">
-                        No requests found.
+                        @T["AdminRequests.Empty"]
                     </div>
                 }
                 else
@@ -332,14 +296,15 @@
                             <div class="crm-package-column">
 
                                 <span class="package-chip">
-                                    @request.PackageName
+                                    @GetPackageDisplayName(request)
                                 </span>
 
 
                                 @if (request.PricingPackageId.HasValue)
                                 {
                                     <small>
-                                        Package ID: @request.PricingPackageId.Value
+                                        @T["AdminRequests.PackageId"]:
+                                        @request.PricingPackageId.Value
                                     </small>
                                 }
 
@@ -383,10 +348,21 @@
                                 <select class="mini-select"
                                         @bind="request.Priority">
 
-                                    <option>Low</option>
-                                    <option>Medium</option>
-                                    <option>High</option>
-                                    <option>Hot Lead</option>
+                                    <option value="Low">
+                                        @T["AdminRequests.Priority.Low"]
+                                    </option>
+
+                                    <option value="Medium">
+                                        @T["AdminRequests.Priority.Medium"]
+                                    </option>
+
+                                    <option value="High">
+                                        @T["AdminRequests.Priority.High"]
+                                    </option>
+
+                                    <option value="Hot Lead">
+                                        @T["AdminRequests.Priority.HotLead"]
+                                    </option>
 
                                 </select>
 
@@ -396,7 +372,7 @@
                             <div>
 
                                 <span class="status-pill @GetStatusClass(request.Status)">
-                                    @request.Status
+                                    @GetStatusText(request.Status)
                                 </span>
 
                             </div>
@@ -405,11 +381,15 @@
                             <div class="crm-date">
 
                                 <strong>
-                                    @(request.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd"))
+                                    @(request.CreatedAtUtc
+                                        .ToLocalTime()
+                                        .ToString("yyyy-MM-dd"))
                                 </strong>
 
                                 <span>
-                                    @(request.CreatedAtUtc.ToLocalTime().ToString("HH:mm"))
+                                    @(request.CreatedAtUtc
+                                        .ToLocalTime()
+                                        .ToString("HH:mm"))
                                 </span>
 
                             </div>
@@ -420,7 +400,7 @@
                                 <button class="view-btn"
                                         @onclick="() => OpenDetails(request)">
 
-                                    View
+                                    @T["Common.View"]
 
                                 </button>
 
@@ -428,7 +408,7 @@
                                 <button class="invoice-btn"
                                         @onclick="() => DownloadInvoice(request.Id)">
 
-                                    Invoice
+                                    @T["AdminRequests.Invoice.Button"]
 
                                 </button>
 
@@ -459,7 +439,7 @@
                 <div>
 
                     <p class="eyebrow">
-                        CRM Details
+                        @T["AdminRequests.Details"]
                     </p>
 
                     <h2>
@@ -467,7 +447,6 @@
                     </h2>
 
                 </div>
-
 
                 <button @onclick="CloseDetails">
                     ×
@@ -479,60 +458,30 @@
             <div class="drawer-section">
 
                 <h3>
-                    Customer
+                    @T["AdminRequests.Customer"]
                 </h3>
 
 
                 <div class="drawer-grid">
 
                     <div>
-
-                        <span>Name</span>
-
-                        <strong>
-                            @selectedRequest.CustomerFullName
-                        </strong>
-
+                        <span>@T["Common.Name"]</span>
+                        <strong>@selectedRequest.CustomerFullName</strong>
                     </div>
 
-
                     <div>
-
-                        <span>Email</span>
-
-                        <strong>
-                            @selectedRequest.CustomerEmail
-                        </strong>
-
+                        <span>@T["Common.Email"]</span>
+                        <strong>@selectedRequest.CustomerEmail</strong>
                     </div>
 
-
                     <div>
-
-                        <span>Phone</span>
-
-                        <strong>
-                            @selectedRequest.CustomerPhoneNumber
-                        </strong>
-
+                        <span>@T["Common.Phone"]</span>
+                        <strong>@selectedRequest.CustomerPhoneNumber</strong>
                     </div>
 
-
                     <div>
-
-                        <span>Package</span>
-
-                        <strong>
-                            @selectedRequest.PackageName
-                        </strong>
-
-                        @if (selectedRequest.PricingPackageId.HasValue)
-                        {
-                            <small>
-                                ID: @selectedRequest.PricingPackageId.Value
-                            </small>
-                        }
-
+                        <span>@T["AdminRequests.Table.Package"]</span>
+                        <strong>@GetPackageDisplayName(selectedRequest)</strong>
                     </div>
 
                 </div>
@@ -541,11 +490,11 @@
                 <div class="crm-contact-actions">
 
                     <a href="mailto:@selectedRequest.CustomerEmail">
-                        Email Client
+                        @T["AdminRequests.EmailClient"]
                     </a>
 
                     <a href="tel:@selectedRequest.CustomerPhoneNumber">
-                        Call Client
+                        @T["AdminRequests.CallClient"]
                     </a>
 
                 </div>
@@ -556,7 +505,7 @@
             <div class="drawer-section">
 
                 <h3>
-                    Package & Price
+                    @T["AdminRequests.PackagePrice"]
                 </h3>
 
 
@@ -565,30 +514,14 @@
                     <div>
 
                         <span>
-                            Selected Package
+                            @T["AdminRequests.SelectedPackage"]
                         </span>
 
                         <strong>
-                            @selectedRequest.PackageName
+                            @GetPackageDisplayName(selectedRequest)
                         </strong>
 
                     </div>
-
-
-                    @if (selectedRequest.PricingPackageId.HasValue)
-                    {
-                        <div>
-
-                            <span>
-                                Package ID
-                            </span>
-
-                            <strong>
-                                @selectedRequest.PricingPackageId.Value
-                            </strong>
-
-                        </div>
-                    }
 
 
                     @if (selectedRequest.OriginalPackagePrice.HasValue &&
@@ -598,14 +531,12 @@
                         <div>
 
                             <span>
-                                Original Price
+                                @T["AdminRequests.OriginalPrice"]
                             </span>
 
                             <del>
-
                                 @selectedRequest.OriginalPackagePrice.Value.ToString("N0")
                                 @GetRequestCurrency(selectedRequest)
-
                             </del>
 
                         </div>
@@ -615,14 +546,12 @@
                     <div class="crm-current-price">
 
                         <span>
-                            Order Price
+                            @T["AdminRequests.OrderPrice"]
                         </span>
 
                         <strong>
-
                             @GetRequestPrice(selectedRequest).ToString("N0")
                             @GetRequestCurrency(selectedRequest)
-
                         </strong>
 
                     </div>
@@ -634,7 +563,7 @@
                         <div class="crm-discount-box">
 
                             <span>
-                                Offer Applied
+                                @T["AdminRequests.OfferApplied"]
                             </span>
 
                             <strong>
@@ -646,7 +575,7 @@
                             {
                                 <small>
 
-                                    Saved
+                                    @T["AdminRequests.Saved"]
 
                                     @((selectedRequest.OriginalPackagePrice.Value -
                                         GetRequestPrice(selectedRequest)).ToString("N0"))
@@ -667,7 +596,7 @@
             <div class="drawer-section">
 
                 <h3>
-                    Invoice
+                    @T["AdminRequests.Invoice.Title"]
                 </h3>
 
 
@@ -676,7 +605,7 @@
                     <div>
 
                         <span>
-                            Invoice Language
+                            @T["AdminRequests.Invoice.Language"]
                         </span>
 
                         <select class="drawer-input"
@@ -706,14 +635,15 @@
                     <button class="invoice-btn"
                             @onclick="() => DownloadInvoice(selectedRequest.Id)">
 
-                        Download Invoice
+                        @T["AdminRequests.Invoice.Download"]
 
                     </button>
+
 
                     @if (invoiceDownloading)
                     {
                         <span class="mini-success">
-                            Generating...
+                            @T["AdminRequests.Invoice.Generating"]
                         </span>
                     }
 
@@ -725,53 +655,35 @@
             <div class="drawer-section">
 
                 <h3>
-                    Project
+                    @T["AdminRequests.Project"]
                 </h3>
 
 
                 <div class="drawer-grid">
 
                     <div>
-
-                        <span>Store</span>
-
-                        <strong>
-                            @selectedRequest.StoreName
-                        </strong>
-
+                        <span>@T["AdminRequests.Store"]</span>
+                        <strong>@selectedRequest.StoreName</strong>
                     </div>
 
-
                     <div>
-
-                        <span>Business</span>
-
-                        <strong>
-                            @selectedRequest.BusinessType
-                        </strong>
-
+                        <span>@T["Common.Business"]</span>
+                        <strong>@selectedRequest.BusinessType</strong>
                     </div>
 
-
                     <div>
-
-                        <span>Created</span>
+                        <span>@T["AdminRequests.Created"]</span>
 
                         <strong>
-                            @(selectedRequest.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"))
+                            @(selectedRequest.CreatedAtUtc
+                                .ToLocalTime()
+                                .ToString("yyyy-MM-dd HH:mm"))
                         </strong>
-
                     </div>
 
-
                     <div>
-
-                        <span>Status</span>
-
-                        <strong>
-                            @selectedRequest.Status
-                        </strong>
-
+                        <span>@T["AdminRequests.Table.Status"]</span>
+                        <strong>@GetStatusText(selectedRequest.Status)</strong>
                     </div>
 
                 </div>
@@ -782,7 +694,7 @@
             <div class="drawer-section">
 
                 <h3>
-                    CRM Controls
+                    @T["AdminRequests.CrmControls"]
                 </h3>
 
 
@@ -791,17 +703,28 @@
                     <div>
 
                         <span>
-                            Priority
+                            @T["AdminRequests.Table.Priority"]
                         </span>
 
 
                         <select class="drawer-input"
                                 @bind="selectedRequest.Priority">
 
-                            <option>Low</option>
-                            <option>Medium</option>
-                            <option>High</option>
-                            <option>Hot Lead</option>
+                            <option value="Low">
+                                @T["AdminRequests.Priority.Low"]
+                            </option>
+
+                            <option value="Medium">
+                                @T["AdminRequests.Priority.Medium"]
+                            </option>
+
+                            <option value="High">
+                                @T["AdminRequests.Priority.High"]
+                            </option>
+
+                            <option value="Hot Lead">
+                                @T["AdminRequests.Priority.HotLead"]
+                            </option>
 
                         </select>
 
@@ -811,7 +734,7 @@
                             <button class="drawer-save-note"
                                     @onclick="SavePriority">
 
-                                Save Priority
+                                @T["AdminRequests.SavePriority"]
 
                             </button>
 
@@ -819,7 +742,7 @@
                             @if (prioritySaved)
                             {
                                 <span class="mini-success">
-                                    Saved ✔
+                                    @T["Common.Saved"] ✔
                                 </span>
                             }
 
@@ -831,7 +754,7 @@
                     <div>
 
                         <span>
-                            Assigned To
+                            @T["AdminRequests.AssignedTo"]
                         </span>
 
 
@@ -839,14 +762,17 @@
                                 @bind="selectedRequest.AssignedTo">
 
                             <option value="">
-                                Select user
+                                @T["AdminRequests.SelectUser"]
                             </option>
 
 
                             @foreach (var admin in admins)
                             {
                                 <option value="@admin.Email">
-                                    @admin.FullName (@admin.Role)
+
+                                    @admin.FullName
+                                    (@GetAdminRoleText(admin.Role))
+
                                 </option>
                             }
 
@@ -858,7 +784,7 @@
                             <button class="drawer-save-note"
                                     @onclick="AssignTask">
 
-                                Assign
+                                @T["AdminRequests.Assign"]
 
                             </button>
 
@@ -866,7 +792,7 @@
                             @if (assignSaved)
                             {
                                 <span class="mini-success">
-                                    Assigned ✔
+                                    @T["AdminRequests.Assigned"] ✔
                                 </span>
                             }
 
@@ -882,7 +808,7 @@
             <div class="drawer-section">
 
                 <h3>
-                    Client Notes
+                    @T["AdminRequests.ClientNotes"]
                 </h3>
 
                 <p class="drawer-notes">
@@ -895,13 +821,13 @@
             <div class="drawer-section">
 
                 <h3>
-                    Internal Notes
+                    @T["AdminRequests.InternalNotes"]
                 </h3>
 
 
                 <textarea class="drawer-textarea"
                           @bind="selectedRequest.InternalNote"
-                          placeholder="Write internal admin notes here...">
+                          placeholder="@T["AdminRequests.InternalNotesPlaceholder"]">
                     </textarea>
 
 
@@ -910,7 +836,7 @@
                     <button class="drawer-save-note"
                             @onclick="SaveInternalNote">
 
-                        Save Note
+                        @T["AdminRequests.SaveNote"]
 
                     </button>
 
@@ -918,7 +844,7 @@
                     @if (noteSaved)
                     {
                         <span class="mini-success">
-                            Saved ✔
+                            @T["Common.Saved"] ✔
                         </span>
                     }
 
@@ -932,7 +858,7 @@
                 <div class="drawer-section">
 
                     <h3>
-                        Client Answers
+                        @T["AdminRequests.ClientAnswers"]
                     </h3>
 
 
@@ -962,7 +888,7 @@
             <div class="drawer-section">
 
                 <h3>
-                    Update Status
+                    @T["AdminRequests.UpdateStatus"]
                 </h3>
 
 
@@ -973,7 +899,7 @@
                         @foreach (var status in statuses)
                         {
                             <option value="@status">
-                                @status
+                                @GetStatusText(status)
                             </option>
                         }
 
@@ -984,7 +910,7 @@
 
                         <button @onclick="() => UpdateStatus(selectedRequest)">
 
-                            Save Status
+                            @T["AdminRequests.SaveStatus"]
 
                         </button>
 
@@ -992,7 +918,7 @@
                         @if (statusSaved)
                         {
                             <span class="mini-success">
-                                Updated ✔
+                                @T["AdminRequests.Updated"] ✔
                             </span>
                         }
 
@@ -1018,14 +944,6 @@
 
     private string selectedSort = "Newest";
 
-
-    /*
-     * لغة الفاتورة.
-     *
-     * en = English
-     * sv = Swedish
-     * ar = Arabic
-     */
     private string invoiceCulture = "en";
 
 
@@ -1113,24 +1031,6 @@
 
     private List<ChartItem> BuildChart()
     {
-        var months =
-            new[]
-            {
-                "Jan",
-                "Feb",
-                "Mar",
-                "Apr",
-                "May",
-                "Jun",
-                "Jul",
-                "Aug",
-                "Sep",
-                "Oct",
-                "Nov",
-                "Dec"
-                };
-
-
         var data =
             new List<ChartItem>();
 
@@ -1139,6 +1039,7 @@
         {
             var amount =
                 requests
+
                     .Where(
                         x =>
                             x.Status == "Completed" &&
@@ -1153,11 +1054,8 @@
             data.Add(
                 new ChartItem
                     {
-                        Month =
-                            months[i - 1],
-
-                        Amount =
-                            amount
+                        MonthNumber = i,
+                        Amount = amount
                     });
         }
 
@@ -1181,6 +1079,101 @@
 
 
         return data;
+    }
+
+
+    private string GetMonthName(
+        int month)
+    {
+        return month switch
+        {
+            1 => T["Month.Jan"],
+            2 => T["Month.Feb"],
+            3 => T["Month.Mar"],
+            4 => T["Month.Apr"],
+            5 => T["Month.May"],
+            6 => T["Month.Jun"],
+            7 => T["Month.Jul"],
+            8 => T["Month.Aug"],
+            9 => T["Month.Sep"],
+            10 => T["Month.Oct"],
+            11 => T["Month.Nov"],
+            12 => T["Month.Dec"],
+            _ => ""
+        };
+    }
+
+
+    private string GetStatusText(
+        string status)
+    {
+        return status switch
+        {
+            "Pending" =>
+                T["AdminRequests.Status.Pending"],
+
+            "In Review" =>
+                T["AdminRequests.Status.InReview"],
+
+            "Approved" =>
+                T["AdminRequests.Status.Approved"],
+
+            "In Progress" =>
+                T["AdminRequests.Status.InProgress"],
+
+            "Completed" =>
+                T["AdminRequests.Status.Completed"],
+
+            "Rejected" =>
+                T["AdminRequests.Status.Rejected"],
+
+            _ =>
+                status
+        };
+    }
+
+
+    private string GetAdminRoleText(
+        string role)
+    {
+        return role switch
+        {
+            "SuperAdmin" =>
+                T["AdminUsers.Role.SuperAdmin"],
+
+            "Admin" =>
+                T["AdminUsers.Role.Admin"],
+
+            _ =>
+                role
+        };
+    }
+
+
+    private string GetPackageDisplayName(
+        StoreRequestViewModel request)
+    {
+        var culture =
+            CultureInfo.CurrentUICulture
+                .TwoLetterISOLanguageName
+                .ToLowerInvariant();
+
+
+        if (culture == "sv" &&
+            !string.IsNullOrWhiteSpace(request.PackageNameSv))
+        {
+            return request.PackageNameSv;
+        }
+
+
+        if (culture == "ar" &&
+            !string.IsNullOrWhiteSpace(request.PackageNameAr))
+        {
+            return request.PackageNameAr;
+        }
+
+
+        return request.PackageName;
     }
 
 
@@ -1232,13 +1225,9 @@
                     "",
                     StringComparison.OrdinalIgnoreCase)
 
-                .Replace(
-                    " ",
-                    "")
+                .Replace(" ", "")
 
-                .Replace(
-                    ",",
-                    "")
+                .Replace(",", "")
 
                 .Trim();
 
@@ -1260,9 +1249,8 @@
     private string GetRequestCurrency(
         StoreRequestViewModel request)
     {
-        return
-            string.IsNullOrWhiteSpace(
-                request.PackageCurrency)
+        return string.IsNullOrWhiteSpace(
+            request.PackageCurrency)
                 ? "kr"
                 : request.PackageCurrency;
     }
@@ -1285,50 +1273,47 @@
                 requests.Where(
                     x =>
                         (
-                            string.IsNullOrWhiteSpace(search) ||
-
+                            string.IsNullOrWhiteSpace(search)
+                            ||
                             x.CustomerFullName.Contains(
                                 search,
-                                StringComparison.OrdinalIgnoreCase) ||
-
+                                StringComparison.OrdinalIgnoreCase)
+                            ||
                             x.CustomerEmail.Contains(
                                 search,
-                                StringComparison.OrdinalIgnoreCase) ||
-
+                                StringComparison.OrdinalIgnoreCase)
+                            ||
                             x.CustomerPhoneNumber.Contains(
                                 search,
-                                StringComparison.OrdinalIgnoreCase) ||
-
+                                StringComparison.OrdinalIgnoreCase)
+                            ||
                             x.StoreName.Contains(
                                 search,
-                                StringComparison.OrdinalIgnoreCase) ||
-
+                                StringComparison.OrdinalIgnoreCase)
+                            ||
                             x.BusinessType.Contains(
                                 search,
-                                StringComparison.OrdinalIgnoreCase) ||
-
+                                StringComparison.OrdinalIgnoreCase)
+                            ||
                             x.PackageName.Contains(
                                 search,
-                                StringComparison.OrdinalIgnoreCase) ||
-
+                                StringComparison.OrdinalIgnoreCase)
+                            ||
                             x.PackageNameSv.Contains(
                                 search,
-                                StringComparison.OrdinalIgnoreCase) ||
-
+                                StringComparison.OrdinalIgnoreCase)
+                            ||
                             x.PackageNameAr.Contains(
                                 search,
-                                StringComparison.OrdinalIgnoreCase) ||
-
-                            x.Id.ToString()
-                                .Contains(search)
+                                StringComparison.OrdinalIgnoreCase)
+                            ||
+                            x.Id.ToString().Contains(search)
                         )
                         &&
                         (
-                            string.IsNullOrWhiteSpace(
-                                selectedStatus) ||
-
-                            x.Status ==
-                            selectedStatus
+                            string.IsNullOrWhiteSpace(selectedStatus)
+                            ||
+                            x.Status == selectedStatus
                         ));
 
 
@@ -1338,7 +1323,6 @@
                     query.OrderBy(
                         x => x.CreatedAtUtc),
 
-
                 "HighestPrice" =>
                     query
                         .OrderByDescending(
@@ -1346,7 +1330,6 @@
 
                         .ThenByDescending(
                             x => x.CreatedAtUtc),
-
 
                 "Premium" =>
                     query
@@ -1356,18 +1339,13 @@
                         .ThenByDescending(
                             x => x.CreatedAtUtc),
 
-
                 "Pending" =>
                     query
                         .OrderByDescending(
-                            x =>
-                                x.Status ==
-                                "Pending")
+                            x => x.Status == "Pending")
 
                         .ThenByDescending(
-                            x =>
-                                x.CreatedAtUtc),
-
+                            x => x.CreatedAtUtc),
 
                 _ =>
                     query.OrderByDescending(
@@ -1402,7 +1380,6 @@
         await LoadAdmins();
 
         await LoadRequests();
-
 
         StateHasChanged();
     }
@@ -1454,8 +1431,7 @@
 
     private async Task LoadRequests()
     {
-        isLoading =
-            true;
+        isLoading = true;
 
 
         var token =
@@ -1485,7 +1461,7 @@
             if (!response.IsSuccessStatusCode)
             {
                 message =
-                    $"Could not load requests. Status: {(int)response.StatusCode}";
+                    $"{T["AdminRequests.Error.Load"]} {(int)response.StatusCode}";
 
                 return;
             }
@@ -1525,18 +1501,16 @@
             }
 
 
-            message =
-                "";
+            message = "";
         }
         catch
         {
             message =
-                "Could not connect to the server.";
+                T["Common.Error.Server"];
         }
         finally
         {
-            isLoading =
-                false;
+            isLoading = false;
         }
     }
 
@@ -1547,18 +1521,13 @@
         selectedRequest =
             request;
 
+        prioritySaved = false;
 
-        prioritySaved =
-            false;
+        assignSaved = false;
 
-        assignSaved =
-            false;
+        noteSaved = false;
 
-        noteSaved =
-            false;
-
-        statusSaved =
-            false;
+        statusSaved = false;
     }
 
 
@@ -1583,19 +1552,13 @@
             return;
 
 
-        prioritySaved =
-            true;
-
+        prioritySaved = true;
 
         StateHasChanged();
 
-
         await Task.Delay(1600);
 
-
-        prioritySaved =
-            false;
-
+        prioritySaved = false;
 
         StateHasChanged();
     }
@@ -1615,19 +1578,13 @@
             return;
 
 
-        noteSaved =
-            true;
-
+        noteSaved = true;
 
         StateHasChanged();
 
-
         await Task.Delay(1600);
 
-
-        noteSaved =
-            false;
-
+        noteSaved = false;
 
         StateHasChanged();
     }
@@ -1658,18 +1615,17 @@
 
 
         req.Content =
-            JsonContent.Create(
-                new
-                {
-                    priority =
-                        selectedRequest.Priority,
+            JsonContent.Create(new
+            {
+                priority =
+                    selectedRequest.Priority,
 
-                    assignedTo =
-                        selectedRequest.AssignedTo,
+                assignedTo =
+                    selectedRequest.AssignedTo,
 
-                    internalNote =
-                        selectedRequest.InternalNote
-                });
+                internalNote =
+                    selectedRequest.InternalNote
+            });
 
 
         var response =
@@ -1681,7 +1637,7 @@
 
 
         message =
-            $"Could not save CRM data. Status: {(int)response.StatusCode}";
+            T["AdminRequests.Error.SaveCrm"];
 
 
         return false;
@@ -1698,7 +1654,7 @@
                 selectedRequest.AssignedTo))
         {
             message =
-                "Please select an admin.";
+                T["AdminRequests.Error.SelectAdmin"];
 
             return;
         }
@@ -1731,18 +1687,17 @@
 
 
         req.Content =
-            JsonContent.Create(
-                new
-                {
-                    email =
-                        selectedRequest.AssignedTo,
+            JsonContent.Create(new
+            {
+                email =
+                    selectedRequest.AssignedTo,
 
-                    project =
-                        selectedRequest.StoreName,
+                project =
+                    selectedRequest.StoreName,
 
-                    customer =
-                        selectedRequest.CustomerFullName
-                });
+                customer =
+                    selectedRequest.CustomerFullName
+            });
 
 
         var response =
@@ -1752,25 +1707,19 @@
         if (!response.IsSuccessStatusCode)
         {
             message =
-                "Could not assign task.";
+                T["AdminRequests.Error.Assign"];
 
             return;
         }
 
 
-        assignSaved =
-            true;
-
+        assignSaved = true;
 
         StateHasChanged();
 
-
         await Task.Delay(1600);
 
-
-        assignSaved =
-            false;
-
+        assignSaved = false;
 
         StateHasChanged();
     }
@@ -1798,12 +1747,11 @@
 
 
         httpRequest.Content =
-            JsonContent.Create(
-                new
-                {
-                    status =
-                        request.SelectedStatus
-                });
+            JsonContent.Create(new
+            {
+                status =
+                    request.SelectedStatus
+            });
 
 
         var response =
@@ -1814,7 +1762,7 @@
         if (!response.IsSuccessStatusCode)
         {
             message =
-                $"Could not update status. Status: {(int)response.StatusCode}";
+                T["AdminRequests.Error.Status"];
 
             return;
         }
@@ -1824,19 +1772,13 @@
             request.SelectedStatus;
 
 
-        statusSaved =
-            true;
-
+        statusSaved = true;
 
         StateHasChanged();
 
-
         await Task.Delay(1600);
 
-
-        statusSaved =
-            false;
-
+        statusSaved = false;
 
         StateHasChanged();
     }
@@ -1849,12 +1791,9 @@
             return;
 
 
-        invoiceDownloading =
-            true;
+        invoiceDownloading = true;
 
-
-        message =
-            "";
+        message = "";
 
 
         var token =
@@ -1889,7 +1828,7 @@
             if (!response.IsSuccessStatusCode)
             {
                 message =
-                    $"Could not generate invoice. Status: {(int)response.StatusCode}";
+                    T["AdminRequests.Error.Invoice"];
 
                 return;
             }
@@ -1905,26 +1844,15 @@
                     bytes);
 
 
-            var languageSuffix =
-                invoiceCulture switch
-                {
-                    "sv" => "sv",
-
-                    "ar" => "ar",
-
-                    _ => "en"
-                };
-
-
             await JS.InvokeVoidAsync(
                 "downloadFileFromBytes",
-                $"invoice-{requestId}-{languageSuffix}.pdf",
+                $"invoice-{requestId}-{invoiceCulture}.pdf",
                 base64);
         }
         catch
         {
             message =
-                "Could not generate invoice.";
+                T["AdminRequests.Error.Invoice"];
         }
         finally
         {
@@ -1984,7 +1912,7 @@
 
     public class ChartItem
     {
-        public string Month { get; set; } = "";
+        public int MonthNumber { get; set; }
 
         public decimal Amount { get; set; }
 
@@ -1996,9 +1924,7 @@
     {
         public int Id { get; set; }
 
-
         public int UserAccountId { get; set; }
-
 
         public string CustomerFullName { get; set; } = "";
 
@@ -2006,21 +1932,17 @@
 
         public string CustomerPhoneNumber { get; set; } = "";
 
-
         public string StoreName { get; set; } = "";
 
         public string BusinessType { get; set; } = "";
 
-
         public int? PricingPackageId { get; set; }
-
 
         public string PackageName { get; set; } = "";
 
         public string PackageNameSv { get; set; } = "";
 
         public string PackageNameAr { get; set; } = "";
-
 
         public decimal PackagePrice { get; set; }
 
@@ -2030,14 +1952,11 @@
 
         public string PackageCurrency { get; set; } = "kr";
 
-
         public string Notes { get; set; } = "";
-
 
         public string Status { get; set; } = "";
 
         public string SelectedStatus { get; set; } = "";
-
 
         public string Priority { get; set; } = "Medium";
 
@@ -2045,9 +1964,7 @@
 
         public string InternalNote { get; set; } = "";
 
-
         public DateTime CreatedAtUtc { get; set; }
-
 
         public List<QuestionAnswerViewModel> Answers { get; set; } =
             new();
