@@ -1,6 +1,8 @@
 ﻿@page "/dashboard"
 @rendermode InteractiveServer
 
+@using System.Globalization
+
 @inject HttpClient Http
 @inject IJSRuntime JS
 @inject NavigationManager Nav
@@ -193,9 +195,7 @@
                         <div class="project-footer-pro">
 
                             <span>
-                                @request.CreatedAtUtc
-                                .ToLocalTime()
-                                .ToString("yyyy-MM-dd")
+                                @FormatProjectDate(request.CreatedAtUtc)
                             </span>
 
                             <span>
@@ -463,6 +463,47 @@
             _ =>
                 "status-pending"
         };
+    }
+
+    private string FormatProjectDate(
+    DateTime utcDate)
+    {
+        var localDate =
+            utcDate.ToLocalTime();
+
+
+        if (T.CurrentLanguage == "ar")
+        {
+            var arabicCulture =
+                new CultureInfo("ar-SA");
+
+            arabicCulture.DateTimeFormat.Calendar =
+                new GregorianCalendar();
+
+
+            return localDate.ToString(
+                "d MMMM yyyy، HH:mm",
+                arabicCulture);
+        }
+
+
+        if (T.CurrentLanguage == "sv")
+        {
+            var swedishCulture =
+                new CultureInfo("sv-SE");
+
+            return localDate.ToString(
+                "d MMMM yyyy 'kl.' HH:mm",
+                swedishCulture);
+        }
+
+
+        var englishCulture =
+            new CultureInfo("en-US");
+
+        return localDate.ToString(
+            "MMMM d, yyyy 'at' h:mm tt",
+            englishCulture);
     }
 
 

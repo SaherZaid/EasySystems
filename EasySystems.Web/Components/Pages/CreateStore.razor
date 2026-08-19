@@ -831,7 +831,8 @@
                     uri.Query);
 
 
-            PricingPackageVm? packageFromUrl = null;
+            PricingPackageVm? packageFromUrl =
+                null;
 
 
             if (query.TryGetValue(
@@ -856,10 +857,11 @@
                     oldPackageValue.ToString();
 
                 packageFromUrl =
-                    packages.FirstOrDefault(x =>
-                        x.Name.Equals(
-                            requestedPackage,
-                            StringComparison.OrdinalIgnoreCase));
+                    packages.FirstOrDefault(
+                        x =>
+                            x.Name.Equals(
+                                requestedPackage,
+                                StringComparison.OrdinalIgnoreCase));
             }
 
 
@@ -877,14 +879,16 @@
         }
         catch
         {
-            packages = new();
+            packages =
+                new();
 
             message =
                 T["CreateStore.Error.LoadPackages"];
         }
         finally
         {
-            packagesLoading = false;
+            packagesLoading =
+                false;
         }
     }
 
@@ -900,7 +904,8 @@
 
         ApplySelectedPackage();
 
-        message = "";
+        message =
+            "";
     }
 
 
@@ -908,6 +913,7 @@
     {
         if (selectedPackage is null)
             return;
+
 
         packageName =
             selectedPackage.Name;
@@ -921,11 +927,6 @@
     private void ApplyKnownPackageDefaults(
         PricingPackageVm package)
     {
-        /*
-         * نستخدم Id للبكجات الحالية بدل الاسم،
-         * لأن الاسم يتغير حسب اللغة.
-         */
-
         switch (package.Id)
         {
             case 1:
@@ -995,7 +996,8 @@
     {
         return
             triedSubmit &&
-            string.IsNullOrWhiteSpace(value);
+            string.IsNullOrWhiteSpace(
+                value);
     }
 
 
@@ -1014,20 +1016,24 @@
     {
         if (!package.OriginalPrice.HasValue ||
             package.OriginalPrice.Value <= 0 ||
-            package.Price >= package.OriginalPrice.Value)
+            package.Price >=
+            package.OriginalPrice.Value)
         {
             return 0;
         }
 
 
         var discount =
-            ((package.OriginalPrice.Value - package.Price)
-             / package.OriginalPrice.Value)
+            ((package.OriginalPrice.Value -
+              package.Price)
+             /
+             package.OriginalPrice.Value)
             * 100;
 
 
         return
-            (int)Math.Round(discount);
+            (int)Math.Round(
+                discount);
     }
 
 
@@ -1035,7 +1041,8 @@
         PricingPackageVm package)
     {
         if (!package.OriginalPrice.HasValue ||
-            package.OriginalPrice.Value <= package.Price)
+            package.OriginalPrice.Value <=
+            package.Price)
         {
             return 0;
         }
@@ -1049,9 +1056,11 @@
 
     private async Task SubmitRequest()
     {
-        triedSubmit = true;
+        triedSubmit =
+            true;
 
-        message = "";
+        message =
+            "";
 
 
         if (selectedPackage is null)
@@ -1072,7 +1081,8 @@
         }
 
 
-        isLoading = true;
+        isLoading =
+            true;
 
 
         var token =
@@ -1081,9 +1091,11 @@
                 "authToken");
 
 
-        if (string.IsNullOrWhiteSpace(token))
+        if (string.IsNullOrWhiteSpace(
+                token))
         {
-            isLoading = false;
+            isLoading =
+                false;
 
             message =
                 T["CreateStore.Error.Login"];
@@ -1111,6 +1123,13 @@
 
                 businessType,
 
+                // أهم تعديل:
+                // الـ API يبحث الآن عن الباقة بهذا الـ Id.
+                packageId =
+                    selectedPackage.Id,
+
+                // نخلي الاسم أيضًا لدعم الكود القديم
+                // وللعرض داخل Answers.
                 packageName =
                     selectedPackage.Name,
 
@@ -1120,26 +1139,35 @@
                 {
                     new
                     {
-                        question = "Package",
-                        answer = selectedPackage.Name
+                        question =
+                            "Package",
+
+                        answer =
+                            selectedPackage.Name
                     },
 
                     new
                     {
-                        question = "Package Id",
-                        answer = selectedPackage.Id.ToString()
+                        question =
+                            "Package Id",
+
+                        answer =
+                            selectedPackage.Id.ToString()
                     },
 
                     new
                     {
-                        question = "Package Price",
+                        question =
+                            "Package Price",
+
                         answer =
                             $"{selectedPackage.Price:N0} {selectedPackage.Currency}"
                     },
 
                     new
                     {
-                        question = "Original Package Price",
+                        question =
+                            "Original Package Price",
 
                         answer =
                             selectedPackage.OriginalPrice.HasValue
@@ -1149,77 +1177,110 @@
 
                     new
                     {
-                        question = "Discount",
+                        question =
+                            "Discount",
 
                         answer =
-                            GetDiscountPercentage(selectedPackage) > 0
+                            GetDiscountPercentage(
+                                selectedPackage) > 0
                                 ? $"{GetDiscountPercentage(selectedPackage)}%"
                                 : "No discount"
                     },
 
                     new
                     {
-                        question = "Product Count",
-                        answer = productCount
+                        question =
+                            "Product Count",
+
+                        answer =
+                            productCount
                     },
 
                     new
                     {
-                        question = "Languages",
-                        answer = languages
+                        question =
+                            "Languages",
+
+                        answer =
+                            languages
                     },
 
                     new
                     {
-                        question = "Logo",
-                        answer = hasLogo
+                        question =
+                            "Logo",
+
+                        answer =
+                            hasLogo
                     },
 
                     new
                     {
-                        question = "Colors",
-                        answer = brandColors
+                        question =
+                            "Colors",
+
+                        answer =
+                            brandColors
                     },
 
                     new
                     {
-                        question = "Example Sites",
-                        answer = exampleSites
+                        question =
+                            "Example Sites",
+
+                        answer =
+                            exampleSites
                     },
 
                     new
                     {
-                        question = "Design Style",
-                        answer = designStyle
+                        question =
+                            "Design Style",
+
+                        answer =
+                            designStyle
                     },
 
                     new
                     {
-                        question = "Payment",
-                        answer = payment
+                        question =
+                            "Payment",
+
+                        answer =
+                            payment
                     },
 
                     new
                     {
-                        question = "Shipping",
-                        answer = shipping
+                        question =
+                            "Shipping",
+
+                        answer =
+                            shipping
                     },
 
                     new
                     {
-                        question = "Accounts",
-                        answer = accounts
+                        question =
+                            "Accounts",
+
+                        answer =
+                            accounts
                     },
 
                     new
                     {
-                        question = "Discount Codes",
-                        answer = discounts
+                        question =
+                            "Discount Codes",
+
+                        answer =
+                            discounts
                     },
 
                     new
                     {
-                        question = "Budget",
+                        question =
+                            "Budget",
 
                         answer =
                             $"{selectedPackage.Price:N0} {selectedPackage.Currency}"
@@ -1227,20 +1288,29 @@
 
                     new
                     {
-                        question = "Launch Date",
-                        answer = launchDate
+                        question =
+                            "Launch Date",
+
+                        answer =
+                            launchDate
                     },
 
                     new
                     {
-                        question = "Domain",
-                        answer = domain
+                        question =
+                            "Domain",
+
+                        answer =
+                            domain
                     },
 
                     new
                     {
-                        question = "Website Language",
-                        answer = T.CurrentLanguage
+                        question =
+                            "Website Language",
+
+                        answer =
+                            T.CurrentLanguage
                     }
                     }
             });
@@ -1249,7 +1319,8 @@
         try
         {
             var response =
-                await Http.SendAsync(req);
+                await Http.SendAsync(
+                    req);
 
 
             if (response.IsSuccessStatusCode)
@@ -1267,8 +1338,15 @@
             }
             else
             {
+                var errorText =
+                    await response.Content
+                        .ReadAsStringAsync();
+
+
                 message =
-                    $"{T["CreateStore.Error.Submit"]} {(int)response.StatusCode}";
+                    $"{T["CreateStore.Error.Submit"]} " +
+                    $"{(int)response.StatusCode}: " +
+                    $"{errorText}";
             }
         }
         catch
@@ -1278,7 +1356,8 @@
         }
         finally
         {
-            isLoading = false;
+            isLoading =
+                false;
         }
     }
 
@@ -1298,21 +1377,29 @@
 
     private void ResetForm()
     {
-        triedSubmit = false;
+        triedSubmit =
+            false;
 
-        storeName = "";
+        storeName =
+            "";
 
-        businessType = "";
+        businessType =
+            "";
 
-        brandColors = "";
+        brandColors =
+            "";
 
-        exampleSites = "";
+        exampleSites =
+            "";
 
-        launchDate = "";
+        launchDate =
+            "";
 
-        domain = "";
+        domain =
+            "";
 
-        notes = "";
+        notes =
+            "";
 
 
         if (selectedPackage is not null)
@@ -1335,7 +1422,8 @@
 
         public decimal? OriginalPrice { get; set; }
 
-        public string Currency { get; set; } = "kr";
+        public string Currency { get; set; } =
+            "kr";
 
         public bool IsFeatured { get; set; }
 

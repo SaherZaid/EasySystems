@@ -20,37 +20,16 @@ public class StoreRequest
     // PACKAGE
     // =========================================================
 
-    /*
-     * هذا هو الربط الحقيقي مع الباقة.
-     *
-     * Nullable عشان الطلبات القديمة الموجودة
-     * قبل إضافة PackageId ما تنكسر.
-     */
+    // الربط الحقيقي مع الباقة.
+    // Nullable عشان الطلبات القديمة ما تنكسر.
     public int? PricingPackageId { get; set; }
 
 
-    /*
-     * Snapshot لاسم الباقة وقت إنشاء الطلب.
-     *
-     * نخليه بالإنجليزي من قاعدة البيانات.
-     *
-     * مثال:
-     * Starter
-     * Business
-     * Premium
-     *
-     * ما نخزن الاسم العربي أو السويدي هنا.
-     */
+    // Snapshot للاسم الإنجليزي وقت إنشاء الطلب.
     public string PackageName { get; set; } = "";
 
 
-    /*
-     * Snapshot للسعر وقت إنشاء الطلب.
-     *
-     * مهم جدًا لأن سعر الباقة ممكن يتغير لاحقًا،
-     * لكن الطلب القديم لازم يحتفظ بالسعر
-     * الذي كان موجودًا وقت تقديم الطلب.
-     */
+    // Snapshot للسعر وقت إنشاء الطلب.
     public decimal PackagePrice { get; set; }
 
     public decimal? OriginalPackagePrice { get; set; }
