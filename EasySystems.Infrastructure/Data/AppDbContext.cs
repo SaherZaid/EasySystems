@@ -36,6 +36,8 @@ public class AppDbContext : DbContext
             .Property(x => x.Price)
             .HasPrecision(18, 2);
 
+        // PRICING PACKAGES
+
         modelBuilder.Entity<PricingPackage>(entity =>
         {
             entity.Property(x => x.Price)
@@ -43,7 +45,40 @@ public class AppDbContext : DbContext
 
             entity.Property(x => x.OriginalPrice)
                 .HasPrecision(18, 2);
+
+            entity.Property(x => x.SetupFee)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.MonthlyPrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.MonthlyPriceWithoutSetup)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.PromotionalPrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.PromotionalSetupFee)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.PromotionalMonthlyPrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.PromotionalMonthlyPriceWithoutSetup)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.PromotionalAnnualPrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.AnnualPrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.ServiceType)
+                .HasMaxLength(50)
+                .IsRequired();
         });
+
+        // STORE REQUESTS
 
         modelBuilder.Entity<StoreRequest>(entity =>
         {
@@ -52,7 +87,59 @@ public class AppDbContext : DbContext
 
             entity.Property(x => x.OriginalPackagePrice)
                 .HasPrecision(18, 2);
+
+            entity.Property(x => x.SetupFee)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.MonthlyPrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.AnnualPrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.FirstPaymentAmount)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.TotalCommitmentAmount)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.OriginalSetupFee)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.OriginalMonthlyPrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.OriginalAnnualPrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.PackageDiscountAmount)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.SetupDiscountAmount)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.FirstPaymentDiscountAmount)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.OriginalFirstPaymentAmount)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.OriginalTotalCommitmentAmount)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.TotalCommitmentDiscountAmount)
+                .HasPrecision(18, 2);
+
+            entity.Property(x => x.ServiceType)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.Property(x => x.PaymentMode)
+                .HasMaxLength(50)
+                .IsRequired();
         });
+
+        // PRICING PACKAGE FEATURES RELATIONSHIP
 
         modelBuilder.Entity<PricingPackageFeature>()
             .HasOne(x => x.PricingPackage)
@@ -60,61 +147,121 @@ public class AppDbContext : DbContext
             .HasForeignKey(x => x.PricingPackageId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // DEFAULT PRICING PACKAGES
+
         modelBuilder.Entity<PricingPackage>().HasData(
             new PricingPackage
             {
                 Id = 1,
+                ServiceType = "Webshop",
+
                 Name = "Starter",
                 Description = "Perfect for new small businesses starting online.",
+
                 Price = 4900,
                 OriginalPrice = null,
                 Currency = "kr",
+
+                SetupFee = 0m,
+                MonthlyPrice = 0m,
+                MonthlyPriceWithoutSetup = 0m,
+                AnnualPrice = 0m,
+
+                AllowMonthlyPayment = false,
+                AllowNoSetupFee = false,
+                AllowAnnualPayment = false,
+
+                CommitmentMonths = 12,
+                FreeTrialDays = 0,
+
                 IsVisible = true,
                 IsFeatured = false,
                 ShowOriginalPrice = false,
                 ShowDiscount = false,
+
                 BadgeText = "",
                 ShowBadge = false,
+
                 ButtonText = "Choose Starter",
                 SortOrder = 1
             },
             new PricingPackage
             {
                 Id = 2,
+                ServiceType = "Webshop",
+
                 Name = "Business",
                 Description = "For businesses ready to sell seriously online.",
+
                 Price = 9900,
                 OriginalPrice = null,
                 Currency = "kr",
+
+                SetupFee = 0m,
+                MonthlyPrice = 0m,
+                MonthlyPriceWithoutSetup = 0m,
+                AnnualPrice = 0m,
+
+                AllowMonthlyPayment = false,
+                AllowNoSetupFee = false,
+                AllowAnnualPayment = false,
+
+                CommitmentMonths = 12,
+                FreeTrialDays = 0,
+
                 IsVisible = true,
                 IsFeatured = true,
                 ShowOriginalPrice = false,
                 ShowDiscount = false,
+
                 BadgeText = "Most Popular",
                 ShowBadge = true,
+
                 ButtonText = "Choose Business",
                 SortOrder = 2
             },
             new PricingPackage
             {
                 Id = 3,
+                ServiceType = "Webshop",
+
                 Name = "Premium",
                 Description = "For brands that want a premium full solution.",
+
                 Price = 19900,
                 OriginalPrice = null,
                 Currency = "kr",
+
+                SetupFee = 0m,
+                MonthlyPrice = 0m,
+                MonthlyPriceWithoutSetup = 0m,
+                AnnualPrice = 0m,
+
+                AllowMonthlyPayment = false,
+                AllowNoSetupFee = false,
+                AllowAnnualPayment = false,
+
+                CommitmentMonths = 12,
+                FreeTrialDays = 0,
+
                 IsVisible = true,
                 IsFeatured = false,
                 ShowOriginalPrice = false,
                 ShowDiscount = false,
+
                 BadgeText = "",
                 ShowBadge = false,
+
                 ButtonText = "Choose Premium",
                 SortOrder = 3
             }
         );
 
+        // DEFAULT PRICING PACKAGE FEATURES
+
         modelBuilder.Entity<PricingPackageFeature>().HasData(
+
+            // STARTER PACKAGE
 
             new PricingPackageFeature
             {
@@ -164,6 +311,8 @@ public class AppDbContext : DbContext
                 IsVisible = true,
                 SortOrder = 6
             },
+
+            // BUSINESS PACKAGE
 
             new PricingPackageFeature
             {
@@ -221,6 +370,8 @@ public class AppDbContext : DbContext
                 IsVisible = true,
                 SortOrder = 7
             },
+
+            // PREMIUM PACKAGE
 
             new PricingPackageFeature
             {

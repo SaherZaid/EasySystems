@@ -1,4 +1,5 @@
-﻿@page "/create-store"
+﻿
+@page "/create-store"
 @rendermode InteractiveServer
 
 @using Microsoft.AspNetCore.WebUtilities
@@ -8,9 +9,7 @@
 @inject NavigationManager Nav
 @inject EasySystems.Web.Services.TranslationService T
 
-
-<PageTitle>@T["CreateStore.PageTitle"]</PageTitle>
-
+<PageTitle>@ServiceLabel(selectedService) - EasySystems</PageTitle>
 
 <div class="store-page">
 
@@ -31,6 +30,33 @@
     </section>
 
 
+    <!-- SERVICE SELECTOR -->
+
+    <section class="pro-form-card">
+
+        <h2>
+            @T["Services.Select"]
+        </h2>
+
+        <div class="request-service-selector">
+
+            @foreach (var service in ServiceTypes)
+            {
+                <button type="button"
+                        disabled="@isLoading"
+                        class="request-option @(selectedService == service ? "active" : "")"
+                        @onclick="() => SelectService(service)">
+
+                    @ServiceLabel(service)
+
+                </button>
+            }
+
+        </div>
+
+    </section>
+
+
     @if (packagesLoading)
     {
         <section class="pro-form-card">
@@ -41,12 +67,20 @@
 
         </section>
     }
-    else if (!packages.Any())
+    else if (!ServicePackages.Any())
     {
         <section class="pro-form-card">
 
             <div class="admin-message">
+
                 @T["CreateStore.Packages.Empty"]
+
+                <p>
+                    <a href="/contact">
+                        @T["Pricing.Contact"]
+                    </a>
+                </p>
+
             </div>
 
         </section>
@@ -60,7 +94,7 @@
                 <div class="package-picker-heading">
 
                     <p class="eyebrow">
-                        @T["CreateStore.Packages.Eyebrow"]
+                        @ServiceLabel(selectedService)
                     </p>
 
                     <h2>
@@ -74,21 +108,41 @@
                 </div>
 
 
+                <!-- PAYMENT OPTIONS -->
+
+                <div class="request-payment-selector">
+
+                    @foreach (var mode in AvailablePaymentModes)
+                    {
+                        <button type="button"
+                                disabled="@isLoading"
+                                class="request-option @(selectedPaymentMode == mode ? "active" : "")"
+                                @onclick="() => SelectPaymentMode(mode)">
+
+                            @PaymentModeLabel(mode)
+
+                        </button>
+                    }
+
+                </div>
+
+
+                <!-- PACKAGE CARDS -->
+
                 <div class="package-picker-grid">
 
-                    @foreach (var package in packages.OrderBy(x => x.SortOrder))
+                    @foreach (var package in DisplayedPackages)
                     {
                         var isSelected =
-                        selectedPackage is not null &&
-                        selectedPackage.Id == package.Id;
-
+                            selectedPackage?.Id == package.Id;
 
                         <button type="button"
+                                disabled="@isLoading"
                                 class="package-picker-card @(isSelected ? "selected" : "") @(package.IsFeatured ? "featured" : "")"
                                 @onclick="() => SelectPackage(package)">
 
                             @if (package.ShowBadge &&
-                           !string.IsNullOrWhiteSpace(package.BadgeText))
+                                 !string.IsNullOrWhiteSpace(package.BadgeText))
                             {
                                 <span class="package-picker-badge">
                                     @package.BadgeText
@@ -110,7 +164,6 @@
 
                                 </div>
 
-
                                 <span class="package-picker-check">
                                     @(isSelected ? "✓" : "")
                                 </span>
@@ -121,8 +174,7 @@
                             <div class="package-price-area">
 
                                 @if (package.ShowOriginalPrice &&
-                               package.OriginalPrice.HasValue &&
-                               package.OriginalPrice.Value > package.Price)
+                                     HasDiscount(package))
                                 {
                                     <div class="old-price-wrap">
 
@@ -131,8 +183,10 @@
                                         </span>
 
                                         <span class="old-price-pro">
-                                            @package.OriginalPrice.Value.ToString("N0")
+
+                                            @FormatPrice(GetQuote(package)!.OriginalPackagePrice!.Value)
                                             @package.Currency
+
                                         </span>
 
                                     </div>
@@ -142,19 +196,77 @@
                                 <div class="current-price-pro">
 
                                     <span class="current-price-number">
-                                        @package.Price.ToString("N0")
+                                        @FormatPrice(GetSelectedPrice(package))
                                     </span>
 
                                     <span class="current-price-currency">
+
                                         @package.Currency
+                                        @PaymentPeriodLabel()
+
                                     </span>
 
                                 </div>
 
 
+                                @if (selectedPaymentMode != "OneTime")
+                                {
+                                    <div class="request-price-row">
+
+                                        <span>
+                                            @T["Billing.SetupFee"]
+                                        </span>
+
+                                        <strong>
+
+                                            @if (package.ShowOriginalPrice && GetQuote(package)?.OriginalSetupFee is decimal originalSetup)
+                                            {
+                                                <del>@FormatPrice(originalSetup) @package.Currency</del>
+                                            }
+                                            @FormatPrice(GetSetupFee(package))
+                                            @package.Currency
+
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="request-price-row">
+
+                                        <span>
+                                            @T["Billing.Commitment"]
+                                        </span>
+
+                                        <strong>
+                                            @GetCommitmentLabel(package)
+                                        </strong>
+
+                                    </div>
+                                }
+
+
+                                @if (package.ShowDiscount && GetQuote(package) is { SetupDiscountAmount: > 0 } setupQuote)
+                                {
+                                    <div class="request-price-row">
+                                        <span>@T["Billing.SetupFee"] — @T["CreateStore.YouSave"]</span>
+                                        <strong>@FormatPrice(setupQuote.SetupDiscountAmount) @package.Currency</strong>
+                                    </div>
+                                }
+
+                                @if (selectedPaymentMode != "OneTime" &&
+                                     package.FreeTrialDays > 0)
+                                {
+                                    <div class="request-trial">
+
+                                        @package.FreeTrialDays
+
+                                        @T["Billing.DaysFreeTrial"]
+
+                                    </div>
+                                }
+
+
                                 @if (package.ShowDiscount &&
-                               package.OriginalPrice.HasValue &&
-                               package.OriginalPrice.Value > package.Price)
+                                     HasDiscount(package))
                                 {
                                     <div class="discount-offer-pro">
 
@@ -170,7 +282,6 @@
 
                                         </div>
 
-
                                         <div class="discount-saving-pro">
 
                                             <span>
@@ -178,8 +289,10 @@
                                             </span>
 
                                             <strong>
-                                                @GetSavingAmount(package).ToString("N0")
+
+                                                @FormatPrice(GetSavingAmount(package))
                                                 @package.Currency
+
                                             </strong>
 
                                         </div>
@@ -193,8 +306,8 @@
                             <div class="package-picker-features">
 
                                 @foreach (var feature in package.Features
-                               .Where(x => x.IsVisible)
-                               .OrderBy(x => x.SortOrder))
+                                    .Where(x => x.IsVisible)
+                                    .OrderBy(x => x.SortOrder))
                                 {
                                     <div class="package-picker-feature-item">
 
@@ -221,8 +334,10 @@
                                 else
                                 {
                                     <span>
+
                                         @T["CreateStore.Packages.Choose"]
                                         @package.Name
+
                                     </span>
                                 }
 
@@ -238,6 +353,8 @@
 
             @if (selectedPackage is not null)
             {
+                <!-- SELECTED PACKAGE -->
+
                 <div class="selected-package-pro">
 
                     <div class="selected-package-heading">
@@ -258,9 +375,8 @@
 
                         </div>
 
-
                         @if (selectedPackage.ShowBadge &&
-                       !string.IsNullOrWhiteSpace(selectedPackage.BadgeText))
+                             !string.IsNullOrWhiteSpace(selectedPackage.BadgeText))
                         {
                             <span class="selected-package-badge">
                                 @selectedPackage.BadgeText
@@ -273,8 +389,7 @@
                     <div class="selected-package-price">
 
                         @if (selectedPackage.ShowOriginalPrice &&
-                       selectedPackage.OriginalPrice.HasValue &&
-                       selectedPackage.OriginalPrice.Value > selectedPackage.Price)
+                             HasDiscount(selectedPackage))
                         {
                             <div class="selected-package-old-price">
 
@@ -283,8 +398,10 @@
                                 </span>
 
                                 <del>
-                                    @selectedPackage.OriginalPrice.Value.ToString("N0")
+
+                                    @FormatPrice(GetQuote(selectedPackage)!.OriginalPackagePrice!.Value)
                                     @selectedPackage.Currency
+
                                 </del>
 
                             </div>
@@ -294,32 +411,158 @@
                         <div class="selected-package-current-price">
 
                             <strong>
-                                @selectedPackage.Price.ToString("N0")
+                                @FormatPrice(GetSelectedPrice(selectedPackage))
                             </strong>
 
                             <span>
+
                                 @selectedPackage.Currency
+                                @PaymentPeriodLabel()
+
                             </span>
 
                         </div>
 
 
                         @if (selectedPackage.ShowDiscount &&
-                       selectedPackage.OriginalPrice.HasValue &&
-                       selectedPackage.OriginalPrice.Value > selectedPackage.Price)
+                             HasDiscount(selectedPackage))
                         {
                             <div class="selected-package-offer">
 
                                 <strong>
+
                                     @T["CreateStore.Save"]
                                     @GetDiscountPercentage(selectedPackage)%
+
                                 </strong>
 
                                 <span>
+
                                     @T["CreateStore.YouSaveAmount"]
-                                    @GetSavingAmount(selectedPackage).ToString("N0")
+                                    @FormatPrice(GetSavingAmount(selectedPackage))
                                     @selectedPackage.Currency
+
                                 </span>
+
+                            </div>
+                        }
+
+                    </div>
+
+
+                    <!-- PRICE SUMMARY -->
+
+                    <div class="request-price-summary">
+
+                        <div class="request-price-row">
+
+                            <span>
+                                @T["Services.Type"]
+                            </span>
+
+                            <strong>
+                                @ServiceLabel(selectedService)
+                            </strong>
+
+                        </div>
+
+                        <div class="request-price-row">
+
+                            <span>
+                                @T["PaymentMode.Label"]
+                            </span>
+
+                            <strong>
+                                @PaymentModeLabel(selectedPaymentMode)
+                            </strong>
+
+                        </div>
+
+                        @if (selectedPaymentMode != "OneTime")
+                        {
+                            <div class="request-price-row">
+
+                                <span>
+                                    @T["Billing.SetupFee"]
+                                </span>
+
+                                <strong>
+
+                                    @if (selectedPackage.ShowOriginalPrice && GetQuote(selectedPackage)?.OriginalSetupFee is decimal originalSetup)
+                                            {
+                                                <del>@FormatPrice(originalSetup) @selectedPackage.Currency</del>
+                                            }
+                                            @FormatPrice(GetSetupFee(selectedPackage))
+                                    @selectedPackage.Currency
+
+                                </strong>
+
+                            </div>
+
+                            <div class="request-price-row">
+
+                                <span>
+                                    @T["Billing.Commitment"]
+                                </span>
+
+                                <strong>
+                                    @GetCommitmentLabel(selectedPackage)
+                                </strong>
+
+                            </div>
+                        }
+
+
+                        <div class="request-price-row">
+
+                            <span>
+                                @T["Billing.FirstPaymentBeforeTrial"]
+                            </span>
+
+                            <strong>
+
+                                @if (selectedPackage.ShowOriginalPrice && GetQuote(selectedPackage)?.OriginalFirstPaymentAmount is decimal originalAmount)
+                                    {
+                                        <del>@FormatPrice(originalAmount) @selectedPackage.Currency</del>
+                                    }
+                                    @FormatPrice(GetFirstPayment(selectedPackage))
+                                @selectedPackage.Currency
+
+                            </strong>
+
+                        </div>
+
+
+                        @if (GetCommitmentMonths(selectedPackage) > 0)
+                        {
+                            <div class="request-price-row">
+
+                                <span>
+                                    @T["Billing.TotalCommitment"]
+                                </span>
+
+                                <strong>
+
+                                    @if (selectedPackage.ShowOriginalPrice && GetQuote(selectedPackage)?.OriginalTotalCommitmentAmount is decimal originalCommitmentAmount)
+                                    {
+                                        <del>@FormatPrice(originalCommitmentAmount) @selectedPackage.Currency</del>
+                                    }
+                                    @FormatPrice(GetCommitmentTotal(selectedPackage))
+                                    @selectedPackage.Currency
+
+                                </strong>
+
+                            </div>
+                        }
+
+                        @if (selectedPaymentMode != "OneTime" &&
+                             selectedPackage.FreeTrialDays > 0)
+                        {
+                            <div class="request-trial">
+
+                                @selectedPackage.FreeTrialDays
+
+                                @T["Billing.DaysFreeTrial"]
 
                             </div>
                         }
@@ -335,18 +578,15 @@
                                 @T["CreateStore.WhatsIncluded"]
                             </span>
 
-
                             <div class="selected-package-features">
 
                                 @foreach (var feature in selectedPackage.Features
-                               .Where(x => x.IsVisible)
-                               .OrderBy(x => x.SortOrder))
+                                    .Where(x => x.IsVisible)
+                                    .OrderBy(x => x.SortOrder))
                                 {
                                     <div>
 
-                                        <span>
-                                            ✓
-                                        </span>
+                                        <span>✓</span>
 
                                         <p>
                                             @feature.Text
@@ -364,10 +604,11 @@
             }
 
 
+            <!-- BUSINESS INFORMATION -->
+
             <h2>
                 @T["CreateStore.Business.Title"]
             </h2>
-
 
             <div class="pro-grid">
 
@@ -380,7 +621,9 @@
                     @if (IsEmpty(storeName))
                     {
                         <small class="field-error">
+
                             @T["CreateStore.Validation.StoreName"]
+
                         </small>
                     }
 
@@ -403,26 +646,155 @@
                 </div>
 
 
-                <div class="form-field">
+                <!-- WEBSHOP QUESTIONS -->
 
-                    <select @bind="productCount">
+                @if (selectedService == "Webshop")
+                {
+                    <div class="form-field">
 
-                        <option value="1-20 products">
-                            @T["CreateStore.Products.1To20"]
-                        </option>
+                        <select @bind="productCount">
 
-                        <option value="20-100 products">
-                            @T["CreateStore.Products.20To100"]
-                        </option>
+                            <option value="1-20 products">
+                                @T["CreateStore.Products.1To20"]
+                            </option>
 
-                        <option value="100+ products">
-                            @T["CreateStore.Products.100Plus"]
-                        </option>
+                            <option value="20-100 products">
+                                @T["CreateStore.Products.20To100"]
+                            </option>
 
-                    </select>
+                            <option value="100+ products">
+                                @T["CreateStore.Products.100Plus"]
+                            </option>
 
-                </div>
+                        </select>
 
+                    </div>
+                }
+
+
+                <!-- WEBSITE QUESTIONS -->
+
+                @if (selectedService == "Website")
+                {
+                    <div class="form-field">
+
+                        <select @bind="pageCount">
+
+                            <option value="1-3 pages">
+                                @T["CreateStore.Website.Pages1To3"]
+                            </option>
+
+                            <option value="4-10 pages">
+                                @T["CreateStore.Website.Pages4To10"]
+                            </option>
+
+                            <option value="10+ pages">
+                                @T["CreateStore.Website.Pages10Plus"]
+                            </option>
+
+                        </select>
+
+                    </div>
+                }
+
+
+                <!-- RESTAURANT QUESTIONS -->
+
+                @if (selectedService == "Restaurant")
+                {
+                    <div class="form-field">
+
+                        <select @bind="restaurantLocations">
+
+                            <option value="1 location">
+                                @T["CreateStore.Restaurant.Locations1"]
+                            </option>
+
+                            <option value="2-5 locations">
+                                @T["CreateStore.Restaurant.Locations2To5"]
+                            </option>
+
+                            <option value="5+ locations">
+                                @T["CreateStore.Restaurant.Locations5Plus"]
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <select @bind="menuItemCount">
+
+                            <option value="1-30 items">
+                                @T["CreateStore.Restaurant.Items1To30"]
+                            </option>
+
+                            <option value="31-100 items">
+                                @T["CreateStore.Restaurant.Items31To100"]
+                            </option>
+
+                            <option value="100+ items">
+                                @T["CreateStore.Restaurant.Items100Plus"]
+                            </option>
+
+                        </select>
+
+                    </div>
+                }
+
+
+                <!-- BOOKING QUESTIONS -->
+
+                @if (selectedService == "Booking")
+                {
+                    <div class="form-field">
+
+                        <select @bind="staffCount">
+
+                            <option value="1 staff member">
+                                @T["CreateStore.Booking.Staff1"]
+                            </option>
+
+                            <option value="2-5 staff members">
+                                @T["CreateStore.Booking.Staff2To5"]
+                            </option>
+
+                            <option value="6-10 staff members">
+                                @T["CreateStore.Booking.Staff6To10"]
+                            </option>
+
+                            <option value="10+ staff members">
+                                @T["CreateStore.Booking.Staff10Plus"]
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <select @bind="serviceCount">
+
+                            <option value="1-5 services">
+                                @T["CreateStore.Booking.Services1To5"]
+                            </option>
+
+                            <option value="6-20 services">
+                                @T["CreateStore.Booking.Services6To20"]
+                            </option>
+
+                            <option value="20+ services">
+                                @T["CreateStore.Booking.Services20Plus"]
+                            </option>
+
+                        </select>
+
+                    </div>
+                }
+
+
+                <!-- LANGUAGES -->
 
                 <div class="form-field">
 
@@ -444,6 +816,14 @@
                             @T["CreateStore.Language.ArabicSwedish"]
                         </option>
 
+                        <option value="Swedish + English">
+                            @T["CreateStore.Language.SwedishEnglish"]
+                        </option>
+
+                        <option value="Arabic + English">
+                            @T["CreateStore.Language.ArabicEnglish"]
+                        </option>
+
                         <option value="Arabic + Swedish + English">
                             @T["CreateStore.Language.All"]
                         </option>
@@ -455,10 +835,11 @@
             </div>
 
 
+            <!-- DESIGN -->
+
             <h2>
                 @T["CreateStore.Design.Title"]
             </h2>
-
 
             <div class="pro-grid">
 
@@ -498,15 +879,7 @@
                 <div class="form-field">
 
                     <input @bind="exampleSites"
-                           class="@GetErrorClass(exampleSites)"
                            placeholder="@T["CreateStore.Design.ExampleSites"]" />
-
-                    @if (IsEmpty(exampleSites))
-                    {
-                        <small class="field-error">
-                            @T["CreateStore.Validation.ExampleSites"]
-                        </small>
-                    }
 
                 </div>
 
@@ -538,87 +911,222 @@
             </div>
 
 
+            <!-- FEATURES -->
+
             <h2>
                 @T["CreateStore.Features.Title"]
             </h2>
 
-
             <div class="pro-grid">
 
-                <div class="form-field">
+                @if (selectedService != "Website")
+                {
+                    <div class="form-field">
 
-                    <select @bind="payment">
+                        <select @bind="payment">
 
-                        <option value="Yes online payment">
-                            @T["CreateStore.Features.PaymentYes"]
-                        </option>
+                            <option value="Yes online payment">
+                                @T["CreateStore.Features.PaymentYes"]
+                            </option>
 
-                        <option value="No online payment">
-                            @T["CreateStore.Features.PaymentNo"]
-                        </option>
+                            <option value="No online payment">
+                                @T["CreateStore.Features.PaymentNo"]
+                            </option>
 
-                    </select>
+                        </select>
 
-                </div>
-
-
-                <div class="form-field">
-
-                    <select @bind="shipping">
-
-                        <option value="Need shipping">
-                            @T["CreateStore.Features.ShippingYes"]
-                        </option>
-
-                        <option value="No shipping">
-                            @T["CreateStore.Features.ShippingNo"]
-                        </option>
-
-                    </select>
-
-                </div>
+                    </div>
+                }
 
 
-                <div class="form-field">
+                @if (selectedService == "Webshop")
+                {
+                    <div class="form-field">
 
-                    <select @bind="accounts">
+                        <select @bind="shipping">
 
-                        <option value="Need customer accounts">
-                            @T["CreateStore.Features.AccountsYes"]
-                        </option>
+                            <option value="Need shipping">
+                                @T["CreateStore.Features.ShippingYes"]
+                            </option>
 
-                        <option value="No accounts needed">
-                            @T["CreateStore.Features.AccountsNo"]
-                        </option>
+                            <option value="No shipping">
+                                @T["CreateStore.Features.ShippingNo"]
+                            </option>
 
-                    </select>
+                        </select>
 
-                </div>
+                    </div>
+
+                    <div class="form-field">
+
+                        <select @bind="accounts">
+
+                            <option value="Need customer accounts">
+                                @T["CreateStore.Features.AccountsYes"]
+                            </option>
+
+                            <option value="No accounts needed">
+                                @T["CreateStore.Features.AccountsNo"]
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <select @bind="discounts">
+
+                            <option value="Need discount codes">
+                                @T["CreateStore.Features.DiscountsYes"]
+                            </option>
+
+                            <option value="No discounts">
+                                @T["CreateStore.Features.DiscountsNo"]
+                            </option>
+
+                        </select>
+
+                    </div>
+                }
 
 
-                <div class="form-field">
+                @if (selectedService == "Website")
+                {
+                    <div class="form-field">
 
-                    <select @bind="discounts">
+                        <select @bind="contactForm">
 
-                        <option value="Need discount codes">
-                            @T["CreateStore.Features.DiscountsYes"]
-                        </option>
+                            <option value="Need contact form">
+                                @T["CreateStore.Website.ContactFormYes"]
+                            </option>
 
-                        <option value="No discounts">
-                            @T["CreateStore.Features.DiscountsNo"]
-                        </option>
+                            <option value="No contact form">
+                                @T["CreateStore.Website.ContactFormNo"]
+                            </option>
 
-                    </select>
+                        </select>
 
-                </div>
+                    </div>
+
+                    <div class="form-field">
+
+                        <select @bind="seo">
+
+                            <option value="Need SEO">
+                                @T["CreateStore.Website.SEOYes"]
+                            </option>
+
+                            <option value="No additional SEO">
+                                @T["CreateStore.Website.SEONo"]
+                            </option>
+
+                        </select>
+
+                    </div>
+                }
+
+
+                @if (selectedService == "Restaurant")
+                {
+                    <div class="form-field">
+
+                        <select @bind="onlineOrders">
+
+                            <option value="Need online orders">
+                                @T["CreateStore.Restaurant.OnlineOrdersYes"]
+                            </option>
+
+                            <option value="Digital menu only">
+                                @T["CreateStore.Restaurant.OnlineOrdersNo"]
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <select @bind="restaurantOrderType">
+
+                            <option value="Pickup">
+                                @T["CreateStore.Restaurant.Pickup"]
+                            </option>
+
+                            <option value="Delivery">
+                                @T["CreateStore.Restaurant.Delivery"]
+                            </option>
+
+                            <option value="Pickup and delivery">
+                                @T["CreateStore.Restaurant.Both"]
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <select @bind="qrMenu">
+
+                            <option value="Need QR menu">
+                                @T["CreateStore.Restaurant.QRMenuYes"]
+                            </option>
+
+                            <option value="No QR menu">
+                                @T["CreateStore.Restaurant.QRMenuNo"]
+                            </option>
+
+                        </select>
+
+                    </div>
+                }
+
+
+                @if (selectedService == "Booking")
+                {
+                    <div class="form-field">
+
+                        <select @bind="bookingConfirmation">
+
+                            <option value="Automatic confirmation">
+                                @T["CreateStore.Booking.ConfirmationAuto"]
+                            </option>
+
+                            <option value="Manual confirmation">
+                                @T["CreateStore.Booking.ConfirmationManual"]
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <select @bind="bookingReminders">
+
+                            <option value="Need reminders">
+                                @T["CreateStore.Booking.RemindersYes"]
+                            </option>
+
+                            <option value="No reminders">
+                                @T["CreateStore.Booking.RemindersNo"]
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                }
 
             </div>
 
 
+            <!-- PROJECT PLAN -->
+
             <h2>
                 @T["CreateStore.Plan.Title"]
             </h2>
-
 
             <div class="pro-grid">
 
@@ -661,46 +1169,34 @@
                 <div class="form-field">
 
                     <input @bind="domain"
-                           class="@GetErrorClass(domain)"
                            placeholder="@T["CreateStore.Plan.Domain"]" />
-
-                    @if (IsEmpty(domain))
-                    {
-                        <small class="field-error">
-                            @T["CreateStore.Validation.Domain"]
-                        </small>
-                    }
 
                 </div>
 
             </div>
 
 
+            <!-- NOTES -->
+
             <h2>
                 @T["CreateStore.Notes.Title"]
             </h2>
 
-
             <div class="form-field full-form-field">
 
                 <textarea @bind="notes"
-                          class="@GetErrorClass(notes)"
                           placeholder="@T["CreateStore.Notes.Placeholder"]">
-                    </textarea>
-
-                @if (IsEmpty(notes))
-                {
-                    <small class="field-error">
-                        @T["CreateStore.Validation.Notes"]
-                    </small>
-                }
+                </textarea>
 
             </div>
 
 
-            <button class="submit-btn-pro"
+            <!-- SUBMIT -->
+
+            <button type="button"
+                    class="submit-btn-pro"
                     @onclick="SubmitRequest"
-                    disabled="@isLoading">
+                    disabled="@(isLoading || selectedPackage is null)">
 
                 @if (isLoading)
                 {
@@ -709,8 +1205,10 @@
                 else
                 {
                     <span>
+
                         @T["CreateStore.Submit.Button"]
                         @packageName
+
                     </span>
                 }
 
@@ -719,8 +1217,10 @@
 
             @if (!string.IsNullOrWhiteSpace(message))
             {
-                <p class="success-msg">
+                <p class="@(submitSucceeded ? "success-msg" : "field-error")">
+
                     @message
+
                 </p>
             }
 
@@ -730,69 +1230,284 @@
 </div>
 
 
+<style>
+
+    .request-service-selector,
+    .request-payment-selector {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 20px 0;
+    }
+
+    .request-option {
+        padding: 12px 20px;
+        border: 1px solid rgba(100, 116, 139, .35);
+        border-radius: 12px;
+        background: transparent;
+        color: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .request-option:hover {
+        border-color: #2563eb;
+        color: #2563eb;
+    }
+
+    .request-option.active {
+        background: #2563eb;
+        color: white;
+        border-color: #2563eb;
+    }
+
+    .request-option:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    .request-price-summary {
+        margin: 20px 0;
+        padding: 16px;
+        border: 1px solid rgba(100, 116, 139, .2);
+        border-radius: 12px;
+    }
+
+    .request-price-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(100, 116, 139, .15);
+        font-size: 14px;
+    }
+
+    .request-price-row:last-child {
+        border-bottom: none;
+    }
+
+    .request-price-row strong {
+        text-align: end;
+    }
+
+    .request-trial {
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 8px;
+        color: #16a34a;
+        background: rgba(22, 163, 74, .10);
+        font-weight: 600;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 768px) {
+
+        .request-option {
+            flex: 1 1 42%;
+            padding: 12px 8px;
+            font-size: 13px;
+        }
+
+        .request-price-summary {
+            padding: 12px;
+        }
+
+        .request-price-row {
+            font-size: 13px;
+        }
+    }
+
+</style>
+
+
 @code {
+
+    // =========================================================
+    // SERVICES AND PAYMENT MODES
+    // =========================================================
+
+    private static readonly string[] ServiceTypes =
+    {
+        "Website",
+        "Restaurant",
+        "Booking",
+        "Webshop"
+    };
+
+    private string selectedService = "Webshop";
+
+    private string selectedPaymentMode = "OneTime";
+
+
+    // =========================================================
+    // PACKAGE STATE
+    // =========================================================
 
     private List<PricingPackageVm> packages = new();
 
     private PricingPackageVm? selectedPackage;
 
-    private int selectedPackageId;
-
     private bool packagesLoading = true;
-
-
-    private string storeName = "";
-
-    private string businessType = "";
-
-    private string productCount =
-        "1-20 products";
-
-    private string languages =
-        "Swedish";
-
-    private string hasLogo =
-        "I have logo";
-
-    private string brandColors = "";
-
-    private string exampleSites = "";
-
-    private string designStyle =
-        "Modern";
-
-    private string payment =
-        "Yes online payment";
-
-    private string shipping =
-        "Need shipping";
-
-    private string accounts =
-        "Need customer accounts";
-
-    private string discounts =
-        "Need discount codes";
-
-    private string launchDate = "";
-
-    private string packageName = "";
-
-    private string domain = "";
-
-    private string notes = "";
-
-    private string message = "";
 
     private bool isLoading;
 
     private bool triedSubmit;
 
+    private bool submitSucceeded;
+
+    private string message = "";
+
+    private string packageName = "";
+
+
+    // =========================================================
+    // COMMON BUSINESS INFORMATION
+    // =========================================================
+
+    private string storeName = "";
+
+    private string businessType = "";
+
+    private string languages = "Swedish";
+
+    private string hasLogo = "I have logo";
+
+    private string brandColors = "";
+
+    private string exampleSites = "";
+
+    private string designStyle = "Modern";
+
+    private string launchDate = "";
+
+    private string domain = "";
+
+    private string notes = "";
+
+
+    // =========================================================
+    // WEBSHOP INFORMATION
+    // =========================================================
+
+    private string productCount = "1-20 products";
+
+    private string payment = "No online payment";
+
+    private string shipping = "Need shipping";
+
+    private string accounts = "No accounts needed";
+
+    private string discounts = "No discounts";
+
+
+    // =========================================================
+    // WEBSITE INFORMATION
+    // =========================================================
+
+    private string pageCount = "1-3 pages";
+
+    private string contactForm = "Need contact form";
+
+    private string seo = "Need SEO";
+
+
+    // =========================================================
+    // RESTAURANT INFORMATION
+    // =========================================================
+
+    private string restaurantLocations = "1 location";
+
+    private string menuItemCount = "1-30 items";
+
+    private string onlineOrders = "Need online orders";
+
+    private string restaurantOrderType = "Pickup";
+
+    private string qrMenu = "Need QR menu";
+
+
+    // =========================================================
+    // BOOKING INFORMATION
+    // =========================================================
+
+    private string staffCount = "1 staff member";
+
+    private string serviceCount = "1-5 services";
+
+    private string bookingConfirmation = "Automatic confirmation";
+
+    private string bookingReminders = "Need reminders";
+
+
+    // =========================================================
+    // FILTERED PACKAGES
+    // =========================================================
+
+    private List<PricingPackageVm> ServicePackages =>
+        packages
+            .Where(x => x.ServiceType == selectedService)
+            .OrderBy(x => x.SortOrder)
+            .ToList();
+
+
+    private List<PricingPackageVm> DisplayedPackages =>
+        ServicePackages
+            .Where(x => SupportsPaymentMode(
+                x,
+                selectedPaymentMode))
+            .OrderBy(x => x.SortOrder)
+            .ToList();
+
+
+    private List<string> AvailablePaymentModes
+    {
+        get
+        {
+            var result = new List<string>();
+
+            if (ServicePackages.Any(x =>
+                SupportsPaymentMode(x, "Monthly")))
+            {
+                result.Add("Monthly");
+            }
+
+            if (ServicePackages.Any(x =>
+                SupportsPaymentMode(x, "NoSetup")))
+            {
+                result.Add("NoSetup");
+            }
+
+            if (ServicePackages.Any(x =>
+                SupportsPaymentMode(x, "Annual")))
+            {
+                result.Add("Annual");
+            }
+
+            if (ServicePackages.Any(x =>
+                SupportsPaymentMode(x, "OneTime")))
+            {
+                result.Add("OneTime");
+            }
+
+            return result;
+        }
+    }
+
 
     private string PackagePriceText =>
         selectedPackage is null
             ? ""
-            : $"{selectedPackage.Price:N0} {selectedPackage.Currency}";
+            : $"{FormatPrice(GetSelectedPrice(selectedPackage))} " +
+              $"{selectedPackage.Currency} {PaymentPeriodLabel()}";
 
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
 
     protected override async Task OnInitializedAsync()
     {
@@ -810,30 +1525,40 @@
                 await Http.GetFromJsonAsync<List<PricingPackageVm>>(
                     $"https://localhost:7066/api/Pricing?lang={T.CurrentLanguage}");
 
-            packages =
-                result?
-                    .OrderBy(x => x.SortOrder)
-                    .ToList()
-                ?? new();
+            packages = result?
+                .OrderBy(x => x.SortOrder)
+                .ToList() ?? new();
 
 
             if (!packages.Any())
                 return;
 
 
-            var uri =
-                Nav.ToAbsoluteUri(
-                    Nav.Uri);
+            var uri = Nav.ToAbsoluteUri(Nav.Uri);
+
+            var query = QueryHelpers.ParseQuery(uri.Query);
+
+            PricingPackageVm? packageFromUrl = null;
 
 
-            var query =
-                QueryHelpers.ParseQuery(
-                    uri.Query);
+            // Read requested service.
+
+            if (query.TryGetValue(
+                    "serviceType",
+                    out var serviceValue))
+            {
+                var requestedService = serviceValue.ToString();
+
+                selectedService = ServiceTypes
+                    .FirstOrDefault(x =>
+                        x.Equals(
+                            requestedService,
+                            StringComparison.OrdinalIgnoreCase))
+                    ?? "Webshop";
+            }
 
 
-            PricingPackageVm? packageFromUrl =
-                null;
-
+            // Read requested package.
 
             if (query.TryGetValue(
                     "packageId",
@@ -842,523 +1567,329 @@
                     packageIdValue.ToString(),
                     out var requestedPackageId))
             {
-                packageFromUrl =
-                    packages.FirstOrDefault(
-                        x => x.Id == requestedPackageId);
+                packageFromUrl = packages.FirstOrDefault(
+                    x => x.Id == requestedPackageId);
             }
 
+
+            // Support old package links.
 
             if (packageFromUrl is null &&
                 query.TryGetValue(
                     "package",
                     out var oldPackageValue))
             {
-                var requestedPackage =
-                    oldPackageValue.ToString();
+                var requestedPackage = oldPackageValue.ToString();
 
-                packageFromUrl =
-                    packages.FirstOrDefault(
-                        x =>
-                            x.Name.Equals(
-                                requestedPackage,
-                                StringComparison.OrdinalIgnoreCase));
+                packageFromUrl = ServicePackages
+                    .FirstOrDefault(x =>
+                        x.Name.Equals(
+                            requestedPackage,
+                            StringComparison.OrdinalIgnoreCase));
             }
 
 
-            selectedPackage =
-                packageFromUrl
-                ?? packages.FirstOrDefault(x => x.IsFeatured)
-                ?? packages.First();
+            // The actual package determines the service.
+
+            if (packageFromUrl is not null &&
+                ServiceTypes.Contains(packageFromUrl.ServiceType))
+            {
+                selectedService = packageFromUrl.ServiceType;
+            }
 
 
-            selectedPackageId =
-                selectedPackage.Id;
+            // Read payment option.
+
+            var requestedMode = "";
+
+            if (query.TryGetValue(
+                    "paymentMode",
+                    out var paymentValue))
+            {
+                requestedMode = paymentValue.ToString();
+            }
 
 
-            ApplySelectedPackage();
+            if (packageFromUrl is not null)
+            {
+                selectedPaymentMode =
+                    SupportsPaymentMode(packageFromUrl, requestedMode)
+                        ? requestedMode
+                        : GetDefaultPaymentMode(packageFromUrl);
+
+                if (SupportsPaymentMode(
+                        packageFromUrl,
+                        selectedPaymentMode))
+                {
+                    selectedPackage = packageFromUrl;
+
+                    ApplySelectedPackage();
+
+                    return;
+                }
+            }
+
+
+            selectedPaymentMode =
+                AvailablePaymentModes.Contains(requestedMode)
+                    ? requestedMode
+                    : AvailablePaymentModes.FirstOrDefault()
+                      ?? "OneTime";
+
+
+            SelectDefaultPackage();
         }
         catch
         {
-            packages =
-                new();
+            packages = new();
 
-            message =
-                T["CreateStore.Error.LoadPackages"];
+            message = T["CreateStore.Error.LoadPackages"];
         }
         finally
         {
-            packagesLoading =
-                false;
+            packagesLoading = false;
         }
     }
 
 
-    private void SelectPackage(
+    // =========================================================
+    // SERVICE SELECTION
+    // =========================================================
+
+    private void SelectService(string service)
+    {
+        if (isLoading ||
+            !ServiceTypes.Contains(service))
+        {
+            return;
+        }
+
+        selectedService = service;
+
+        selectedPaymentMode =
+            AvailablePaymentModes.FirstOrDefault()
+            ?? "OneTime";
+
+        message = "";
+
+        submitSucceeded = false;
+
+        SelectDefaultPackage();
+    }
+
+
+    // =========================================================
+    // PAYMENT SELECTION
+    // =========================================================
+
+    private void SelectPaymentMode(string mode)
+    {
+        if (isLoading ||
+            !AvailablePaymentModes.Contains(mode))
+        {
+            return;
+        }
+
+        selectedPaymentMode = mode;
+
+        message = "";
+
+        submitSucceeded = false;
+
+
+        if (selectedPackage is null ||
+            !SupportsPaymentMode(selectedPackage, mode))
+        {
+            SelectDefaultPackage();
+        }
+    }
+
+
+    private static bool SupportsPaymentMode(PricingPackageVm package, string mode)
+        => package.PaymentOptions.Any(x => x.PaymentMode == mode);
+
+    private PaymentQuoteVm? GetQuote(PricingPackageVm package)
+        => package.PaymentOptions.FirstOrDefault(x => x.PaymentMode == selectedPaymentMode);
+
+
+    private static string GetDefaultPaymentMode(
         PricingPackageVm package)
     {
-        selectedPackage =
-            package;
+        var modes = new[]
+        {
+            "Monthly",
+            "NoSetup",
+            "Annual",
+            "OneTime"
+        };
 
-        selectedPackageId =
-            package.Id;
+        return modes.FirstOrDefault(
+            mode => SupportsPaymentMode(package, mode))
+            ?? "OneTime";
+    }
+
+
+    // =========================================================
+    // PACKAGE SELECTION
+    // =========================================================
+
+    private void SelectDefaultPackage()
+    {
+        selectedPackage =
+            DisplayedPackages.FirstOrDefault(x => x.IsFeatured)
+            ?? DisplayedPackages.FirstOrDefault();
+
+        ApplySelectedPackage();
+    }
+
+
+    private void SelectPackage(PricingPackageVm package)
+    {
+        if (isLoading)
+            return;
+
+        if (package.ServiceType != selectedService ||
+            !SupportsPaymentMode(package, selectedPaymentMode))
+        {
+            return;
+        }
+
+        selectedPackage = package;
 
         ApplySelectedPackage();
 
-        message =
-            "";
+        message = "";
+
+        submitSucceeded = false;
     }
 
 
     private void ApplySelectedPackage()
     {
+        packageName = selectedPackage?.Name ?? "";
+
         if (selectedPackage is null)
             return;
 
-
-        packageName =
-            selectedPackage.Name;
-
-
-        ApplyKnownPackageDefaults(
-            selectedPackage);
+        ApplyKnownPackageDefaults(selectedPackage);
     }
 
 
     private void ApplyKnownPackageDefaults(
         PricingPackageVm package)
     {
+        if (package.ServiceType != "Webshop")
+            return;
+
+        // Preserve the original webshop package defaults.
+
         switch (package.Id)
         {
             case 1:
 
-                productCount =
-                    "1-20 products";
-
-                payment =
-                    "No online payment";
-
-                accounts =
-                    "No accounts needed";
-
-                discounts =
-                    "No discounts";
-
-                designStyle =
-                    "Modern";
+                productCount = "1-20 products";
+                payment = "No online payment";
+                accounts = "No accounts needed";
+                discounts = "No discounts";
+                designStyle = "Modern";
 
                 break;
-
 
             case 2:
 
-                productCount =
-                    "20-100 products";
-
-                payment =
-                    "Yes online payment";
-
-                accounts =
-                    "Need customer accounts";
-
-                discounts =
-                    "Need discount codes";
-
-                designStyle =
-                    "Modern";
+                productCount = "20-100 products";
+                payment = "Yes online payment";
+                accounts = "Need customer accounts";
+                discounts = "Need discount codes";
+                designStyle = "Modern";
 
                 break;
-
 
             case 3:
 
-                productCount =
-                    "100+ products";
-
-                payment =
-                    "Yes online payment";
-
-                accounts =
-                    "Need customer accounts";
-
-                discounts =
-                    "Need discount codes";
-
-                designStyle =
-                    "Luxury";
+                productCount = "100+ products";
+                payment = "Yes online payment";
+                accounts = "Need customer accounts";
+                discounts = "Need discount codes";
+                designStyle = "Luxury";
 
                 break;
         }
     }
 
 
-    private bool IsEmpty(
-        string value)
-    {
-        return
-            triedSubmit &&
-            string.IsNullOrWhiteSpace(
-                value);
-    }
+    // =========================================================
+    // PRICE CALCULATIONS
+    // =========================================================
+
+    private decimal GetSelectedPrice(PricingPackageVm package)
+        => GetQuote(package)?.PackagePrice ?? 0m;
 
 
-    private string GetErrorClass(
-        string value)
-    {
-        return
-            IsEmpty(value)
-                ? "input-error"
-                : "";
-    }
+    private decimal GetSetupFee(PricingPackageVm package)
+        => GetQuote(package)?.SetupFee ?? 0m;
 
 
-    private int GetDiscountPercentage(
+    private int GetCommitmentMonths(PricingPackageVm package)
+        => GetQuote(package)?.CommitmentMonths ?? 0;
+
+
+    private decimal GetFirstPayment(PricingPackageVm package)
+        => GetQuote(package)?.FirstPaymentAmount ?? 0m;
+
+
+    private decimal GetCommitmentTotal(PricingPackageVm package)
+        => GetQuote(package)?.TotalCommitmentAmount ?? GetFirstPayment(package);
+
+
+    private string GetCommitmentLabel(
         PricingPackageVm package)
     {
-        if (!package.OriginalPrice.HasValue ||
-            package.OriginalPrice.Value <= 0 ||
-            package.Price >=
-            package.OriginalPrice.Value)
+        var months = GetCommitmentMonths(package);
+
+        if (months <= 0)
         {
-            return 0;
+            return T["Billing.NoCommitment"];
         }
 
-
-        var discount =
-            ((package.OriginalPrice.Value -
-              package.Price)
-             /
-             package.OriginalPrice.Value)
-            * 100;
-
-
-        return
-            (int)Math.Round(
-                discount);
+        return $"{months} {T["Billing.Months"]}";
     }
 
 
-    private decimal GetSavingAmount(
-        PricingPackageVm package)
+    private bool HasDiscount(PricingPackageVm package)
+        => GetSavingAmount(package) > 0m;
+
+
+    private int GetDiscountPercentage(PricingPackageVm package)
+        => GetQuote(package)?.DiscountPercentage ?? 0;
+
+
+    private decimal GetSavingAmount(PricingPackageVm package)
+        => GetQuote(package)?.PackageDiscountAmount ?? 0m;
+
+
+    private static string FormatPrice(decimal value)
     {
-        if (!package.OriginalPrice.HasValue ||
-            package.OriginalPrice.Value <=
-            package.Price)
-        {
-            return 0;
-        }
-
-
-        return
-            package.OriginalPrice.Value -
-            package.Price;
+        return value.ToString("0.##");
     }
 
 
-    private async Task SubmitRequest()
+    // =========================================================
+    // FORM VALIDATION
+    // =========================================================
+
+    private bool IsEmpty(string value)
     {
-        triedSubmit =
-            true;
-
-        message =
-            "";
-
-
-        if (selectedPackage is null)
-        {
-            message =
-                T["CreateStore.Error.SelectPackage"];
-
-            return;
-        }
-
-
-        if (!ValidateForm())
-        {
-            message =
-                T["CreateStore.Error.Required"];
-
-            return;
-        }
-
-
-        isLoading =
-            true;
-
-
-        var token =
-            await JS.InvokeAsync<string>(
-                "localStorage.getItem",
-                "authToken");
-
-
-        if (string.IsNullOrWhiteSpace(
-                token))
-        {
-            isLoading =
-                false;
-
-            message =
-                T["CreateStore.Error.Login"];
-
-            return;
-        }
-
-
-        using var req =
-            new HttpRequestMessage(
-                HttpMethod.Post,
-                "https://localhost:7066/api/StoreRequests");
-
-
-        req.Headers.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue(
-                "Bearer",
-                token);
-
-
-        req.Content =
-            JsonContent.Create(new
-            {
-                storeName,
-
-                businessType,
-
-                // أهم تعديل:
-                // الـ API يبحث الآن عن الباقة بهذا الـ Id.
-                packageId =
-                    selectedPackage.Id,
-
-                // نخلي الاسم أيضًا لدعم الكود القديم
-                // وللعرض داخل Answers.
-                packageName =
-                    selectedPackage.Name,
-
-                notes,
-
-                answers = new[]
-                {
-                    new
-                    {
-                        question =
-                            "Package",
-
-                        answer =
-                            selectedPackage.Name
-                    },
-
-                    new
-                    {
-                        question =
-                            "Package Id",
-
-                        answer =
-                            selectedPackage.Id.ToString()
-                    },
-
-                    new
-                    {
-                        question =
-                            "Package Price",
-
-                        answer =
-                            $"{selectedPackage.Price:N0} {selectedPackage.Currency}"
-                    },
-
-                    new
-                    {
-                        question =
-                            "Original Package Price",
-
-                        answer =
-                            selectedPackage.OriginalPrice.HasValue
-                                ? $"{selectedPackage.OriginalPrice.Value:N0} {selectedPackage.Currency}"
-                                : "No original price"
-                    },
-
-                    new
-                    {
-                        question =
-                            "Discount",
-
-                        answer =
-                            GetDiscountPercentage(
-                                selectedPackage) > 0
-                                ? $"{GetDiscountPercentage(selectedPackage)}%"
-                                : "No discount"
-                    },
-
-                    new
-                    {
-                        question =
-                            "Product Count",
-
-                        answer =
-                            productCount
-                    },
-
-                    new
-                    {
-                        question =
-                            "Languages",
-
-                        answer =
-                            languages
-                    },
-
-                    new
-                    {
-                        question =
-                            "Logo",
-
-                        answer =
-                            hasLogo
-                    },
-
-                    new
-                    {
-                        question =
-                            "Colors",
-
-                        answer =
-                            brandColors
-                    },
-
-                    new
-                    {
-                        question =
-                            "Example Sites",
-
-                        answer =
-                            exampleSites
-                    },
-
-                    new
-                    {
-                        question =
-                            "Design Style",
-
-                        answer =
-                            designStyle
-                    },
-
-                    new
-                    {
-                        question =
-                            "Payment",
-
-                        answer =
-                            payment
-                    },
-
-                    new
-                    {
-                        question =
-                            "Shipping",
-
-                        answer =
-                            shipping
-                    },
-
-                    new
-                    {
-                        question =
-                            "Accounts",
-
-                        answer =
-                            accounts
-                    },
-
-                    new
-                    {
-                        question =
-                            "Discount Codes",
-
-                        answer =
-                            discounts
-                    },
-
-                    new
-                    {
-                        question =
-                            "Budget",
-
-                        answer =
-                            $"{selectedPackage.Price:N0} {selectedPackage.Currency}"
-                    },
-
-                    new
-                    {
-                        question =
-                            "Launch Date",
-
-                        answer =
-                            launchDate
-                    },
-
-                    new
-                    {
-                        question =
-                            "Domain",
-
-                        answer =
-                            domain
-                    },
-
-                    new
-                    {
-                        question =
-                            "Website Language",
-
-                        answer =
-                            T.CurrentLanguage
-                    }
-                    }
-            });
-
-
-        try
-        {
-            var response =
-                await Http.SendAsync(
-                    req);
-
-
-            if (response.IsSuccessStatusCode)
-            {
-                message =
-                    T["CreateStore.Success"];
-
-                ResetForm();
-            }
-            else if (response.StatusCode ==
-                     System.Net.HttpStatusCode.Unauthorized)
-            {
-                message =
-                    T["CreateStore.Error.SessionExpired"];
-            }
-            else
-            {
-                var errorText =
-                    await response.Content
-                        .ReadAsStringAsync();
-
-
-                message =
-                    $"{T["CreateStore.Error.Submit"]} " +
-                    $"{(int)response.StatusCode}: " +
-                    $"{errorText}";
-            }
-        }
-        catch
-        {
-            message =
-                T["CreateStore.Error.Server"];
-        }
-        finally
-        {
-            isLoading =
-                false;
-        }
+        return triedSubmit &&
+               string.IsNullOrWhiteSpace(value);
+    }
+
+
+    private string GetErrorClass(string value)
+    {
+        return IsEmpty(value)
+            ? "input-error"
+            : "";
     }
 
 
@@ -1368,51 +1899,430 @@
             !string.IsNullOrWhiteSpace(storeName) &&
             !string.IsNullOrWhiteSpace(businessType) &&
             !string.IsNullOrWhiteSpace(brandColors) &&
-            !string.IsNullOrWhiteSpace(exampleSites) &&
-            !string.IsNullOrWhiteSpace(launchDate) &&
-            !string.IsNullOrWhiteSpace(domain) &&
-            !string.IsNullOrWhiteSpace(notes);
+            !string.IsNullOrWhiteSpace(launchDate);
     }
 
 
-    private void ResetForm()
+    // =========================================================
+    // BUILD QUESTION ANSWERS
+    // =========================================================
+
+    private List<QuestionAnswerVm> BuildAnswers(
+        PricingPackageVm package)
     {
-        triedSubmit =
-            false;
+        var answers = new List<QuestionAnswerVm>();
 
-        storeName =
-            "";
-
-        businessType =
-            "";
-
-        brandColors =
-            "";
-
-        exampleSites =
-            "";
-
-        launchDate =
-            "";
-
-        domain =
-            "";
-
-        notes =
-            "";
-
-
-        if (selectedPackage is not null)
+        void Add(string question, string answer)
         {
-            ApplyKnownPackageDefaults(
-                selectedPackage);
+            answers.Add(new QuestionAnswerVm
+            {
+                Question = question,
+                Answer = answer
+            });
+        }
+
+
+        // Package information.
+
+        Add("Service Type", package.ServiceType);
+
+        Add("Package", package.Name);
+
+        Add("Package Id", package.Id.ToString());
+
+        Add("Payment Mode", selectedPaymentMode);
+
+        Add("Package Price",
+            $"{FormatPrice(GetSelectedPrice(package))} {package.Currency}");
+
+        Add("Setup Fee",
+            $"{FormatPrice(GetSetupFee(package))} {package.Currency}");
+
+        Add("Commitment Months",
+            GetCommitmentMonths(package).ToString());
+
+        Add("Free Trial Days",
+            selectedPaymentMode == "OneTime"
+                ? "0"
+                : package.FreeTrialDays.ToString());
+
+        Add("First Payment",
+            $"{FormatPrice(GetFirstPayment(package))} {package.Currency}");
+
+        Add("Budget",
+            $"{FormatPrice(GetSelectedPrice(package))} {package.Currency}");
+
+
+        if (GetQuote(package)?.OriginalPackagePrice is decimal originalPrice)
+        {
+            Add("Original Package Price", $"{FormatPrice(originalPrice)} {package.Currency}");
+            Add("Discount", $"{GetDiscountPercentage(package)}%");
+        }
+
+
+        // Common information.
+
+        Add("Languages", languages);
+
+        Add("Logo", hasLogo);
+
+        Add("Colors", brandColors);
+
+        Add("Example Sites", exampleSites);
+
+        Add("Design Style", designStyle);
+
+        Add("Launch Date", launchDate);
+
+        Add("Domain", domain);
+
+        Add("Website Language", T.CurrentLanguage);
+
+
+        // Service-specific information.
+
+        switch (package.ServiceType)
+        {
+            case "Webshop":
+
+                Add("Product Count", productCount);
+                Add("Payment", payment);
+                Add("Shipping", shipping);
+                Add("Accounts", accounts);
+                Add("Discount Codes", discounts);
+
+                break;
+
+
+            case "Website":
+
+                Add("Page Count", pageCount);
+                Add("Contact Form", contactForm);
+                Add("SEO", seo);
+
+                break;
+
+
+            case "Restaurant":
+
+                Add("Restaurant Locations", restaurantLocations);
+                Add("Menu Item Count", menuItemCount);
+                Add("Online Orders", onlineOrders);
+
+                if (onlineOrders == "Need online orders")
+                {
+                    Add("Order Type", restaurantOrderType);
+                    Add("Payment", payment);
+                }
+
+                Add("QR Menu", qrMenu);
+
+                break;
+
+
+            case "Booking":
+
+                Add("Staff Count", staffCount);
+                Add("Service Count", serviceCount);
+                Add("Booking Confirmation", bookingConfirmation);
+                Add("Booking Reminders", bookingReminders);
+                Add("Payment", payment);
+
+                break;
+        }
+
+        return answers;
+    }
+
+
+    // =========================================================
+    // SUBMIT REQUEST
+    // =========================================================
+
+    private async Task SubmitRequest()
+    {
+        if (isLoading)
+            return;
+
+        triedSubmit = true;
+
+        submitSucceeded = false;
+
+        message = "";
+
+
+        var package = selectedPackage;
+
+        if (package is null)
+        {
+            message = T["CreateStore.Error.SelectPackage"];
+
+            return;
+        }
+
+
+        if (package.ServiceType != selectedService ||
+            !SupportsPaymentMode(package, selectedPaymentMode))
+        {
+            message = T["CreateStore.Error.PaymentMode"];
+
+            return;
+        }
+
+
+        if (!ValidateForm())
+        {
+            message = T["CreateStore.Error.Required"];
+
+            return;
+        }
+
+
+        isLoading = true;
+
+        try
+        {
+            var token =
+                await JS.InvokeAsync<string>(
+                    "localStorage.getItem",
+                    "authToken");
+
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                message = T["CreateStore.Error.Login"];
+
+                return;
+            }
+
+
+            var latestPackages = await Http.GetFromJsonAsync<List<PricingPackageVm>>(
+                $"https://localhost:7066/api/Pricing?lang={T.CurrentLanguage}") ?? new();
+            var latest = latestPackages.FirstOrDefault(x => x.Id == package.Id && x.ServiceType == selectedService);
+            var previousQuote = GetQuote(package);
+            var latestQuote = latest is null ? null : GetQuote(latest);
+            if (latestQuote is null || previousQuote is null ||
+                System.Text.Json.JsonSerializer.Serialize(previousQuote) != System.Text.Json.JsonSerializer.Serialize(latestQuote))
+            {
+                packages = latestPackages;
+                selectedPackage = latestQuote is null ? null : latest;
+                packageName = selectedPackage?.Name ?? "";
+                message = T["CreateStore.Error.PaymentMode"];
+                return;
+            }
+
+            using var req = new HttpRequestMessage(
+                HttpMethod.Post,
+                "https://localhost:7066/api/StoreRequests");
+
+
+            req.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue(
+                    "Bearer",
+                    token);
+
+
+            req.Content = JsonContent.Create(new
+            {
+                storeName,
+
+                businessType,
+
+                packageId = package.Id,
+
+                packageName = package.Name,
+
+                serviceType = package.ServiceType,
+
+                paymentMode = selectedPaymentMode,
+
+                notes,
+
+                answers = BuildAnswers(package)
+            });
+
+
+            using var response = await Http.SendAsync(req);
+
+
+            if (response.IsSuccessStatusCode)
+            {
+                submitSucceeded = true;
+
+                message = T["CreateStore.Success"];
+
+                ResetForm();
+            }
+            else if (response.StatusCode ==
+                     System.Net.HttpStatusCode.Unauthorized)
+            {
+                message = T["CreateStore.Error.SessionExpired"];
+            }
+            else
+            {
+                var errorText =
+                    await response.Content.ReadAsStringAsync();
+
+                message =
+                    $"{T["CreateStore.Error.Submit"]} " +
+                    $"{(int)response.StatusCode}: " +
+                    errorText;
+            }
+        }
+        catch
+        {
+            message = T["CreateStore.Error.Server"];
+        }
+        finally
+        {
+            isLoading = false;
         }
     }
 
 
+    // =========================================================
+    // RESET FORM
+    // =========================================================
+
+    private void ResetForm()
+    {
+        triedSubmit = false;
+
+        storeName = "";
+
+        businessType = "";
+
+        brandColors = "";
+
+        exampleSites = "";
+
+        launchDate = "";
+
+        domain = "";
+
+        notes = "";
+
+        languages = "Swedish";
+
+        hasLogo = "I have logo";
+
+        designStyle = "Modern";
+
+        productCount = "1-20 products";
+
+        payment = "No online payment";
+
+        shipping = "Need shipping";
+
+        accounts = "No accounts needed";
+
+        discounts = "No discounts";
+
+        pageCount = "1-3 pages";
+
+        contactForm = "Need contact form";
+
+        seo = "Need SEO";
+
+        restaurantLocations = "1 location";
+
+        menuItemCount = "1-30 items";
+
+        onlineOrders = "Need online orders";
+
+        restaurantOrderType = "Pickup";
+
+        qrMenu = "Need QR menu";
+
+        staffCount = "1 staff member";
+
+        serviceCount = "1-5 services";
+
+        bookingConfirmation = "Automatic confirmation";
+
+        bookingReminders = "Need reminders";
+
+
+        if (selectedPackage is not null)
+        {
+            ApplyKnownPackageDefaults(selectedPackage);
+        }
+    }
+
+
+    // =========================================================
+    // TRANSLATION
+    // =========================================================
+
+
+
+    private string ServiceLabel(string service)
+    {
+        return service switch
+        {
+            "Website" =>
+                T["Services.Website"],
+
+            "Restaurant" =>
+                T["Services.Restaurant"],
+
+            "Booking" =>
+                T["Services.Booking"],
+
+            "Webshop" =>
+                T["Services.Webshop"],
+
+            _ => service
+        };
+    }
+
+
+    private string PaymentModeLabel(string mode)
+    {
+        return mode switch
+        {
+            "Monthly" =>
+                T["PaymentMode.Monthly"],
+
+            "NoSetup" =>
+                T["PaymentMode.NoSetup"],
+
+            "Annual" =>
+                T["PaymentMode.Annual"],
+
+            "OneTime" =>
+                T["PaymentMode.OneTime"],
+
+            _ => mode
+        };
+    }
+
+
+    private string PaymentPeriodLabel()
+    {
+        return selectedPaymentMode switch
+        {
+            "Monthly" or "NoSetup" =>
+                T["Billing.PerMonth"],
+
+            "Annual" =>
+                T["Billing.PerYear"],
+
+            _ => ""
+        };
+    }
+
+
+    // =========================================================
+    // PACKAGE VIEW MODEL
+    // =========================================================
+
     public class PricingPackageVm
     {
+        public List<PaymentQuoteVm> PaymentOptions { get; set; } = new();
         public int Id { get; set; }
+
+        public string ServiceType { get; set; } = "Webshop";
 
         public string Name { get; set; } = "";
 
@@ -1422,8 +2332,25 @@
 
         public decimal? OriginalPrice { get; set; }
 
-        public string Currency { get; set; } =
-            "kr";
+        public string Currency { get; set; } = "kr";
+
+        public decimal SetupFee { get; set; }
+
+        public decimal MonthlyPrice { get; set; }
+
+        public decimal MonthlyPriceWithoutSetup { get; set; }
+
+        public decimal AnnualPrice { get; set; }
+
+        public bool AllowMonthlyPayment { get; set; }
+
+        public bool AllowNoSetupFee { get; set; }
+
+        public bool AllowAnnualPayment { get; set; }
+
+        public int CommitmentMonths { get; set; } = 12;
+
+        public int FreeTrialDays { get; set; }
 
         public bool IsFeatured { get; set; }
 
@@ -1444,6 +2371,28 @@
     }
 
 
+    // =========================================================
+    // FEATURE VIEW MODEL
+    // =========================================================
+
+    public class PaymentQuoteVm
+    {
+        public string PaymentMode { get; set; } = "";
+        public decimal PackagePrice { get; set; }
+        public decimal? OriginalPackagePrice { get; set; }
+        public int? DiscountPercentage { get; set; }
+        public decimal SetupFee { get; set; }
+        public decimal? OriginalSetupFee { get; set; }
+        public decimal PackageDiscountAmount { get; set; }
+        public decimal SetupDiscountAmount { get; set; }
+        public int CommitmentMonths { get; set; }
+        public decimal FirstPaymentAmount { get; set; }
+        public decimal? OriginalFirstPaymentAmount { get; set; }
+        public decimal? TotalCommitmentAmount { get; set; }
+        public decimal? OriginalTotalCommitmentAmount { get; set; }
+        public int FreeTrialDays { get; set; }
+    }
+
     public class PricingFeatureVm
     {
         public int Id { get; set; }
@@ -1453,5 +2402,17 @@
         public bool IsVisible { get; set; }
 
         public int SortOrder { get; set; }
+    }
+
+
+    // =========================================================
+    // QUESTION ANSWER VIEW MODEL
+    // =========================================================
+
+    public class QuestionAnswerVm
+    {
+        public string Question { get; set; } = "";
+
+        public string Answer { get; set; } = "";
     }
 }

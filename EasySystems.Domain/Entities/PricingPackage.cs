@@ -4,38 +4,27 @@ public class PricingPackage
 {
     public int Id { get; set; }
 
+    // SERVICE TYPE
 
-    // =========================================
+    public string ServiceType { get; set; } = "Webshop";
+
     // PACKAGE NAME
-    // =========================================
 
-    // English
     public string Name { get; set; } = "";
 
-    // Swedish
     public string NameSv { get; set; } = "";
 
-    // Arabic
     public string NameAr { get; set; } = "";
 
-
-    // =========================================
     // DESCRIPTION
-    // =========================================
 
-    // English
     public string Description { get; set; } = "";
 
-    // Swedish
     public string DescriptionSv { get; set; } = "";
 
-    // Arabic
     public string DescriptionAr { get; set; } = "";
 
-
-    // =========================================
-    // PRICE
-    // =========================================
+    // STANDARD PRICE
 
     public decimal Price { get; set; }
 
@@ -43,10 +32,51 @@ public class PricingPackage
 
     public string Currency { get; set; } = "kr";
 
+    // FLEXIBLE PRICING
 
-    // =========================================
+    public decimal SetupFee { get; set; } = 0;
+
+    public decimal MonthlyPrice { get; set; } = 0;
+
+    public decimal MonthlyPriceWithoutSetup { get; set; } = 0;
+
+    public decimal AnnualPrice { get; set; } = 0;
+
+    // PROMOTIONAL PRICING
+
+    public decimal? PromotionalPrice { get; set; }
+
+    public decimal? PromotionalSetupFee { get; set; }
+
+    public decimal? PromotionalMonthlyPrice { get; set; }
+
+    public decimal? PromotionalMonthlyPriceWithoutSetup { get; set; }
+
+    public decimal? PromotionalAnnualPrice { get; set; }
+
+    // PROMOTION SETTINGS
+
+    public bool IsPromotionEnabled { get; set; } = false;
+
+    public DateTime? PromotionStartsAtUtc { get; set; }
+
+    public DateTime? PromotionEndsAtUtc { get; set; }
+
+    // PAYMENT OPTIONS
+
+    public bool AllowMonthlyPayment { get; set; } = false;
+
+    public bool AllowNoSetupFee { get; set; } = false;
+
+    public bool AllowAnnualPayment { get; set; } = false;
+
+    // COMMITMENT AND FREE TRIAL
+
+    public int CommitmentMonths { get; set; } = 12;
+
+    public int FreeTrialDays { get; set; } = 0;
+
     // VISIBILITY / DESIGN
-    // =========================================
 
     public bool IsVisible { get; set; } = true;
 
@@ -56,47 +86,29 @@ public class PricingPackage
 
     public bool ShowDiscount { get; set; }
 
-
-    // =========================================
     // BADGE
-    // =========================================
 
-    // English
     public string BadgeText { get; set; } = "";
 
-    // Swedish
     public string BadgeTextSv { get; set; } = "";
 
-    // Arabic
     public string BadgeTextAr { get; set; } = "";
 
     public bool ShowBadge { get; set; }
 
-
-    // =========================================
     // BUTTON
-    // =========================================
 
-    // English
     public string ButtonText { get; set; } = "Choose Package";
 
-    // Swedish
     public string ButtonTextSv { get; set; } = "";
 
-    // Arabic
     public string ButtonTextAr { get; set; } = "";
 
-
-    // =========================================
     // SORTING
-    // =========================================
 
     public int SortOrder { get; set; }
 
-
-    // =========================================
     // FEATURES
-    // =========================================
 
     public List<PricingPackageFeature> Features { get; set; } = new();
 }

@@ -174,6 +174,19 @@ namespace EasySystems.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AllowAnnualPayment")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AllowMonthlyPayment")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AllowNoSetupFee")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("AnnualPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("BadgeText")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -198,6 +211,9 @@ namespace EasySystems.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("CommitmentMonths")
+                        .HasColumnType("int");
+
                     b.Property<string>("Currency")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -214,11 +230,25 @@ namespace EasySystems.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("FreeTrialDays")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsFeatured")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPromotionEnabled")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsVisible")
                         .HasColumnType("bit");
+
+                    b.Property<decimal>("MonthlyPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MonthlyPriceWithoutSetup")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -237,6 +267,41 @@ namespace EasySystems.Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("PromotionEndsAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PromotionStartsAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("PromotionalAnnualPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PromotionalMonthlyPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PromotionalMonthlyPriceWithoutSetup")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PromotionalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PromotionalSetupFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ServiceType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("SetupFee")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -260,22 +325,33 @@ namespace EasySystems.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
+                            AllowAnnualPayment = false,
+                            AllowMonthlyPayment = false,
+                            AllowNoSetupFee = false,
+                            AnnualPrice = 0m,
                             BadgeText = "",
                             BadgeTextAr = "",
                             BadgeTextSv = "",
                             ButtonText = "Choose Starter",
                             ButtonTextAr = "",
                             ButtonTextSv = "",
+                            CommitmentMonths = 12,
                             Currency = "kr",
                             Description = "Perfect for new small businesses starting online.",
                             DescriptionAr = "",
                             DescriptionSv = "",
+                            FreeTrialDays = 0,
                             IsFeatured = false,
+                            IsPromotionEnabled = false,
                             IsVisible = true,
+                            MonthlyPrice = 0m,
+                            MonthlyPriceWithoutSetup = 0m,
                             Name = "Starter",
                             NameAr = "",
                             NameSv = "",
                             Price = 4900m,
+                            ServiceType = "Webshop",
+                            SetupFee = 0m,
                             ShowBadge = false,
                             ShowDiscount = false,
                             ShowOriginalPrice = false,
@@ -284,22 +360,33 @@ namespace EasySystems.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
+                            AllowAnnualPayment = false,
+                            AllowMonthlyPayment = false,
+                            AllowNoSetupFee = false,
+                            AnnualPrice = 0m,
                             BadgeText = "Most Popular",
                             BadgeTextAr = "",
                             BadgeTextSv = "",
                             ButtonText = "Choose Business",
                             ButtonTextAr = "",
                             ButtonTextSv = "",
+                            CommitmentMonths = 12,
                             Currency = "kr",
                             Description = "For businesses ready to sell seriously online.",
                             DescriptionAr = "",
                             DescriptionSv = "",
+                            FreeTrialDays = 0,
                             IsFeatured = true,
+                            IsPromotionEnabled = false,
                             IsVisible = true,
+                            MonthlyPrice = 0m,
+                            MonthlyPriceWithoutSetup = 0m,
                             Name = "Business",
                             NameAr = "",
                             NameSv = "",
                             Price = 9900m,
+                            ServiceType = "Webshop",
+                            SetupFee = 0m,
                             ShowBadge = true,
                             ShowDiscount = false,
                             ShowOriginalPrice = false,
@@ -308,22 +395,33 @@ namespace EasySystems.Infrastructure.Migrations
                         new
                         {
                             Id = 3,
+                            AllowAnnualPayment = false,
+                            AllowMonthlyPayment = false,
+                            AllowNoSetupFee = false,
+                            AnnualPrice = 0m,
                             BadgeText = "",
                             BadgeTextAr = "",
                             BadgeTextSv = "",
                             ButtonText = "Choose Premium",
                             ButtonTextAr = "",
                             ButtonTextSv = "",
+                            CommitmentMonths = 12,
                             Currency = "kr",
                             Description = "For brands that want a premium full solution.",
                             DescriptionAr = "",
                             DescriptionSv = "",
+                            FreeTrialDays = 0,
                             IsFeatured = false,
+                            IsPromotionEnabled = false,
                             IsVisible = true,
+                            MonthlyPrice = 0m,
+                            MonthlyPriceWithoutSetup = 0m,
                             Name = "Premium",
                             NameAr = "",
                             NameSv = "",
                             Price = 19900m,
+                            ServiceType = "Webshop",
+                            SetupFee = 0m,
                             ShowBadge = false,
                             ShowDiscount = false,
                             ShowOriginalPrice = false,
@@ -768,6 +866,10 @@ namespace EasySystems.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("AnnualPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("AssignedTo")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -776,27 +878,72 @@ namespace EasySystems.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("CommitmentMonths")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<int?>("DiscountPercentage")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("FirstPaymentAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("FirstPaymentDiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("FreeTrialDays")
+                        .HasColumnType("int");
+
                     b.Property<string>("InternalNote")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsPromotionApplied")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("MonthlyPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Notes")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("OriginalAnnualPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("OriginalFirstPaymentAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("OriginalMonthlyPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("OriginalPackagePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("OriginalSetupFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("OriginalTotalCommitmentAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("PackageCurrency")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("PackageDiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("PackageName")
                         .IsRequired()
@@ -806,12 +953,39 @@ namespace EasySystems.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("PaymentMode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<int?>("PricingPackageId")
                         .HasColumnType("int");
 
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("PromotionEndsAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PromotionStartsAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ServiceType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("SetupDiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("SetupDiscountPercentage")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SetupFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -820,6 +994,14 @@ namespace EasySystems.Infrastructure.Migrations
                     b.Property<string>("StoreName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("TotalCommitmentAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("TotalCommitmentDiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("UserAccountId")
                         .HasColumnType("int");

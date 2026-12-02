@@ -28,7 +28,7 @@
 
             <div class="hero-actions">
 
-                <a href="/create-store"
+                <a href="/pricing"
                    class="home-btn-primary">
                     @T["Home.StartStore"]
                 </a>
@@ -73,7 +73,7 @@
                 </div>
 
                 <span class="journey-live-status">
-                    ● @T["Home.Journey.ProjectActive"]
+                    ● @T["Home.Journey.Example"]
                 </span>
 
             </div>
@@ -287,7 +287,7 @@
                         <span>✓</span>
 
                         <p>
-                            @T["Home.Journey.OnlinePayments"]
+                            @T["Home.Journey.SolutionFeatures"]
                         </p>
                     </div>
 
@@ -316,7 +316,7 @@
 
                     </div>
 
-                    <a href="/create-store">
+                    <a href="/pricing">
                         @T["Home.Journey.Start"] →
                     </a>
 
@@ -345,84 +345,17 @@
 
 
         <div class="service-grid">
-
-            <div class="service-card">
-
-                <h3>
-                    @T["Home.Services.StoreDevelopmentTitle"]
-                </h3>
-
-                <p>
-                    @T["Home.Services.StoreDevelopmentText"]
-                </p>
-
-            </div>
-
-
-            <div class="service-card">
-
-                <h3>
-                    @T["Home.Services.PaymentTitle"]
-                </h3>
-
-                <p>
-                    @T["Home.Services.PaymentText"]
-                </p>
-
-            </div>
-
-
-            <div class="service-card">
-
-                <h3>
-                    @T["Home.Services.DesignTitle"]
-                </h3>
-
-                <p>
-                    @T["Home.Services.DesignText"]
-                </p>
-
-            </div>
-
-
-            <div class="service-card">
-
-                <h3>
-                    @T["Home.Services.ProductStructureTitle"]
-                </h3>
-
-                <p>
-                    @T["Home.Services.ProductStructureText"]
-                </p>
-
-            </div>
-
-
-            <div class="service-card">
-
-                <h3>
-                    @T["Home.Services.LanguagesTitle"]
-                </h3>
-
-                <p>
-                    @T["Home.Services.LanguagesText"]
-                </p>
-
-            </div>
-
-
-            <div class="service-card">
-
-                <h3>
-                    @T["Home.Services.LaunchSupportTitle"]
-                </h3>
-
-                <p>
-                    @T["Home.Services.LaunchSupportText"]
-                </p>
-
-            </div>
-
+            @foreach (var service in ServiceTypes)
+            {
+                <div class="service-card">
+                    <h3>@T[$"Services.{service}"]</h3>
+                    <p>@T[$"Services.{service}.Description"]</p>
+                    <a href="#home-packages" class="home-btn-secondary"
+                            @onclick="() => SelectService(service)">
+                        @T["Home.ViewPackages"]
+                    </a>
+                </div>
+            }
         </div>
 
     </section>
@@ -594,159 +527,114 @@
         </div>
 
 
+        <div id="home-packages" class="home-service-filter">
+            @foreach (var service in ServiceTypes)
+            {
+                <button type="button" class="@(selectedService == service ? "home-btn-primary" : "home-btn-secondary")"
+                        @onclick="() => SelectService(service)">
+                    @T[$"Services.{service}"]
+                </button>
+            }
+        </div>
+
         @if (packagesLoading)
         {
-            <div class="home-package-loading">
-                @T["Home.Packages.Loading"]
-            </div>
+            <div class="home-package-loading">@T["Home.Packages.Loading"]</div>
         }
-        else if (!packages.Any())
+        else if (packagesError)
         {
             <div class="home-package-loading">
-                @T["Home.Packages.Empty"]
+                @T["Home.Packages.Error"]
+                <button type="button" class="home-btn-secondary" @onclick="LoadPackages">@T["Common.Retry"]</button>
             </div>
+        }
+        else if (!DisplayedPackages.Any())
+        {
+            <div class="home-package-loading">@T["Home.Packages.Empty"]</div>
         }
         else
         {
             <div class="home-package-grid">
-
-                @foreach (var package in packages.OrderBy(x => x.SortOrder))
+                @foreach (var package in DisplayedPackages)
                 {
                     <article class="price-card home-package-card @(package.IsFeatured ? "featured-price" : "")">
-
-                        @if (package.ShowBadge &&
-                       !string.IsNullOrWhiteSpace(package.BadgeText))
+                        @if (package.ShowBadge && !string.IsNullOrWhiteSpace(package.BadgeText))
                         {
-                            <span class="popular-badge">
-                                @package.BadgeText
-                            </span>
+                            <span class="popular-badge">@package.BadgeText</span>
                         }
-
-
-                        <h3>
-                            @package.Name
-                        </h3>
-
-
-                        <p class="price-desc">
-                            @package.Description
-                        </p>
-
-
-                        <div class="package-price-area">
-
-                            @if (package.ShowOriginalPrice &&
-                           package.OriginalPrice.HasValue &&
-                           package.OriginalPrice.Value > package.Price)
-                            {
-                                <div class="old-price-wrap">
-
-                                    <span class="old-price-label">
-                                        @T["Home.Packages.RegularPrice"]
-                                    </span>
-
-                                    <span class="old-price-pro">
-
-                                        @package.OriginalPrice.Value.ToString("N0")
-                                        @package.Currency
-
-                                    </span>
-
+                        <h3>@package.Name</h3>
+                        <p class="price-desc">@package.Description</p>
+                        @foreach (var quote in package.PaymentOptions)
+                        {
+                            var mode = quote.PaymentMode;
+                            <div class="package-price-area home-payment-option">
+                                <strong>@T[$"PaymentMode.{mode}"]</strong>
+                                @if (package.ShowOriginalPrice && quote.OriginalPackagePrice is decimal originalPrice)
+                                {
+                                    <div class="old-price-wrap">
+                                        <span class="old-price-label">@T["Home.Packages.RegularPrice"]</span>
+                                        <span class="old-price-pro">@originalPrice.ToString("N2") @package.Currency</span>
+                                    </div>
+                                }
+                                <div class="current-price-pro">
+                                    <span class="current-price-number">@quote.PackagePrice.ToString("N2")</span>
+                                    <span class="current-price-currency">@package.Currency @GetSuffix(mode)</span>
                                 </div>
-                            }
-
-
-                            <div class="current-price-pro">
-
-                                <span class="current-price-number">
-                                    @package.Price.ToString("N0")
-                                </span>
-
-                                <span class="current-price-currency">
-                                    @package.Currency
-                                </span>
-
+                                @if (package.ShowDiscount && quote.PackageDiscountAmount > 0)
+                                {
+                                    <div class="discount-offer-pro">
+                                        @T["Home.Packages.YouSave"] @(quote.DiscountPercentage ?? 0)% · @quote.PackageDiscountAmount.ToString("N2") @package.Currency
+                                    </div>
+                                }
+                                @if (mode == "Monthly" || mode == "Annual")
+                                {
+                                    <p>
+                                        @T["Billing.SetupFee"]:
+                                        @if (package.ShowOriginalPrice && quote.OriginalSetupFee is decimal originalSetup)
+                                        {
+                                            <del>@originalSetup.ToString("N2") @package.Currency</del>
+                                        }
+                                        @quote.SetupFee.ToString("N2") @package.Currency
+                                    </p>
+                                    @if (package.ShowDiscount && quote.SetupDiscountAmount > 0)
+                                    {
+                                        <p>@T["Billing.SetupFee"] — @T["Pricing.YouSave"]: @quote.SetupDiscountAmount.ToString("N2") @package.Currency</p>
+                                    }
+                                }
+                                @if (mode == "NoSetup")
+                                {
+                                    <p>@T["Billing.NoSetupFee"]</p>
+                                }
+                                @if (mode != "OneTime")
+                                {
+                                    <p>@T["Billing.Commitment"]: @(quote.CommitmentMonths > 0 ? $"{quote.CommitmentMonths} {T["Billing.Months"]}" : T["Billing.NoCommitment"])</p>
+                                    <p>@T["Billing.FirstPaymentBeforeTrial"]: @quote.FirstPaymentAmount.ToString("N2") @package.Currency</p>
+                                }
+                                @if (quote.FreeTrialDays > 0)
+                                {
+                                    <p>@T["Billing.FreeTrial"]: @quote.FreeTrialDays @T["Billing.Days"]</p>
+                                }
+                                <a href="@GetPackageLink(package, mode)" class="@(package.IsFeatured ? "price-btn-main" : "price-btn-light") home-package-button">
+                                    @(string.IsNullOrWhiteSpace(package.ButtonText) ? T["Home.StartStore"] : package.ButtonText)
+                                </a>
                             </div>
-
-
-                            @if (package.ShowDiscount &&
-                           package.OriginalPrice.HasValue &&
-                           package.OriginalPrice.Value > package.Price)
-                            {
-                                <div class="discount-offer-pro">
-
-                                    <div class="discount-percent-pro">
-
-                                        <span>
-                                            @T["Home.Packages.YouSave"]
-                                        </span>
-
-                                        <strong>
-                                            @GetDiscountPercentage(package)%
-                                        </strong>
-
-                                    </div>
-
-
-                                    <div class="discount-saving-pro">
-
-                                        <span>
-                                            @T["Home.Packages.YourSaving"]
-                                        </span>
-
-                                        <strong>
-
-                                            @GetSavingAmount(package).ToString("N0")
-                                            @package.Currency
-
-                                        </strong>
-
-                                    </div>
-
-                                </div>
-                            }
-
-                        </div>
-
-
+                        }
                         @if (package.Features.Any(x => x.IsVisible))
                         {
                             <div class="home-package-features">
-
-                                @foreach (var feature in package.Features
-                               .Where(x => x.IsVisible)
-                               .OrderBy(x => x.SortOrder))
+                                @foreach (var feature in package.Features.Where(x => x.IsVisible).OrderBy(x => x.SortOrder))
                                 {
                                     <div class="home-package-feature">
-
-                                        <span class="home-package-check">
-                                            ✓
-                                        </span>
-
-                                        <span>
-                                            @feature.Text
-                                        </span>
-
+                                        <span class="home-package-check">✓</span>
+                                        <span>@feature.Text</span>
                                     </div>
                                 }
-
                             </div>
                         }
-
-
-                        <a href="@($"/create-store?packageId={package.Id}")"
-                           class="@(package.IsFeatured ? "price-btn-main" : "price-btn-light") home-package-button">
-
-                            @package.ButtonText
-
-                        </a>
-
                     </article>
                 }
-
             </div>
         }
-
 
         <div class="pricing-action">
 
@@ -772,7 +660,7 @@
             @T["Home.Cta.Text"]
         </p>
 
-        <a href="/create-store"
+        <a href="/pricing"
            class="home-btn-primary">
 
             @T["Home.Cta.Button"]
@@ -787,6 +675,30 @@
 @code {
 
     private bool packagesLoading = true;
+    private bool packagesError;
+    private readonly string[] ServiceTypes = { "Website", "Restaurant", "Booking", "Webshop" };
+    private string selectedService = "Webshop";
+    private IEnumerable<PricingPackageVm> DisplayedPackages => packages
+        .Where(x => x.ServiceType == selectedService && x.PaymentOptions.Any())
+        .OrderBy(x => x.SortOrder);
+
+    private async Task SelectService(string service)
+    {
+        if (!ServiceTypes.Contains(service)) return;
+        selectedService = service;
+        await LoadPackages();
+    }
+
+    private string GetSuffix(string mode) => mode switch
+    {
+        "Monthly" or "NoSetup" => T["Billing.PerMonth"],
+        "Annual" => T["Billing.PerYear"],
+        _ => ""
+    };
+
+    private string GetPackageLink(PricingPackageVm package, string mode) =>
+        $"/create-store?packageId={package.Id}&serviceType={Uri.EscapeDataString(package.ServiceType)}&paymentMode={Uri.EscapeDataString(mode)}";
+
 
     private List<PricingPackageVm> packages = new();
 
@@ -800,6 +712,7 @@
     private async Task LoadPackages()
     {
         packagesLoading = true;
+        packagesError = false;
 
         try
         {
@@ -819,44 +732,12 @@
         catch
         {
             packages = new();
+            packagesError = true;
         }
         finally
         {
             packagesLoading = false;
         }
-    }
-
-
-    private int GetDiscountPercentage(
-        PricingPackageVm package)
-    {
-        if (!package.OriginalPrice.HasValue ||
-            package.OriginalPrice.Value <= 0 ||
-            package.Price >= package.OriginalPrice.Value)
-        {
-            return 0;
-        }
-
-        var discount =
-            ((package.OriginalPrice.Value - package.Price)
-             / package.OriginalPrice.Value)
-            * 100;
-
-        return (int)Math.Round(discount);
-    }
-
-
-    private decimal GetSavingAmount(
-        PricingPackageVm package)
-    {
-        if (!package.OriginalPrice.HasValue ||
-            package.OriginalPrice.Value <= package.Price)
-        {
-            return 0;
-        }
-
-        return package.OriginalPrice.Value -
-               package.Price;
     }
 
 
@@ -867,6 +748,17 @@
         public string Name { get; set; } = "";
 
         public string Description { get; set; } = "";
+
+        public string ServiceType { get; set; } = "Webshop";
+        public decimal SetupFee { get; set; }
+        public decimal MonthlyPrice { get; set; }
+        public decimal MonthlyPriceWithoutSetup { get; set; }
+        public decimal AnnualPrice { get; set; }
+        public bool AllowMonthlyPayment { get; set; }
+        public bool AllowNoSetupFee { get; set; }
+        public bool AllowAnnualPayment { get; set; }
+        public int CommitmentMonths { get; set; }
+        public int FreeTrialDays { get; set; }
 
         public decimal Price { get; set; }
 
@@ -888,9 +780,26 @@
 
         public int SortOrder { get; set; }
 
+        public List<PaymentQuoteVm> PaymentOptions { get; set; } = new();
+
         public List<PricingFeatureVm> Features { get; set; } = new();
     }
 
+
+    public class PaymentQuoteVm
+    {
+        public string PaymentMode { get; set; } = "";
+        public decimal PackagePrice { get; set; }
+        public decimal? OriginalPackagePrice { get; set; }
+        public int? DiscountPercentage { get; set; }
+        public decimal SetupFee { get; set; }
+        public decimal? OriginalSetupFee { get; set; }
+        public decimal SetupDiscountAmount { get; set; }
+        public decimal PackageDiscountAmount { get; set; }
+        public int FreeTrialDays { get; set; }
+        public int CommitmentMonths { get; set; }
+        public decimal FirstPaymentAmount { get; set; }
+    }
 
     public class PricingFeatureVm
     {
@@ -903,3 +812,9 @@
         public int SortOrder { get; set; }
     }
 }
+<style>
+    .home-service-filter { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 24px 0; }
+    .home-payment-option { margin-bottom: 16px; }
+    .home-payment-option p { margin: 6px 0; }
+    .home-payment-option .home-package-button { margin-top: 12px; }
+</style>

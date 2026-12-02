@@ -1,31 +1,56 @@
-﻿@page "/pricing"
+﻿
+@page "/pricing"
 @rendermode InteractiveServer
 
 @inject HttpClient Http
 @inject EasySystems.Web.Services.TranslationService T
 
-
 <PageTitle>@T["Pricing.PageTitle"]</PageTitle>
-
 
 <div class="pricing-page">
 
     <section class="pricing-hero">
-
-        <p class="eyebrow">
-            EasySystems
-        </p>
-
-        <h1>
-            @T["Pricing.Hero.Title"]
-        </h1>
-
-        <p>
-            @T["Pricing.Hero.Text"]
-        </p>
-
+        <p class="eyebrow">EasySystems</p>
+        <h1>@T["Pricing.Hero.Title"]</h1>
+        <p>@T["Pricing.Hero.Text"]</p>
     </section>
 
+    <section class="pricing-service-selector">
+        @foreach (var service in ServiceTypes)
+        {
+            <button type="button"
+                    class="pricing-service-button @(selectedService == service ? "active" : "")"
+                    @onclick="() => SelectService(service)">
+                @ServiceLabel(service)
+            </button>
+        }
+    </section>
+
+    <section class="pricing-service-heading">
+        <h2>@ServiceLabel(selectedService)</h2>
+        <p>@ServiceDescription(selectedService)</p>
+    </section>
+
+    @if (!isLoading && AvailablePaymentModes.Count > 1)
+    {
+        <div class="pricing-payment-selector">
+            @foreach (var mode in AvailablePaymentModes)
+            {
+                <button type="button"
+                        class="pricing-payment-button @(selectedPaymentMode == mode ? "active" : "")"
+                        @onclick="() => SelectPaymentMode(mode)">
+                    @PaymentModeLabel(mode)
+                </button>
+            }
+        </div>
+    }
+
+    @if (!isLoading && AvailablePaymentModes.Count > 0)
+    {
+        <div class="pricing-payment-description">
+            @PaymentModeDescription(selectedPaymentMode)
+        </div>
+    }
 
     @if (isLoading)
     {
@@ -33,39 +58,59 @@
             @T["Pricing.Loading"]
         </div>
     }
-    else if (!packages.Any())
+    else if (loadFailed)
     {
         <div class="admin-message">
-            @T["Pricing.Empty"]
+            <p>@T["Pricing.Error.Load"]</p>
+
+            <button type="button"
+                    class="price-btn-light"
+                    @onclick="LoadPackages">
+                @T["Common.Refresh"]
+            </button>
+        </div>
+    }
+    else if (!ServicePackages.Any())
+    {
+        <div class="admin-message">
+            <h3>@T["Pricing.ComingSoon"]</h3>
+            <p>@T["Pricing.CustomSolution"]</p>
+
+            <a href="/contact" class="price-btn-main">
+                @T["Pricing.Contact"]
+            </a>
+        </div>
+    }
+    else if (!DisplayedPackages.Any())
+    {
+        <div class="admin-message">
+            @T["Pricing.NoPaymentPackages"]
         </div>
     }
     else
     {
         <section class="pricing-grid">
 
-            @foreach (var package in packages.OrderBy(x => x.SortOrder))
+            @foreach (var package in DisplayedPackages)
             {
                 <article class="price-card @(package.IsFeatured ? "featured-price" : "")">
 
                     @if (package.ShowBadge &&
-                   !string.IsNullOrWhiteSpace(package.BadgeText))
+                         !string.IsNullOrWhiteSpace(package.BadgeText))
                     {
                         <span class="popular-badge">
                             @package.BadgeText
                         </span>
                     }
 
-
-                    <h3>
-                        @package.Name
-                    </h3>
-
+                    <h3>@package.Name</h3>
 
                     <div class="package-price-area">
 
-                        @if (package.ShowOriginalPrice &&
-                       package.OriginalPrice.HasValue &&
-                       package.OriginalPrice.Value > package.Price)
+                        @if (selectedPaymentMode == "OneTime" &&
+                             package.ShowOriginalPrice &&
+                             package.OriginalPrice.HasValue &&
+                             package.OriginalPrice.Value > package.Price)
                         {
                             <div class="old-price-wrap">
 
@@ -81,47 +126,87 @@
                             </div>
                         }
 
-
                         <div class="current-price-pro">
 
                             <span class="current-price-number">
-                                @package.Price.ToString("N0")
+                                @FormatPrice(GetSelectedPrice(package))
                             </span>
 
                             <span class="current-price-currency">
                                 @package.Currency
+                                @PaymentPeriodLabel(selectedPaymentMode)
                             </span>
 
                         </div>
 
+                        @if (selectedPaymentMode != "OneTime")
+                        {
+                            <div class="pricing-extra-info">
+                                <span>@T["Billing.SetupFee"]</span>
 
-                        @if (package.ShowDiscount &&
-                       package.OriginalPrice.HasValue &&
-                       package.OriginalPrice.Value > package.Price)
+                                <strong>
+                                    @FormatPrice(GetSetupFee(package))
+                                    @package.Currency
+                                </strong>
+                            </div>
+
+                            <div class="pricing-extra-info">
+                                <span>@T["Billing.Commitment"]</span>
+
+                                <strong>
+                                    @GetCommitmentLabel(package)
+                                </strong>
+                            </div>
+                        }
+
+                        @if (package.FreeTrialDays > 0 &&
+                             selectedPaymentMode != "OneTime")
+                        {
+                            <div class="pricing-trial-info">
+                                @package.FreeTrialDays
+                                @T["Billing.DaysFreeTrial"]
+                            </div>
+                        }
+
+                        @if (selectedPaymentMode == "OneTime" &&
+                             package.ShowDiscount &&
+                             package.OriginalPrice.HasValue &&
+                             package.OriginalPrice.Value > package.Price)
                         {
                             <div class="discount-offer-pro">
 
                                 <div class="discount-percent-pro">
-
-                                    <span>
-                                        @T["Pricing.YouSave"]
-                                    </span>
+                                    <span>@T["Pricing.YouSave"]</span>
 
                                     <strong>
                                         @GetDiscountPercentage(package)%
                                     </strong>
-
                                 </div>
 
+                                <div class="discount-saving-pro">
+                                    <span>@T["Pricing.YourSaving"]</span>
+
+                                    <strong>
+                                        @FormatPrice(GetSavingAmount(package))
+                                        @package.Currency
+                                    </strong>
+                                </div>
+
+                            </div>
+                        }
+
+                        @if (selectedPaymentMode == "Annual" &&
+                             package.AllowMonthlyPayment &&
+                             GetAnnualSaving(package) > 0)
+                        {
+                            <div class="discount-offer-pro">
 
                                 <div class="discount-saving-pro">
 
-                                    <span>
-                                        @T["Pricing.YourSaving"]
-                                    </span>
+                                    <span>@T["Billing.AnnualSaving"]</span>
 
                                     <strong>
-                                        @GetSavingAmount(package).ToString("N0")
+                                        @FormatPrice(GetAnnualSaving(package))
                                         @package.Currency
                                     </strong>
 
@@ -132,30 +217,25 @@
 
                     </div>
 
-
                     <p class="price-desc">
                         @package.Description
                     </p>
 
-
                     <ul>
-
                         @foreach (var feature in package.Features
-                       .Where(x => x.IsVisible)
-                       .OrderBy(x => x.SortOrder))
+                            .Where(x => x.IsVisible)
+                            .OrderBy(x => x.SortOrder))
                         {
-                            <li>
-                                ✓ @feature.Text
-                            </li>
+                            <li>✓ @feature.Text</li>
                         }
-
                     </ul>
 
-
-                    <a href="@($"/create-store?packageId={package.Id}")"
+                    <a href="@GetPackageUrl(package)"
                        class="@(package.IsFeatured ? "price-btn-main" : "price-btn-light")">
 
-                        @package.ButtonText
+                        @(string.IsNullOrWhiteSpace(package.ButtonText)
+                            ? T["Pricing.Cta.Button"]
+                            : package.ButtonText)
 
                     </a>
 
@@ -165,10 +245,9 @@
         </section>
     }
 
-
     @if (!isLoading &&
-    packages.Any() &&
-    ComparisonLabels.Any())
+         DisplayedPackages.Count > 1 &&
+         ComparisonLabels.Any())
     {
         <section class="pricing-compare">
 
@@ -178,9 +257,7 @@
                     @T["Pricing.Compare.Eyebrow"]
                 </p>
 
-                <h2>
-                    @T["Pricing.Compare.Title"]
-                </h2>
+                <h2>@T["Pricing.Compare.Title"]</h2>
 
                 <p class="compare-subtitle">
                     @T["Pricing.Compare.Text"]
@@ -188,63 +265,100 @@
 
             </div>
 
+            <div class="pricing-comparison-scroll">
 
-            <div class="compare-table pro-compare"
-                 style="@GetComparisonGridStyle()">
+                <div class="compare-table pro-compare"
+                     style="@GetComparisonGridStyle()">
 
-                <div class="compare-head">
+                    <div class="compare-head">
 
-                    <span>
-                        @T["Pricing.Compare.Feature"]
-                    </span>
+                        <span>@T["Pricing.Compare.Feature"]</span>
 
-                    @foreach (var package in packages.OrderBy(x => x.SortOrder))
-                    {
-                        <span>
-                            @package.Name
-                        </span>
-                    }
+                        @foreach (var package in DisplayedPackages)
+                        {
+                            <span>@package.Name</span>
+                        }
 
-                </div>
+                    </div>
 
-
-                @foreach (var label in ComparisonLabels)
-                {
                     <div class="compare-row">
 
-                        <span>
-                            @label
-                        </span>
+                        <span>@T["Billing.Price"]</span>
 
-
-                        @foreach (var package in packages.OrderBy(x => x.SortOrder))
+                        @foreach (var package in DisplayedPackages)
                         {
-                            var comparisonFeature =
-                            package.Features
-                            .Where(x =>
-                            x.ShowInComparison &&
-                            !string.IsNullOrWhiteSpace(x.CompareLabel))
-                            .FirstOrDefault(x =>
-                            string.Equals(
-                            x.CompareLabel.Trim(),
-                            label,
-                            StringComparison.OrdinalIgnoreCase));
-
                             <span>
-
-                                @(comparisonFeature is not null &&
-                                    !string.IsNullOrWhiteSpace(comparisonFeature.CompareValue)
-                                    ? comparisonFeature.CompareValue
-                                    : "—")
-
+                                @FormatPrice(GetSelectedPrice(package))
+                                @package.Currency
+                                @PaymentPeriodLabel(selectedPaymentMode)
                             </span>
                         }
 
                     </div>
-                }
+
+                    @if (selectedPaymentMode != "OneTime")
+                    {
+                        <div class="compare-row">
+
+                            <span>@T["Billing.SetupFee"]</span>
+
+                            @foreach (var package in DisplayedPackages)
+                            {
+                                <span>
+                                    @FormatPrice(GetSetupFee(package))
+                                    @package.Currency
+                                </span>
+                            }
+
+                        </div>
+
+                        <div class="compare-row">
+
+                            <span>@T["Billing.Commitment"]</span>
+
+                            @foreach (var package in DisplayedPackages)
+                            {
+                                <span>
+                                    @GetCommitmentLabel(package)
+                                </span>
+                            }
+
+                        </div>
+                    }
+
+                    @foreach (var label in ComparisonLabels)
+                    {
+                        <div class="compare-row">
+
+                            <span>@label</span>
+
+                            @foreach (var package in DisplayedPackages)
+                            {
+                                var comparisonFeature = package.Features
+                                    .Where(x =>
+                                        x.IsVisible &&
+                                        x.ShowInComparison &&
+                                        !string.IsNullOrWhiteSpace(x.CompareLabel))
+                                    .FirstOrDefault(x =>
+                                        string.Equals(
+                                            x.CompareLabel.Trim(),
+                                            label,
+                                            StringComparison.OrdinalIgnoreCase));
+
+                                <span>
+                                    @(comparisonFeature is not null &&
+                                      !string.IsNullOrWhiteSpace(comparisonFeature.CompareValue)
+                                        ? comparisonFeature.CompareValue
+                                        : "—")
+                                </span>
+                            }
+
+                        </div>
+                    }
+
+                </div>
 
             </div>
-
 
             <div class="compare-bottom-note">
 
@@ -252,7 +366,9 @@
                 {
                     <span>
                         @T["Pricing.Compare.RecommendedPrefix"]
+
                         <strong>@FeaturedPackage.Name</strong>
+
                         @T["Pricing.Compare.RecommendedSuffix"]
                     </span>
                 }
@@ -268,7 +384,6 @@
         </section>
     }
 
-
     <section class="pricing-faq">
 
         <div class="section-heading">
@@ -277,98 +392,63 @@
                 @T["Pricing.Faq.Eyebrow"]
             </p>
 
-            <h2>
-                @T["Pricing.Faq.Title"]
-            </h2>
+            <h2>@T["Pricing.Faq.Title"]</h2>
 
         </div>
-
 
         <div class="faq-grid">
 
             <div>
-
-                <h3>
-                    @T["Pricing.Faq.Upgrade.Question"]
-                </h3>
-
-                <p>
-                    @T["Pricing.Faq.Upgrade.Answer"]
-                </p>
-
+                <h3>@T["Pricing.Faq.Upgrade.Question"]</h3>
+                <p>@T["Pricing.Faq.Upgrade.Answer"]</p>
             </div>
 
-
             <div>
-
-                <h3>
-                    @T["Pricing.Faq.Support.Question"]
-                </h3>
-
-                <p>
-                    @T["Pricing.Faq.Support.Answer"]
-                </p>
-
+                <h3>@T["Pricing.Faq.Support.Question"]</h3>
+                <p>@T["Pricing.Faq.Support.Answer"]</p>
             </div>
 
-
             <div>
-
-                <h3>
-                    @T["Pricing.Faq.Custom.Question"]
-                </h3>
-
-                <p>
-                    @T["Pricing.Faq.Custom.Answer"]
-                </p>
-
+                <h3>@T["Pricing.Faq.Custom.Question"]</h3>
+                <p>@T["Pricing.Faq.Custom.Answer"]</p>
             </div>
 
+            <div>
+                <h3>@T["Pricing.Faq.Start.Question"]</h3>
+                <p>@T["Pricing.Faq.Start.Answer"]</p>
+            </div>
 
             <div>
+                <h3>@T["Pricing.Faq.Setup.Question"]</h3>
+                <p>@T["Pricing.Faq.Setup.Answer"]</p>
+            </div>
 
-                <h3>
-                    @T["Pricing.Faq.Start.Question"]
-                </h3>
-
-                <p>
-                    @T["Pricing.Faq.Start.Answer"]
-                </p>
-
+            <div>
+                <h3>@T["Pricing.Faq.NoSetup.Question"]</h3>
+                <p>@T["Pricing.Faq.NoSetup.Answer"]</p>
             </div>
 
         </div>
 
     </section>
 
-
     <section class="pricing-cta">
 
-        <h2>
-            @T["Pricing.Cta.Title"]
-        </h2>
+        <h2>@T["Pricing.Cta.Title"]</h2>
 
-        <p>
-            @T["Pricing.Cta.Text"]
-        </p>
-
+        <p>@T["Pricing.Cta.Text"]</p>
 
         @if (FeaturedPackage is not null)
         {
-            <a href="@($"/create-store?packageId={FeaturedPackage.Id}")"
+            <a href="@GetPackageUrl(FeaturedPackage)"
                class="price-btn-main">
-
                 @T["Pricing.Cta.Button"]
-
             </a>
         }
         else
         {
-            <a href="/create-store"
-               class="price-btn-main">
-
-                @T["Pricing.Cta.Button"]
-
+            <a href="/contact" class="price-btn-main">
+                @T["Pricing.Contact"]
             </a>
         }
 
@@ -376,24 +456,237 @@
 
 </div>
 
+<style>
+
+    .pricing-service-selector,
+    .pricing-payment-selector {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 24px auto;
+    }
+
+    .pricing-service-button,
+    .pricing-payment-button {
+        padding: 12px 22px;
+        border: 1px solid rgba(100, 116, 139, .35);
+        border-radius: 12px;
+        background: transparent;
+        color: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .pricing-service-button:hover,
+    .pricing-payment-button:hover {
+        border-color: #2563eb;
+        color: #2563eb;
+    }
+
+    .pricing-service-button.active,
+    .pricing-payment-button.active {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: white;
+        box-shadow: 0 5px 16px rgba(37, 99, 235, .18);
+    }
+
+    .pricing-service-heading {
+        text-align: center;
+        margin: 32px auto 20px;
+        max-width: 700px;
+    }
+
+    .pricing-service-heading h2 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .pricing-service-heading p {
+        opacity: .75;
+        line-height: 1.7;
+    }
+
+    .pricing-payment-description {
+        text-align: center;
+        font-size: 14px;
+        opacity: .75;
+        margin: 12px auto 32px;
+        max-width: 650px;
+        line-height: 1.7;
+    }
+
+    .pricing-extra-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+        font-size: 13px;
+        border-bottom: 1px solid rgba(100, 116, 139, .15);
+    }
+
+    .pricing-extra-info span {
+        opacity: .75;
+    }
+
+    .pricing-extra-info strong {
+        font-weight: 600;
+        text-align: end;
+    }
+
+    .pricing-trial-info {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: rgba(22, 163, 74, .10);
+        color: #16a34a;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .pricing-comparison-scroll {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .pricing-comparison-scroll .compare-table {
+        min-width: 560px;
+    }
+
+    @@media (max-width: 768px) {
+
+        .pricing-service-selector,
+        .pricing-payment-selector {
+            gap: 8px;
+            padding: 0 12px;
+        }
+
+        .pricing-service-button,
+        .pricing-payment-button {
+            flex: 1 1 42%;
+            padding: 12px 8px;
+            font-size: 13px;
+        }
+
+        .pricing-service-heading {
+            padding: 0 16px;
+        }
+
+        .pricing-service-heading h2 {
+            font-size: 23px;
+        }
+
+        .pricing-payment-description {
+            padding: 0 16px;
+        }
+    }
+
+</style>
 
 @code {
 
     private bool isLoading = true;
+    private bool loadFailed;
 
     private List<PricingPackageVm> packages = new();
 
+    private static readonly string[] ServiceTypes =
+    {
+        "Website",
+        "Restaurant",
+        "Booking",
+        "Webshop"
+    };
+
+    private string selectedService = "Webshop";
+    private string selectedPaymentMode = "OneTime";
+
+    private List<PricingPackageVm> ServicePackages =>
+        packages
+            .Where(x => x.ServiceType == selectedService)
+            .OrderBy(x => x.SortOrder)
+            .ToList();
+
+    private List<PricingPackageVm> DisplayedPackages =>
+        ServicePackages
+            .Where(x => SupportsPaymentMode(x, selectedPaymentMode))
+            .OrderBy(x => x.SortOrder)
+            .ToList();
 
     private PricingPackageVm? FeaturedPackage =>
-        packages
-            .OrderBy(x => x.SortOrder)
-            .FirstOrDefault(x => x.IsFeatured);
+        DisplayedPackages.FirstOrDefault(x => x.IsFeatured);
 
+    private List<string> AvailablePaymentModes
+    {
+        get
+        {
+            var result = new List<string>();
+
+            if (ServicePackages.Any(x =>
+                SupportsPaymentMode(x, "Monthly")))
+            {
+                result.Add("Monthly");
+            }
+
+            if (ServicePackages.Any(x =>
+                SupportsPaymentMode(x, "NoSetup")))
+            {
+                result.Add("NoSetup");
+            }
+
+            if (ServicePackages.Any(x =>
+                SupportsPaymentMode(x, "Annual")))
+            {
+                result.Add("Annual");
+            }
+
+            if (ServicePackages.Any(x =>
+                SupportsPaymentMode(x, "OneTime")))
+            {
+                result.Add("OneTime");
+            }
+
+            return result;
+        }
+    }
+
+    private static bool SupportsPaymentMode(
+        PricingPackageVm package,
+        string mode)
+    {
+        return mode switch
+        {
+            "Monthly" =>
+                package.AllowMonthlyPayment &&
+                package.MonthlyPrice > 0,
+
+            "NoSetup" =>
+                package.AllowNoSetupFee &&
+                package.MonthlyPriceWithoutSetup > 0,
+
+            "Annual" =>
+                package.AllowAnnualPayment &&
+                package.AnnualPrice > 0,
+
+            "OneTime" =>
+                package.Price > 0,
+
+            _ => false
+        };
+    }
 
     private List<string> ComparisonLabels =>
-        packages
+        DisplayedPackages
             .SelectMany(x => x.Features)
             .Where(x =>
+                x.IsVisible &&
                 x.ShowInComparison &&
                 !string.IsNullOrWhiteSpace(x.CompareLabel))
             .OrderBy(x => x.SortOrder)
@@ -401,16 +694,15 @@
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-
     protected override async Task OnInitializedAsync()
     {
         await LoadPackages();
     }
 
-
     private async Task LoadPackages()
     {
         isLoading = true;
+        loadFailed = false;
 
         try
         {
@@ -418,15 +710,24 @@
                 await Http.GetFromJsonAsync<List<PricingPackageVm>>(
                     $"https://localhost:7066/api/Pricing?lang={T.CurrentLanguage}");
 
-            packages =
-                result?
-                    .OrderBy(x => x.SortOrder)
-                    .ToList()
-                ?? new();
+            packages = result?
+                .OrderBy(x => x.SortOrder)
+                .ToList() ?? new();
+
+            if (!ServicePackages.Any() && packages.Any())
+            {
+                selectedService = ServiceTypes
+                    .FirstOrDefault(service =>
+                        packages.Any(x => x.ServiceType == service))
+                    ?? "Webshop";
+            }
+
+            ResetPaymentMode();
         }
         catch
         {
             packages = new();
+            loadFailed = true;
         }
         finally
         {
@@ -434,19 +735,96 @@
         }
     }
 
-
-    private string GetComparisonGridStyle()
+    private void SelectService(string service)
     {
-        var columnCount =
-            packages.Count + 1;
+        if (!ServiceTypes.Contains(service))
+            return;
 
-        return
-            $"--compare-columns:{columnCount};";
+        selectedService = service;
+
+        ResetPaymentMode();
     }
 
+    private void SelectPaymentMode(string mode)
+    {
+        if (AvailablePaymentModes.Contains(mode))
+        {
+            selectedPaymentMode = mode;
+        }
+    }
 
-    private int GetDiscountPercentage(
-        PricingPackageVm package)
+    private void ResetPaymentMode()
+    {
+        selectedPaymentMode =
+            AvailablePaymentModes.FirstOrDefault() ?? "OneTime";
+    }
+
+    private decimal GetSelectedPrice(PricingPackageVm package)
+    {
+        return selectedPaymentMode switch
+        {
+            "Monthly" => package.MonthlyPrice,
+
+            "NoSetup" => package.MonthlyPriceWithoutSetup,
+
+            "Annual" => package.AnnualPrice,
+
+            _ => package.Price
+        };
+    }
+
+    private decimal GetSetupFee(PricingPackageVm package)
+    {
+        return selectedPaymentMode switch
+        {
+            "Monthly" => package.SetupFee,
+
+            "Annual" => package.SetupFee,
+
+            _ => 0
+        };
+    }
+
+    private int GetCommitmentMonths(PricingPackageVm package)
+    {
+        return selectedPaymentMode switch
+        {
+            "NoSetup" => package.CommitmentMonths,
+
+            "Annual" => 12,
+
+            _ => 0
+        };
+    }
+
+    private string GetCommitmentLabel(PricingPackageVm package)
+    {
+        var months = GetCommitmentMonths(package);
+
+        if (months <= 0)
+        {
+            return T["Billing.NoCommitment"];
+        }
+
+        return $"{months} {T["Billing.Months"]}";
+    }
+
+    private decimal GetAnnualSaving(PricingPackageVm package)
+    {
+        if (!package.AllowMonthlyPayment ||
+            !package.AllowAnnualPayment ||
+            package.MonthlyPrice <= 0 ||
+            package.AnnualPrice <= 0)
+        {
+            return 0;
+        }
+
+        return Math.Max(
+            0,
+            package.MonthlyPrice * 12 - package.AnnualPrice);
+    }
+
+    private int GetDiscountPercentage(PricingPackageVm package)
     {
         if (!package.OriginalPrice.HasValue ||
             package.OriginalPrice.Value <= 0 ||
@@ -457,15 +835,12 @@
 
         var discount =
             ((package.OriginalPrice.Value - package.Price)
-             / package.OriginalPrice.Value)
-            * 100;
+             / package.OriginalPrice.Value) * 100;
 
         return (int)Math.Round(discount);
     }
 
-
-    private decimal GetSavingAmount(
-        PricingPackageVm package)
+    private decimal GetSavingAmount(PricingPackageVm package)
     {
         if (!package.OriginalPrice.HasValue ||
             package.OriginalPrice.Value <= package.Price)
@@ -473,15 +848,111 @@
             return 0;
         }
 
-        return
-            package.OriginalPrice.Value -
-            package.Price;
+        return package.OriginalPrice.Value - package.Price;
     }
 
+    private static string FormatPrice(decimal price)
+    {
+        return price.ToString("0.##");
+    }
+
+    private string GetPackageUrl(PricingPackageVm package)
+    {
+        var service =
+            Uri.EscapeDataString(package.ServiceType);
+
+        var payment =
+            Uri.EscapeDataString(selectedPaymentMode);
+
+        return $"/create-store?packageId={package.Id}&serviceType={service}&paymentMode={payment}";
+    }
+
+    private string GetComparisonGridStyle()
+    {
+        return $"--compare-columns:{DisplayedPackages.Count + 1};";
+    }
+
+    private string ServiceLabel(string service)
+    {
+        return service switch
+        {
+            "Website" => T["Services.Website"],
+
+            "Restaurant" => T["Services.Restaurant"],
+
+            "Booking" => T["Services.Booking"],
+
+            "Webshop" => T["Services.Webshop"],
+
+            _ => service
+        };
+    }
+
+    private string ServiceDescription(string service)
+    {
+        return service switch
+        {
+            "Website" => T["Services.Website.Description"],
+
+            "Restaurant" => T["Services.Restaurant.Description"],
+
+            "Booking" => T["Services.Booking.Description"],
+
+            "Webshop" => T["Services.Webshop.Description"],
+
+            _ => ""
+        };
+    }
+
+    private string PaymentModeLabel(string mode)
+    {
+        return mode switch
+        {
+            "Monthly" => T["PaymentMode.Monthly"],
+
+            "NoSetup" => T["PaymentMode.NoSetup"],
+
+            "Annual" => T["PaymentMode.Annual"],
+
+            "OneTime" => T["PaymentMode.OneTime"],
+
+            _ => mode
+        };
+    }
+
+    private string PaymentPeriodLabel(string mode)
+    {
+        return mode switch
+        {
+            "Monthly" or "NoSetup" => T["Billing.PerMonth"],
+
+            "Annual" => T["Billing.PerYear"],
+
+            _ => ""
+        };
+    }
+
+    private string PaymentModeDescription(string mode)
+    {
+        return mode switch
+        {
+            "Monthly" => T["PaymentMode.Monthly.Description"],
+
+            "NoSetup" => T["PaymentMode.NoSetup.Description"],
+
+            "Annual" => T["PaymentMode.Annual.Description"],
+
+            "OneTime" => T["PaymentMode.OneTime.Description"],
+
+            _ => ""
+        };
+    }
 
     public class PricingPackageVm
     {
         public int Id { get; set; }
+
+        public string ServiceType { get; set; } = "Webshop";
 
         public string Name { get; set; } = "";
 
@@ -492,6 +963,24 @@
         public decimal? OriginalPrice { get; set; }
 
         public string Currency { get; set; } = "kr";
+
+        public decimal SetupFee { get; set; }
+
+        public decimal MonthlyPrice { get; set; }
+
+        public decimal MonthlyPriceWithoutSetup { get; set; }
+
+        public decimal AnnualPrice { get; set; }
+
+        public bool AllowMonthlyPayment { get; set; }
+
+        public bool AllowNoSetupFee { get; set; }
+
+        public bool AllowAnnualPayment { get; set; }
+
+        public int CommitmentMonths { get; set; } = 12;
+
+        public int FreeTrialDays { get; set; }
 
         public bool IsFeatured { get; set; }
 
@@ -507,10 +996,8 @@
 
         public int SortOrder { get; set; }
 
-        public List<PricingFeatureVm> Features { get; set; } =
-            new();
+        public List<PricingFeatureVm> Features { get; set; } = new();
     }
-
 
     public class PricingFeatureVm
     {

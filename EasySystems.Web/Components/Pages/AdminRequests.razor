@@ -69,17 +69,17 @@
 
             <div>
                 <span>@TotalRevenue.ToString("N0") kr</span>
-                <p>@T["AdminRequests.Stats.TotalRevenue"]</p>
+                <p>@T["AdminRequests.Stats.CompletedInitialValue"]</p>
             </div>
 
             <div>
                 <span>@PendingRevenue.ToString("N0") kr</span>
-                <p>@T["AdminRequests.Stats.OpenPipeline"]</p>
+                <p>@T["AdminRequests.Stats.OpenInitialValue"]</p>
             </div>
 
             <div>
                 <span>@MonthlyRevenue.ToString("N0") kr</span>
-                <p>@T["AdminRequests.Stats.ThisMonth"]</p>
+                <p>@T["AdminRequests.Stats.MonthInitialValue"]</p>
             </div>
 
         </section>
@@ -92,11 +92,11 @@
                 <div>
 
                     <h2>
-                        @T["AdminRequests.Revenue.Title"]
+                        @T["AdminRequests.Revenue.EstimatedTitle"]
                     </h2>
 
                     <p class="panel-subtitle">
-                        @T["AdminRequests.Revenue.Subtitle"]
+                        @T["AdminRequests.Revenue.EstimatedSubtitle"]
                     </p>
 
                 </div>
@@ -175,6 +175,20 @@
                     </select>
 
 
+                    <select @bind="selectedService">
+                        <option value="">@T["Services.All"]</option>
+                        @foreach (var service in serviceTypes)
+                        {
+                            <option value="@service">@ServiceText(service)</option>
+                        }
+                    </select>
+                    <select @bind="selectedPayment">
+                        <option value="">@T["PaymentMode.All"]</option>
+                        @foreach (var mode in paymentModes)
+                        {
+                            <option value="@mode">@PaymentText(mode)</option>
+                        }
+                    </select>
                     <select @bind="selectedSort">
 
                         <option value="Newest">
@@ -186,7 +200,7 @@
                         </option>
 
                         <option value="HighestPrice">
-                            @T["AdminRequests.Sort.HighestValue"]
+                            @T["AdminRequests.Sort.HighestInitialValue"]
                         </option>
 
                         <option value="Premium">
@@ -289,6 +303,8 @@
                                 <p>
                                     @request.BusinessType
                                 </p>
+                                <p>@ServiceText(request.ServiceType)
+                                </p>
 
                             </div>
 
@@ -311,20 +327,28 @@
 
                                 <strong class="crm-package-price">
 
-                                    @GetRequestPrice(request).ToString("N0")
-                                    @GetRequestCurrency(request)
+                                    @Money(request, GetRequestPrice(request)) @PeriodText(request.PaymentMode)
 
                                 </strong>
 
 
+                                <small>@PaymentText(request.PaymentMode)</small>
+                                @if (request.SetupFee > 0 || request.OriginalSetupFee.HasValue)
+                                {
+                                    <small>@T["Billing.SetupFee"]: @Money(request, request.SetupFee)</small>
+                                    @if (request.OriginalSetupFee.HasValue && request.OriginalSetupFee.Value > request.SetupFee)
+                                    {
+                                        <small><del>@Money(request, request.OriginalSetupFee.Value)</del></small>
+                                        <small>@T["AdminRequests.Saved"]: @Money(request, request.SetupDiscountAmount)</small>
+                                    }
+                                }
                                 @if (request.OriginalPackagePrice.HasValue &&
                                request.OriginalPackagePrice.Value >
                                GetRequestPrice(request))
                                 {
                                     <span class="crm-package-old-price">
 
-                                        @request.OriginalPackagePrice.Value.ToString("N0")
-                                        @GetRequestCurrency(request)
+                                        @Money(request, request.OriginalPackagePrice.Value)
 
                                     </span>
                                 }
@@ -406,9 +430,10 @@
 
 
                                 <button class="invoice-btn"
+                                        disabled="@invoiceDownloading"
                                         @onclick="() => DownloadInvoice(request.Id)">
 
-                                    @T["AdminRequests.Invoice.Button"]
+                                    @T["AdminRequests.Invoice.DraftTitle"]
 
                                 </button>
 
@@ -535,8 +560,7 @@
                             </span>
 
                             <del>
-                                @selectedRequest.OriginalPackagePrice.Value.ToString("N0")
-                                @GetRequestCurrency(selectedRequest)
+                                @Money(selectedRequest, selectedRequest.OriginalPackagePrice.Value)
                             </del>
 
                         </div>
@@ -550,8 +574,7 @@
                         </span>
 
                         <strong>
-                            @GetRequestPrice(selectedRequest).ToString("N0")
-                            @GetRequestCurrency(selectedRequest)
+                            @Money(selectedRequest, GetRequestPrice(selectedRequest)) @PeriodText(selectedRequest.PaymentMode)
                         </strong>
 
                     </div>
@@ -577,10 +600,7 @@
 
                                     @T["AdminRequests.Saved"]
 
-                                    @((selectedRequest.OriginalPackagePrice.Value -
-                                        GetRequestPrice(selectedRequest)).ToString("N0"))
-
-                                    @GetRequestCurrency(selectedRequest)
+                                    @Money(selectedRequest, GetPackageSaving(selectedRequest))
 
                                 </small>
                             }
@@ -594,9 +614,97 @@
 
 
             <div class="drawer-section">
+                <h3>@T["Billing.PaymentDetails"]</h3>
+                <div class="drawer-grid">
+                    <div><span>@T["Services.Type"]</span><strong>@ServiceText(selectedRequest.ServiceType)</strong></div>
+                    <div><span>@T["PaymentMode.Label"]</span><strong>@PaymentText(selectedRequest.PaymentMode)</strong></div>
+                    <div><span>@T["Billing.SetupFee"]</span><strong>@Money(selectedRequest, selectedRequest.SetupFee)</strong></div>
+                    @if (selectedRequest.PaymentMode == "Monthly" || selectedRequest.PaymentMode == "NoSetup")
+                    {
+                        <div><span>@T["Billing.MonthlyPrice"]</span><strong>@Money(selectedRequest, selectedRequest.MonthlyPrice)</strong></div>
+                    }
+                    @if (selectedRequest.PaymentMode == "Annual")
+                    {
+                        <div><span>@T["Billing.AnnualPrice"]</span><strong>@Money(selectedRequest, selectedRequest.AnnualPrice)</strong></div>
+                    }
+                    <div><span>@T["Billing.CommitmentMonths"]</span><strong>@selectedRequest.CommitmentMonths</strong></div>
+                    <div><span>@T["Billing.TrialDays"]</span><strong>@selectedRequest.FreeTrialDays</strong></div>
+                    <div><span>@T["Billing.FirstPaymentBeforeTrial"]</span><strong>@Money(selectedRequest, GetInitialAmount(selectedRequest))</strong></div>
+                    @if (selectedRequest.TotalCommitmentAmount.HasValue)
+                    {
+                        <div><span>@T["Billing.TotalCommitment"]</span><strong>@Money(selectedRequest, selectedRequest.TotalCommitmentAmount.Value)</strong></div>
+                    }
+                </div>
+                @if (selectedRequest.IsPromotionApplied || GetPackageSaving(selectedRequest) > 0 || selectedRequest.SetupDiscountAmount > 0)
+                {
+                    <div class="crm-price-summary">
+                        <h3>@T["AdminRequests.OfferApplied"]</h3>
+                        @if (selectedRequest.IsPromotionApplied && selectedRequest.PromotionStartsAtUtc.HasValue)
+                        {
+                            <div><span>@T["Promotion.PromotionStartsAtUtc"]</span><strong>@selectedRequest.PromotionStartsAtUtc.Value.ToString("yyyy-MM-dd HH:mm")</strong></div>
+                        }
+                        @if (selectedRequest.IsPromotionApplied && selectedRequest.PromotionEndsAtUtc.HasValue)
+                        {
+                            <div><span>@T["Promotion.PromotionEndsAtUtc"]</span><strong>@selectedRequest.PromotionEndsAtUtc.Value.ToString("yyyy-MM-dd HH:mm")</strong></div>
+                        }
+                        @if (selectedRequest.OriginalSetupFee.HasValue && selectedRequest.OriginalSetupFee.Value > selectedRequest.SetupFee)
+                        {
+                            <div>
+                                <span>@T["Billing.SetupFee"]</span>
+                                <del>@Money(selectedRequest, selectedRequest.OriginalSetupFee.Value)</del>
+                                <strong>@Money(selectedRequest, selectedRequest.SetupFee)</strong>
+                                <small>@T["AdminRequests.Saved"]: @Money(selectedRequest, selectedRequest.SetupDiscountAmount)</small>
+                                @if (selectedRequest.SetupDiscountPercentage.HasValue)
+                                {
+                                    <small>-@(selectedRequest.SetupDiscountPercentage.Value)%</small>
+                                }
+                            </div>
+                        }
+                        @if (selectedRequest.OriginalMonthlyPrice.HasValue && selectedRequest.OriginalMonthlyPrice.Value > selectedRequest.MonthlyPrice)
+                        {
+                            <div>
+                                <span>@T["Billing.MonthlyPrice"]</span>
+                                <del>@Money(selectedRequest, selectedRequest.OriginalMonthlyPrice.Value)</del>
+                                <strong>@Money(selectedRequest, selectedRequest.MonthlyPrice)</strong>
+                                <small>@T["AdminRequests.Saved"]: @Money(selectedRequest, GetPackageSaving(selectedRequest))</small>
+                            </div>
+                        }
+                        @if (selectedRequest.OriginalAnnualPrice.HasValue && selectedRequest.OriginalAnnualPrice.Value > selectedRequest.AnnualPrice)
+                        {
+                            <div>
+                                <span>@T["Billing.AnnualPrice"]</span>
+                                <del>@Money(selectedRequest, selectedRequest.OriginalAnnualPrice.Value)</del>
+                                <strong>@Money(selectedRequest, selectedRequest.AnnualPrice)</strong>
+                                <small>@T["AdminRequests.Saved"]: @Money(selectedRequest, GetPackageSaving(selectedRequest))</small>
+                            </div>
+                        }
+                        @if (selectedRequest.OriginalFirstPaymentAmount.HasValue && selectedRequest.OriginalFirstPaymentAmount.Value > GetInitialAmount(selectedRequest))
+                        {
+                            <div>
+                                <span>@T["Billing.FirstPaymentBeforeTrial"]</span>
+                                <del>@Money(selectedRequest, selectedRequest.OriginalFirstPaymentAmount.Value)</del>
+                                <strong>@Money(selectedRequest, GetInitialAmount(selectedRequest))</strong>
+                                <small>@T["AdminRequests.Saved"]: @Money(selectedRequest, GetInitialSaving(selectedRequest))</small>
+                            </div>
+                        }
+                        @if (selectedRequest.TotalCommitmentAmount.HasValue && selectedRequest.OriginalTotalCommitmentAmount.HasValue && selectedRequest.OriginalTotalCommitmentAmount.Value > selectedRequest.TotalCommitmentAmount.Value)
+                        {
+                            <div>
+                                <span>@T["Billing.TotalCommitment"]</span>
+                                <del>@Money(selectedRequest, selectedRequest.OriginalTotalCommitmentAmount.Value)</del>
+                                <strong>@Money(selectedRequest, selectedRequest.TotalCommitmentAmount.Value)</strong>
+                                <small>@T["AdminRequests.Saved"]: @Money(selectedRequest, selectedRequest.TotalCommitmentDiscountAmount ?? (selectedRequest.OriginalTotalCommitmentAmount.Value - selectedRequest.TotalCommitmentAmount.Value))</small>
+                            </div>
+                        }
+                    </div>
+                }
+                <p class="panel-subtitle">@T["Billing.EstimateNotice"]</p>
+            </div>
+
+            <div class="drawer-section">
 
                 <h3>
-                    @T["AdminRequests.Invoice.Title"]
+                    @T["AdminRequests.Invoice.DraftTitle"]
                 </h3>
 
 
@@ -630,12 +738,14 @@
                 </div>
 
 
+                <p class="panel-subtitle">@T["AdminRequests.Invoice.DraftNotice"]</p>
                 <div class="save-row">
 
                     <button class="invoice-btn"
+                            disabled="@invoiceDownloading"
                             @onclick="() => DownloadInvoice(selectedRequest.Id)">
 
-                        @T["AdminRequests.Invoice.Download"]
+                        @T["AdminRequests.Invoice.DownloadDraft"]
 
                     </button>
 
@@ -941,6 +1051,10 @@
     private string search = "";
 
     private string selectedStatus = "";
+    private string selectedService = "";
+    private string selectedPayment = "";
+    private readonly string[] serviceTypes = { "Website", "Restaurant", "Booking", "Webshop" };
+    private readonly string[] paymentModes = { "OneTime", "Monthly", "NoSetup", "Annual" };
 
     private string selectedSort = "Newest";
 
@@ -996,8 +1110,8 @@
         requests
             .Where(
                 x => x.Status == "Completed")
-            .Sum(
-                GetRequestPrice);
+            .Where(IsSek)
+            .Sum(GetInitialAmount);
 
 
     private decimal PendingRevenue =>
@@ -1008,8 +1122,8 @@
                     x.Status == "In Review" ||
                     x.Status == "Approved" ||
                     x.Status == "In Progress")
-            .Sum(
-                GetRequestPrice);
+            .Where(IsSek)
+            .Sum(GetInitialAmount);
 
 
     private decimal MonthlyRevenue =>
@@ -1021,8 +1135,8 @@
                     DateTime.UtcNow.Month &&
                     x.CreatedAtUtc.Year ==
                     DateTime.UtcNow.Year)
-            .Sum(
-                GetRequestPrice);
+            .Where(IsSek)
+            .Sum(GetInitialAmount);
 
 
     private List<ChartItem> MonthlyChartData =>
@@ -1047,8 +1161,8 @@
                             DateTime.UtcNow.Year &&
                             x.CreatedAtUtc.Month == i)
 
-                    .Sum(
-                        GetRequestPrice);
+                    .Where(IsSek)
+                    .Sum(GetInitialAmount);
 
 
             data.Add(
@@ -1069,8 +1183,8 @@
         foreach (var item in data)
         {
             item.Height =
-                max <= 0
-                    ? 8
+                max <= 0 || item.Amount <= 0
+                    ? 0
                     : Math.Max(
                         8,
                         (int)Math.Round(
@@ -1177,74 +1291,50 @@
     }
 
 
-    private decimal GetRequestPrice(
-        StoreRequestViewModel request)
+    private decimal GetRequestPrice(StoreRequestViewModel request) => request.PackagePrice;
+
+    private decimal GetInitialAmount(StoreRequestViewModel request) =>
+        request.PaymentMode == "OneTime" ? request.PackagePrice : request.FirstPaymentAmount;
+
+    private decimal GetPackageSaving(StoreRequestViewModel request) =>
+        request.PackageDiscountAmount > 0 ? request.PackageDiscountAmount :
+        Math.Max(0m, (request.OriginalPackagePrice ?? request.PackagePrice) - request.PackagePrice);
+
+    private decimal GetInitialSaving(StoreRequestViewModel request) =>
+        request.FirstPaymentDiscountAmount > 0 ? request.FirstPaymentDiscountAmount :
+        Math.Max(0m, (request.OriginalFirstPaymentAmount ?? GetInitialAmount(request)) - GetInitialAmount(request));
+
+    private string Money(StoreRequestViewModel request, decimal amount) =>
+        $"{amount.ToString("N2")} {GetRequestCurrency(request)}";
+
+    private string ServiceText(string service) => service switch
     {
-        if (request.PackagePrice > 0)
-        {
-            return request.PackagePrice;
-        }
+        "Website" => T["Services.Website"],
+        "Restaurant" => T["Services.Restaurant"],
+        "Booking" => T["Services.Booking"],
+        "Webshop" => T["Services.Webshop"],
+        _ => service
+    };
 
+    private string PaymentText(string mode) => mode switch
+    {
+        "OneTime" => T["PaymentMode.OneTime"],
+        "Monthly" => T["PaymentMode.Monthly"],
+        "NoSetup" => T["PaymentMode.NoSetup"],
+        "Annual" => T["PaymentMode.Annual"],
+        _ => mode
+    };
 
-        var priceAnswer =
-            request.Answers
-                .FirstOrDefault(
-                    x =>
-                        x.Question.Equals(
-                            "Package Price",
-                            StringComparison.OrdinalIgnoreCase));
+    private string PeriodText(string mode) => mode switch
+    {
+        "Monthly" or "NoSetup" => T["Billing.PerMonth"],
+        "Annual" => T["Billing.PerYear"],
+        _ => ""
+    };
 
-
-        priceAnswer ??=
-            request.Answers
-                .FirstOrDefault(
-                    x =>
-                        x.Question.Equals(
-                            "Budget",
-                            StringComparison.OrdinalIgnoreCase));
-
-
-        if (priceAnswer is null ||
-            string.IsNullOrWhiteSpace(
-                priceAnswer.Answer))
-        {
-            return 0;
-        }
-
-
-        var cleaned =
-            priceAnswer.Answer
-
-                .Replace(
-                    "kr",
-                    "",
-                    StringComparison.OrdinalIgnoreCase)
-
-                .Replace(
-                    "SEK",
-                    "",
-                    StringComparison.OrdinalIgnoreCase)
-
-                .Replace(" ", "")
-
-                .Replace(",", "")
-
-                .Trim();
-
-
-        if (decimal.TryParse(
-                cleaned,
-                NumberStyles.Any,
-                CultureInfo.InvariantCulture,
-                out var parsed))
-        {
-            return parsed;
-        }
-
-
-        return 0;
-    }
-
+    private bool IsSek(StoreRequestViewModel request) =>
+        string.Equals(GetRequestCurrency(request), "kr", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(GetRequestCurrency(request), "SEK", StringComparison.OrdinalIgnoreCase);
 
     private string GetRequestCurrency(
         StoreRequestViewModel request)
@@ -1314,7 +1404,9 @@
                             string.IsNullOrWhiteSpace(selectedStatus)
                             ||
                             x.Status == selectedStatus
-                        ));
+                        ) &&
+                        (string.IsNullOrWhiteSpace(selectedService) || x.ServiceType == selectedService) &&
+                        (string.IsNullOrWhiteSpace(selectedPayment) || x.PaymentMode == selectedPayment));
 
 
             return selectedSort switch
@@ -1325,8 +1417,8 @@
 
                 "HighestPrice" =>
                     query
-                        .OrderByDescending(
-                            GetRequestPrice)
+                        .OrderByDescending(IsSek)
+                        .ThenByDescending(x => IsSek(x) ? GetInitialAmount(x) : 0m)
 
                         .ThenByDescending(
                             x => x.CreatedAtUtc),
@@ -1846,7 +1938,7 @@
 
             await JS.InvokeVoidAsync(
                 "downloadFileFromBytes",
-                $"invoice-{requestId}-{invoiceCulture}.pdf",
+                $"invoice-draft-{requestId}-{invoiceCulture}.pdf",
                 base64);
         }
         catch
@@ -1935,6 +2027,29 @@
         public string StoreName { get; set; } = "";
 
         public string BusinessType { get; set; } = "";
+
+        public string ServiceType { get; set; } = "Webshop";
+        public string PaymentMode { get; set; } = "OneTime";
+        public decimal SetupFee { get; set; }
+        public decimal MonthlyPrice { get; set; }
+        public decimal AnnualPrice { get; set; }
+        public int CommitmentMonths { get; set; }
+        public int FreeTrialDays { get; set; }
+        public decimal FirstPaymentAmount { get; set; }
+        public decimal? TotalCommitmentAmount { get; set; }
+        public decimal? OriginalSetupFee { get; set; }
+        public decimal? OriginalMonthlyPrice { get; set; }
+        public decimal? OriginalAnnualPrice { get; set; }
+        public bool IsPromotionApplied { get; set; }
+        public DateTime? PromotionStartsAtUtc { get; set; }
+        public DateTime? PromotionEndsAtUtc { get; set; }
+        public decimal PackageDiscountAmount { get; set; }
+        public decimal SetupDiscountAmount { get; set; }
+        public int? SetupDiscountPercentage { get; set; }
+        public decimal FirstPaymentDiscountAmount { get; set; }
+        public decimal? OriginalFirstPaymentAmount { get; set; }
+        public decimal? OriginalTotalCommitmentAmount { get; set; }
+        public decimal? TotalCommitmentDiscountAmount { get; set; }
 
         public int? PricingPackageId { get; set; }
 

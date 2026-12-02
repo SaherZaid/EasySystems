@@ -1,4 +1,6 @@
-﻿using EasySystems.Infrastructure.Data;
+﻿
+using System.Globalization;
+using EasySystems.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,10 +16,16 @@ namespace EasySystems.Api.Controllers;
 public class InvoicesController : ControllerBase
 {
     private readonly AppDbContext _dbContext;
+    private readonly IConfiguration _configuration;
 
-    public InvoicesController(AppDbContext dbContext)
+
+    public InvoicesController(
+        AppDbContext dbContext,
+        IConfiguration configuration)
     {
         _dbContext = dbContext;
+
+        _configuration = configuration;
 
         QuestPDF.Settings.License =
             LicenseType.Community;
@@ -25,7 +33,7 @@ public class InvoicesController : ControllerBase
 
 
     // =========================================================
-    // GENERATE INVOICE
+    // GENERATE INVOICE DRAFT
     // =========================================================
 
     [HttpGet("request/{requestId:int}")]
@@ -33,61 +41,105 @@ public class InvoicesController : ControllerBase
         int requestId,
         [FromQuery] string culture = "en")
     {
-        culture =
-            NormalizeCulture(culture);
+        culture = NormalizeCulture(culture);
 
 
-        var data =
-            await (
-                from storeRequest
-                    in _dbContext.StoreRequests
+        // =====================================================
+        // LOAD REQUEST SNAPSHOT
+        // =====================================================
 
-                join user
-                    in _dbContext.UserAccounts
+        var data = await
+        (
+            from storeRequest
+                in _dbContext.StoreRequests.AsNoTracking()
 
-                on storeRequest.UserAccountId
-                    equals user.Id
+            join user
+                in _dbContext.UserAccounts.AsNoTracking()
 
-                where storeRequest.Id ==
-                      requestId
+            on storeRequest.UserAccountId
+                equals user.Id
 
-                select new
-                {
-                    storeRequest.Id,
+            where storeRequest.Id == requestId
 
-                    storeRequest.PricingPackageId,
+            select new
+            {
+                storeRequest.Id,
 
-                    storeRequest.StoreName,
+                storeRequest.PricingPackageId,
 
-                    storeRequest.BusinessType,
+                storeRequest.StoreName,
 
-                    storeRequest.PackageName,
+                storeRequest.BusinessType,
 
-                    storeRequest.PackagePrice,
+                storeRequest.ServiceType,
 
-                    storeRequest.OriginalPackagePrice,
+                storeRequest.PackageName,
 
-                    storeRequest.DiscountPercentage,
+                storeRequest.PackagePrice,
 
-                    storeRequest.PackageCurrency,
+                storeRequest.OriginalPackagePrice,
 
-                    storeRequest.Status,
+                storeRequest.DiscountPercentage,
 
-                    storeRequest.CreatedAtUtc,
+                storeRequest.PackageCurrency,
 
-                    CustomerName =
-                        user.FirstName +
-                        " " +
-                        user.LastName,
+                storeRequest.PaymentMode,
 
-                    CustomerEmail =
-                        user.Email,
+                storeRequest.SetupFee,
 
-                    CustomerPhone =
-                        user.PhoneNumber
-                }
-            )
-            .FirstOrDefaultAsync();
+                storeRequest.MonthlyPrice,
+
+                storeRequest.AnnualPrice,
+
+                storeRequest.CommitmentMonths,
+
+                storeRequest.FreeTrialDays,
+
+                storeRequest.FirstPaymentAmount,
+
+                storeRequest.TotalCommitmentAmount,
+
+                storeRequest.OriginalSetupFee,
+
+                storeRequest.OriginalMonthlyPrice,
+
+                storeRequest.OriginalAnnualPrice,
+
+                storeRequest.IsPromotionApplied,
+
+                storeRequest.PromotionStartsAtUtc,
+
+                storeRequest.PromotionEndsAtUtc,
+
+                storeRequest.PackageDiscountAmount,
+
+                storeRequest.SetupDiscountAmount,
+
+                storeRequest.SetupDiscountPercentage,
+
+                storeRequest.FirstPaymentDiscountAmount,
+
+                storeRequest.OriginalFirstPaymentAmount,
+
+                storeRequest.OriginalTotalCommitmentAmount,
+
+                storeRequest.TotalCommitmentDiscountAmount,
+
+                storeRequest.Status,
+
+                storeRequest.CreatedAtUtc,
+
+                CustomerName =
+                    user.FirstName + " " + user.LastName,
+
+                CustomerEmail =
+                    user.Email,
+
+                CustomerPhone =
+                    user.PhoneNumber
+            }
+        )
+        .FirstOrDefaultAsync();
 
 
         if (data is null)
@@ -98,509 +150,1259 @@ public class InvoicesController : ControllerBase
 
 
         // =====================================================
-        // PACKAGE TRANSLATION
+        // VALIDATE PAYMENT MODE
         // =====================================================
 
-        string packageName =
-            data.PackageName;
+        var paymentMode =
+            string.IsNullOrWhiteSpace(data.PaymentMode)
+                ? "OneTime"
+                : data.PaymentMode;
+
+
+        var allowedPaymentModes = new[]
+        {
+            "OneTime",
+            "Monthly",
+            "NoSetup",
+            "Annual"
+        };
+
+
+        if (!allowedPaymentModes.Contains(paymentMode))
+        {
+            return BadRequest(
+                "Invalid payment mode.");
+        }
+
+
+        // =====================================================
+        // PACKAGE NAME TRANSLATION
+        // =====================================================
+
+        var packageName = data.PackageName;
 
 
         if (data.PricingPackageId.HasValue)
         {
             var packageTranslation =
                 await _dbContext.PricingPackages
-
-                    .Where(
-                        x =>
-                            x.Id ==
-                            data.PricingPackageId.Value)
-
-                    .Select(
-                        x => new
-                        {
-                            x.Name,
-
-                            x.NameSv,
-
-                            x.NameAr
-                        })
-
+                    .AsNoTracking()
+                    .Where(x =>
+                        x.Id == data.PricingPackageId.Value)
+                    .Select(x => new
+                    {
+                        x.Name,
+                        x.NameSv,
+                        x.NameAr
+                    })
                     .FirstOrDefaultAsync();
 
 
-            if (packageTranslation is not null)
+            if (packageTranslation is not null &&
+                string.Equals(
+                    packageTranslation.Name,
+                    data.PackageName,
+                    StringComparison.Ordinal))
             {
-                packageName =
-                    culture switch
-                    {
-                        "sv" =>
-                            !string.IsNullOrWhiteSpace(
-                                packageTranslation.NameSv)
-                                ? packageTranslation.NameSv
-                                : packageTranslation.Name,
+                packageName = culture switch
+                {
+                    "sv" when
+                        !string.IsNullOrWhiteSpace(
+                            packageTranslation.NameSv)
+                        => packageTranslation.NameSv,
 
-                        "ar" =>
-                            !string.IsNullOrWhiteSpace(
-                                packageTranslation.NameAr)
-                                ? packageTranslation.NameAr
-                                : packageTranslation.Name,
+                    "ar" when
+                        !string.IsNullOrWhiteSpace(
+                            packageTranslation.NameAr)
+                        => packageTranslation.NameAr,
 
-                        _ =>
-                            packageTranslation.Name
-                    };
+                    _ => data.PackageName
+                };
             }
         }
 
 
         // =====================================================
-        // PRICE SNAPSHOT
+        // LOCALIZATION
         // =====================================================
 
-        /*
-         * أهم تعديل هنا:
-         *
-         * نستخدم السعر المحفوظ داخل الطلب نفسه.
-         *
-         * ما نستخدم سعر الباقة الحالي.
-         */
-        var price =
-            data.PackagePrice;
+        string L(string en, string sv, string ar)
+        {
+            return culture switch
+            {
+                "sv" => sv,
+
+                "ar" => ar,
+
+                _ => en
+            };
+        }
 
 
         var currency =
-            string.IsNullOrWhiteSpace(
-                data.PackageCurrency)
+            string.IsNullOrWhiteSpace(data.PackageCurrency)
                 ? "kr"
                 : data.PackageCurrency;
 
 
+        string Money(decimal amount)
+        {
+            return
+                $"{amount.ToString("N2", new CultureInfo("sv-SE"))} " +
+                currency;
+        }
+
+
         // =====================================================
-        // VAT
+        // COMPANY SETTINGS
         // =====================================================
+
+        var companyName =
+            _configuration["InvoiceSettings:CompanyName"]
+            ?? "EasySystems";
+
+
+        var companyEmail =
+            _configuration["InvoiceSettings:CompanyEmail"]
+            ?? "";
+
+
+        var companyAddress =
+            _configuration["InvoiceSettings:CompanyAddress"]
+            ?? "";
+
+
+        var organizationNumber =
+            _configuration["InvoiceSettings:OrganizationNumber"]
+            ?? "";
+
+
+        var vatNumber =
+            _configuration["InvoiceSettings:VatNumber"]
+            ?? "";
+
+
+        var approvedForFSkatt =
+            _configuration.GetValue<bool>(
+                "InvoiceSettings:ApprovedForFSkatt",
+                false);
+
+
+        var vatRegistered =
+            _configuration.GetValue<bool>(
+                "InvoiceSettings:VatRegistered",
+                false);
+
 
         var vatRate =
-            0.25m;
+            vatRegistered
+                ? _configuration.GetValue<decimal>(
+                    "InvoiceSettings:VatRate",
+                    0.25m)
+                : 0m;
 
 
-        var vat =
-            price * vatRate;
+        var pricesIncludeVat =
+            _configuration.GetValue<bool>(
+                "InvoiceSettings:PricesIncludeVat",
+                false);
 
 
-        var total =
-            price + vat;
-
-
-        // =====================================================
-        // INVOICE NUMBER
-        // =====================================================
-
-        var invoiceNumber =
-            $"INV-{DateTime.UtcNow:yyyyMMdd}-{data.Id:D4}";
-
-
-        // =====================================================
-        // TRANSLATIONS
-        // =====================================================
-
-        var text =
-            GetInvoiceText(culture);
+        if (vatRate < 0 || vatRate > 1)
+        {
+            return BadRequest(
+                "Invalid VAT configuration.");
+        }
 
 
         // =====================================================
-        // PDF
+        // PAYMENT SETTINGS
         // =====================================================
 
-        var pdf =
-            Document.Create(
-                container =>
+        var bankgiro =
+            _configuration["InvoiceSettings:Bankgiro"]
+            ?? "";
+
+
+        var swish =
+            _configuration["InvoiceSettings:Swish"]
+            ?? "";
+
+
+        var iban =
+            _configuration["InvoiceSettings:IBAN"]
+            ?? "";
+
+
+        var bic =
+            _configuration["InvoiceSettings:BIC"]
+            ?? "";
+
+
+        // =====================================================
+        // BUILD INVOICE LINES
+        // =====================================================
+
+        var lines = new List<InvoiceLine>();
+
+
+        void AddLine(
+            string description,
+            decimal amount)
+        {
+            lines.Add(new InvoiceLine
+            {
+                Description = description,
+
+                PackageName = packageName,
+
+                Quantity = 1,
+
+                UnitPrice = amount
+            });
+        }
+
+
+        switch (paymentMode)
+        {
+            // =============================================
+            // ONE-TIME PAYMENT
+            // =============================================
+
+            case "OneTime":
+
+                if (data.PackagePrice <= 0)
                 {
-                    container.Page(
-                        page =>
+                    return BadRequest(
+                        "Invalid package price.");
+                }
+
+
+                AddLine(
+                    L(
+                        "One-time project payment",
+                        "Engångsbetalning för projekt",
+                        "دفعة واحدة للمشروع"),
+
+                    data.PackagePrice);
+
+                break;
+
+
+            // =============================================
+            // MONTHLY WITH SETUP FEE
+            // =============================================
+
+            case "Monthly":
+
+                if (data.MonthlyPrice <= 0 ||
+                    data.SetupFee < 0)
+                {
+                    return BadRequest(
+                        "Invalid monthly pricing.");
+                }
+
+
+                if (data.SetupFee > 0 || data.OriginalSetupFee > 0)
+                {
+                    AddLine(
+                        L(
+                            "One-time setup fee",
+                            "Startavgift",
+                            "رسوم التأسيس"),
+
+                        data.SetupFee);
+                }
+
+
+                AddLine(
+                    L(
+                        "First monthly subscription",
+                        "Första månadsabonnemanget",
+                        "الاشتراك الشهري الأول"),
+
+                    data.MonthlyPrice);
+
+                break;
+
+
+            // =============================================
+            // MONTHLY WITHOUT SETUP FEE
+            // =============================================
+
+            case "NoSetup":
+
+                if (data.MonthlyPrice <= 0)
+                {
+                    return BadRequest(
+                        "Invalid monthly pricing.");
+                }
+
+
+                AddLine(
+                    L(
+                        "First monthly subscription",
+                        "Första månadsabonnemanget",
+                        "الاشتراك الشهري الأول"),
+
+                    data.MonthlyPrice);
+
+                break;
+
+
+            // =============================================
+            // ANNUAL PAYMENT
+            // =============================================
+
+            case "Annual":
+
+                if (data.AnnualPrice <= 0 ||
+                    data.SetupFee < 0)
+                {
+                    return BadRequest(
+                        "Invalid annual pricing.");
+                }
+
+
+                if (data.SetupFee > 0 || data.OriginalSetupFee > 0)
+                {
+                    AddLine(
+                        L(
+                            "One-time setup fee",
+                            "Startavgift",
+                            "رسوم التأسيس"),
+
+                        data.SetupFee);
+                }
+
+
+                AddLine(
+                    L(
+                        "First annual subscription",
+                        "Första årsabonnemanget",
+                        "الاشتراك السنوي الأول"),
+
+                    data.AnnualPrice);
+
+                break;
+        }
+
+
+        // =====================================================
+        // CALCULATE TOTALS
+        // =====================================================
+
+        var selectedAmount =
+            lines.Sum(x => x.Total);
+
+
+        decimal subtotal;
+
+        decimal vat;
+
+        decimal total;
+
+
+        if (vatRegistered && pricesIncludeVat)
+        {
+            total = selectedAmount;
+
+            subtotal = Math.Round(
+                total / (1 + vatRate),
+                2,
+                MidpointRounding.AwayFromZero);
+
+
+            vat = total - subtotal;
+        }
+        else
+        {
+            subtotal = selectedAmount;
+
+
+            vat = Math.Round(
+                subtotal * vatRate,
+                2,
+                MidpointRounding.AwayFromZero);
+
+
+            total = subtotal + vat;
+        }
+
+
+        // =====================================================
+        // DRAFT REFERENCE
+        // =====================================================
+
+        var draftNumber =
+            $"DRAFT-{data.Id:D6}";
+
+
+        var generatedDate =
+            DateTime.UtcNow.ToString("yyyy-MM-dd");
+
+
+        // =====================================================
+        // PDF GENERATION
+        // =====================================================
+
+        var pdf = Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A4);
+
+                page.Margin(40);
+
+                page.DefaultTextStyle(
+                    x => x.FontSize(11));
+
+
+                if (culture == "ar")
+                {
+                    page.ContentFromRightToLeft();
+                }
+
+
+                // =============================================
+                // HEADER
+                // =============================================
+
+                page.Header().Column(col =>
+                {
+                    col.Item().Row(row =>
+                    {
+                        row.RelativeItem().Column(left =>
                         {
-                            page.Size(
-                                PageSizes.A4);
-
-
-                            page.Margin(
-                                40);
-
-
-                            page.DefaultTextStyle(
-                                x =>
-                                    x.FontSize(11));
-
-
-                            // =================================
-                            // HEADER
-                            // =================================
-
-                            page.Header()
-                                .Column(
-                                    col =>
-                                    {
-                                        col.Item()
-                                            .Row(
-                                                row =>
-                                                {
-                                                    row.RelativeItem()
-                                                        .Column(
-                                                            left =>
-                                                            {
-                                                                left.Item()
-                                                                    .Text("EasySystems")
-                                                                    .FontSize(28)
-                                                                    .Bold()
-                                                                    .FontColor(
-                                                                        Colors.Blue.Medium);
-
-
-                                                                left.Item()
-                                                                    .Text(
-                                                                        text.CompanySubtitle)
-                                                                    .FontSize(10)
-                                                                    .FontColor(
-                                                                        Colors.Grey.Darken1);
-                                                            });
-
-
-                                                    row.ConstantItem(180)
-                                                        .Column(
-                                                            right =>
-                                                            {
-                                                                right.Item()
-                                                                    .AlignRight()
-                                                                    .Text(
-                                                                        text.Invoice)
-                                                                    .FontSize(26)
-                                                                    .Bold();
-
-
-                                                                right.Item()
-                                                                    .AlignRight()
-                                                                    .Text(
-                                                                        invoiceNumber)
-                                                                    .FontColor(
-                                                                        Colors.Grey.Darken1);
-                                                            });
-                                                });
-
-
-                                        col.Item()
-                                            .PaddingTop(20)
-                                            .LineHorizontal(1)
-                                            .LineColor(
-                                                Colors.Grey.Lighten2);
-                                    });
-
-
-                            // =================================
-                            // CONTENT
-                            // =================================
-
-                            page.Content()
-                                .PaddingVertical(25)
-                                .Column(
-                                    col =>
-                                    {
-                                        col.Spacing(
-                                            20);
-
-
-                                        // =====================
-                                        // CUSTOMER / DETAILS
-                                        // =====================
-
-                                        col.Item()
-                                            .Row(
-                                                row =>
-                                                {
-                                                    row.RelativeItem()
-                                                        .Column(
-                                                            left =>
-                                                            {
-                                                                left.Item()
-                                                                    .Text(
-                                                                        text.BillTo)
-                                                                    .Bold()
-                                                                    .FontSize(14);
-
-
-                                                                left.Item()
-                                                                    .Text(
-                                                                        data.CustomerName);
-
-
-                                                                left.Item()
-                                                                    .Text(
-                                                                        data.CustomerEmail);
-
-
-                                                                left.Item()
-                                                                    .Text(
-                                                                        data.CustomerPhone);
-                                                            });
-
-
-                                                    row.RelativeItem()
-                                                        .Column(
-                                                            right =>
-                                                            {
-                                                                right.Item()
-                                                                    .Text(
-                                                                        text.InvoiceDetails)
-                                                                    .Bold()
-                                                                    .FontSize(14);
-
-
-                                                                right.Item()
-                                                                    .Text(
-                                                                        $"{text.Date}: {DateTime.UtcNow:yyyy-MM-dd}");
-
-
-                                                                right.Item()
-                                                                    .Text(
-                                                                        $"{text.RequestId}: #{data.Id}");
-
-
-                                                                right.Item()
-                                                                    .Text(
-                                                                        $"{text.Status}: {TranslateStatus(data.Status, culture)}");
-                                                            });
-                                                });
-
-
-                                        // =====================
-                                        // TABLE
-                                        // =====================
-
-                                        col.Item()
-                                            .Table(
-                                                table =>
-                                                {
-                                                    table.ColumnsDefinition(
-                                                        columns =>
-                                                        {
-                                                            columns.RelativeColumn(3);
-
-                                                            columns.RelativeColumn(2);
-
-                                                            columns.RelativeColumn(1);
-
-                                                            columns.RelativeColumn(1);
-                                                        });
-
-
-                                                    table.Header(
-                                                        header =>
-                                                        {
-                                                            header.Cell()
-                                                                .Element(
-                                                                    HeaderCell)
-                                                                .Text(
-                                                                    text.Description);
-
-
-                                                            header.Cell()
-                                                                .Element(
-                                                                    HeaderCell)
-                                                                .Text(
-                                                                    text.Package);
-
-
-                                                            header.Cell()
-                                                                .Element(
-                                                                    HeaderCell)
-                                                                .AlignRight()
-                                                                .Text(
-                                                                    text.Quantity);
-
-
-                                                            header.Cell()
-                                                                .Element(
-                                                                    HeaderCell)
-                                                                .AlignRight()
-                                                                .Text(
-                                                                    text.Price);
-                                                        });
-
-
-                                                    table.Cell()
-                                                        .Element(Cell)
-                                                        .Text(
-                                                            $"{data.StoreName} - {data.BusinessType}");
-
-
-                                                    table.Cell()
-                                                        .Element(Cell)
-                                                        .Text(
-                                                            packageName);
-
-
-                                                    table.Cell()
-                                                        .Element(Cell)
-                                                        .AlignRight()
-                                                        .Text("1");
-
-
-                                                    table.Cell()
-                                                        .Element(Cell)
-                                                        .AlignRight()
-                                                        .Text(
-                                                            $"{price:N0} {currency}");
-                                                });
-
-
-                                        // =====================
-                                        // TOTALS
-                                        // =====================
-
-                                        col.Item()
-                                            .AlignRight()
-                                            .Width(250)
-                                            .Column(
-                                                totalCol =>
-                                                {
-                                                    totalCol.Item()
-                                                        .Row(
-                                                            row =>
-                                                            {
-                                                                row.RelativeItem()
-                                                                    .Text(
-                                                                        text.Subtotal);
-
-
-                                                                row.ConstantItem(100)
-                                                                    .AlignRight()
-                                                                    .Text(
-                                                                        $"{price:N0} {currency}");
-                                                            });
-
-
-                                                    totalCol.Item()
-                                                        .Row(
-                                                            row =>
-                                                            {
-                                                                row.RelativeItem()
-                                                                    .Text(
-                                                                        text.Vat);
-
-
-                                                                row.ConstantItem(100)
-                                                                    .AlignRight()
-                                                                    .Text(
-                                                                        $"{vat:N0} {currency}");
-                                                            });
-
-
-                                                    totalCol.Item()
-                                                        .PaddingTop(8)
-                                                        .LineHorizontal(1)
-                                                        .LineColor(
-                                                            Colors.Grey.Lighten2);
-
-
-                                                    totalCol.Item()
-                                                        .PaddingTop(8)
-                                                        .Row(
-                                                            row =>
-                                                            {
-                                                                row.RelativeItem()
-                                                                    .Text(
-                                                                        text.Total)
-                                                                    .Bold()
-                                                                    .FontSize(14);
-
-
-                                                                row.ConstantItem(100)
-                                                                    .AlignRight()
-                                                                    .Text(
-                                                                        $"{total:N0} {currency}")
-                                                                    .Bold()
-                                                                    .FontSize(14);
-                                                            });
-                                                });
-
-
-                                        // =====================
-                                        // DISCOUNT
-                                        // =====================
-
-                                        if (data.DiscountPercentage.HasValue &&
-                                            data.DiscountPercentage.Value > 0)
-                                        {
-                                            col.Item()
-                                                .Background(
-                                                    Colors.Green.Lighten5)
-                                                .Padding(12)
-                                                .Column(
-                                                    discountCol =>
-                                                    {
-                                                        discountCol.Item()
-                                                            .Text(
-                                                                $"{text.Discount}: {data.DiscountPercentage.Value}%")
-                                                            .Bold();
-
-
-                                                        if (data.OriginalPackagePrice.HasValue)
-                                                        {
-                                                            var saving =
-                                                                data.OriginalPackagePrice.Value -
-                                                                data.PackagePrice;
-
-
-                                                            discountCol.Item()
-                                                                .Text(
-                                                                    $"{text.YouSaved}: {saving:N0} {currency}");
-                                                        }
-                                                    });
-                                        }
-
-
-                                        // =====================
-                                        // PAYMENT INFORMATION
-                                        // =====================
-
-                                        col.Item()
-                                            .PaddingTop(20)
-                                            .Background(
-                                                Colors.Blue.Lighten5)
-                                            .Padding(16)
-                                            .Column(
-                                                note =>
-                                                {
-                                                    note.Item()
-                                                        .Text(
-                                                            text.PaymentInformation)
-                                                        .Bold();
-
-
-                                                    note.Item()
-                                                        .Text(
-                                                            text.PaymentInformationText);
-                                                });
-                                    });
-
-
-                            // =================================
-                            // FOOTER
-                            // =================================
-
-                            page.Footer()
-                                .AlignCenter()
+                            left.Item()
+                                .Text(companyName)
+                                .FontSize(28)
+                                .Bold()
+                                .FontColor(
+                                    Colors.Blue.Medium);
+
+
+                            left.Item()
                                 .Text(
-                                    $"© EasySystems • {text.ThankYou}")
+                                    L(
+                                        "Professional digital solutions",
+                                        "Professionella digitala lösningar",
+                                        "حلول رقمية احترافية"))
                                 .FontSize(10)
                                 .FontColor(
                                     Colors.Grey.Darken1);
+
+
+                            if (!string.IsNullOrWhiteSpace(
+                                    companyAddress))
+                            {
+                                left.Item()
+                                    .Text(companyAddress)
+                                    .FontSize(10);
+                            }
+
+
+                            if (!string.IsNullOrWhiteSpace(
+                                    companyEmail))
+                            {
+                                left.Item()
+                                    .Text(companyEmail)
+                                    .FontSize(10);
+                            }
+
+
+                            if (!string.IsNullOrWhiteSpace(
+                                    organizationNumber))
+                            {
+                                left.Item()
+                                    .Text(
+                                        $"{L("Organization number", "Organisationsnummer", "رقم المنشأة")}: " +
+                                        organizationNumber)
+                                    .FontSize(10);
+                            }
+
+
+                            if (vatRegistered &&
+                                !string.IsNullOrWhiteSpace(
+                                    vatNumber))
+                            {
+                                left.Item()
+                                    .Text($"VAT: {vatNumber}")
+                                    .FontSize(10);
+                            }
+
+
+                            if (approvedForFSkatt)
+                            {
+                                left.Item()
+                                    .Text(
+                                        "Godkänd för F-skatt")
+                                    .FontSize(10);
+                            }
                         });
-                })
-            .GeneratePdf();
+
+
+                        row.ConstantItem(185).Column(right =>
+                        {
+                            right.Item()
+                                .AlignRight()
+                                .Text(
+                                    L(
+                                        "INVOICE DRAFT",
+                                        "FAKTURAUTKAST",
+                                        "مسودة فاتورة"))
+                                .FontSize(21)
+                                .Bold();
+
+
+                            right.Item()
+                                .AlignRight()
+                                .Text(draftNumber)
+                                .FontColor(
+                                    Colors.Grey.Darken1);
+
+
+                            right.Item()
+                                .AlignRight()
+                                .Text(
+                                    L(
+                                        "Not payable",
+                                        "Ej för betalning",
+                                        "غير مستحقة للدفع"))
+                                .FontSize(10)
+                                .FontColor(
+                                    Colors.Red.Medium);
+                        });
+                    });
+
+
+                    col.Item()
+                        .PaddingTop(20)
+                        .LineHorizontal(1)
+                        .LineColor(
+                            Colors.Grey.Lighten2);
+                });
+
+
+                // =============================================
+                // CONTENT
+                // =============================================
+
+                page.Content()
+                    .PaddingVertical(22)
+                    .Column(col =>
+                    {
+                        col.Spacing(16);
+
+
+                        // =====================================
+                        // CUSTOMER AND REQUEST
+                        // =====================================
+
+                        col.Item().Row(row =>
+                        {
+                            row.RelativeItem().Column(left =>
+                            {
+                                left.Spacing(3);
+
+
+                                left.Item()
+                                    .Text(
+                                        L(
+                                            "Customer",
+                                            "Kund",
+                                            "العميل"))
+                                    .Bold()
+                                    .FontSize(14);
+
+
+                                left.Item()
+                                    .Text(data.CustomerName);
+
+
+                                left.Item()
+                                    .Text(data.CustomerEmail);
+
+
+                                left.Item()
+                                    .Text(
+                                        data.CustomerPhone
+                                        ?? "");
+                            });
+
+
+                            row.RelativeItem().Column(right =>
+                            {
+                                right.Spacing(3);
+
+
+                                right.Item()
+                                    .Text(
+                                        L(
+                                            "Request details",
+                                            "Förfrågningsuppgifter",
+                                            "تفاصيل الطلب"))
+                                    .Bold()
+                                    .FontSize(14);
+
+
+                                right.Item()
+                                    .Text(
+                                        $"{L("Date", "Datum", "التاريخ")}: " +
+                                        generatedDate);
+
+
+                                right.Item()
+                                    .Text(
+                                        $"{L("Request ID", "Förfrågnings-ID", "رقم الطلب")}: " +
+                                        $"#{data.Id}");
+
+
+                                right.Item()
+                                    .Text(
+                                        $"{L("Status", "Status", "الحالة")}: " +
+                                        TranslateStatus(
+                                            data.Status,
+                                            culture));
+                            });
+                        });
+
+
+                        // =====================================
+                        // SERVICE DETAILS
+                        // =====================================
+
+                        col.Item()
+                            .Background(
+                                Colors.Grey.Lighten4)
+                            .Padding(12)
+                            .Column(details =>
+                            {
+                                details.Spacing(5);
+
+
+                                details.Item()
+                                    .Text(
+                                        $"{L("Project", "Projekt", "المشروع")}: " +
+                                        data.StoreName)
+                                    .Bold();
+
+
+                                details.Item()
+                                    .Text(
+                                        $"{L("Business", "Verksamhet", "النشاط")}: " +
+                                        data.BusinessType);
+
+
+                                details.Item()
+                                    .Text(
+                                        $"{L("Service", "Tjänst", "الخدمة")}: " +
+                                        TranslateService(
+                                            data.ServiceType,
+                                            culture));
+
+
+                                details.Item()
+                                    .Text(
+                                        $"{L("Package", "Paket", "الباقة")}: " +
+                                        packageName);
+
+
+                                details.Item()
+                                    .Text(
+                                        $"{L("Payment option", "Betalningsalternativ", "طريقة الدفع")}: " +
+                                        TranslatePaymentMode(
+                                            paymentMode,
+                                            culture));
+                            });
+
+
+                        // =====================================
+                        // INVOICE TABLE
+                        // =====================================
+
+                        col.Item().Table(table =>
+                        {
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(3);
+
+                                columns.RelativeColumn(2);
+
+                                columns.RelativeColumn(1);
+
+                                columns.RelativeColumn(2);
+                            });
+
+
+                            table.Header(header =>
+                            {
+                                header.Cell()
+                                    .Element(HeaderCell)
+                                    .Text(
+                                        L(
+                                            "Description",
+                                            "Beskrivning",
+                                            "الوصف"));
+
+
+                                header.Cell()
+                                    .Element(HeaderCell)
+                                    .Text(
+                                        L(
+                                            "Package",
+                                            "Paket",
+                                            "الباقة"));
+
+
+                                header.Cell()
+                                    .Element(HeaderCell)
+                                    .AlignRight()
+                                    .Text(
+                                        L(
+                                            "Qty",
+                                            "Antal",
+                                            "الكمية"));
+
+
+                                header.Cell()
+                                    .Element(HeaderCell)
+                                    .AlignRight()
+                                    .Text(
+                                        L(
+                                            "Amount",
+                                            "Belopp",
+                                            "المبلغ"));
+                            });
+
+
+                            foreach (var line in lines)
+                            {
+                                table.Cell()
+                                    .Element(Cell)
+                                    .Text(line.Description);
+
+
+                                table.Cell()
+                                    .Element(Cell)
+                                    .Text(line.PackageName);
+
+
+                                table.Cell()
+                                    .Element(Cell)
+                                    .AlignRight()
+                                    .Text(
+                                        line.Quantity.ToString());
+
+
+                                table.Cell()
+                                    .Element(Cell)
+                                    .AlignRight()
+                                    .Text(
+                                        Money(line.Total));
+                            }
+                        });
+
+
+                        if (vatRegistered && pricesIncludeVat)
+                        {
+                            col.Item().Text(L(
+                                "Table amounts include VAT; subtotal below excludes VAT.",
+                                "Tabellbeloppen inkluderar moms; delsumman nedan är exklusive moms.",
+                                "مبالغ الجدول تشمل الضريبة، والمجموع الفرعي أدناه لا يشملها.")).FontSize(9);
+                        }
+
+                        // =====================================
+                        // TOTALS
+                        // =====================================
+
+                        col.Item()
+                            .AlignRight()
+                            .Width(280)
+                            .Column(totalCol =>
+                            {
+                                totalCol.Spacing(7);
+
+
+                                totalCol.Item().Row(row =>
+                                {
+                                    row.RelativeItem()
+                                        .Text(
+                                            L(
+                                                "Subtotal",
+                                                "Delsumma",
+                                                "المجموع الفرعي"));
+
+
+                                    row.ConstantItem(130)
+                                        .AlignRight()
+                                        .Text(
+                                            Money(subtotal));
+                                });
+
+
+                                if (vatRegistered)
+                                {
+                                    totalCol.Item().Row(row =>
+                                    {
+                                        row.RelativeItem()
+                                            .Text(
+                                                $"{L("VAT", "Moms", "الضريبة")} " +
+                                                $"{vatRate * 100:0.##}%");
+
+
+                                        row.ConstantItem(130)
+                                            .AlignRight()
+                                            .Text(
+                                                Money(vat));
+                                    });
+                                }
+
+
+                                totalCol.Item()
+                                    .PaddingTop(5)
+                                    .LineHorizontal(1)
+                                    .LineColor(
+                                        Colors.Grey.Lighten2);
+
+
+                                totalCol.Item().Row(row =>
+                                {
+                                    row.RelativeItem()
+                                        .Text(
+                                            L(
+                                                "Estimated total",
+                                                "Beräknat totalbelopp",
+                                                "الإجمالي المتوقع"))
+                                        .Bold()
+                                        .FontSize(13);
+
+
+                                    row.ConstantItem(130)
+                                        .AlignRight()
+                                        .Text(
+                                            Money(total))
+                                        .Bold()
+                                        .FontSize(15);
+                                });
+                            });
+
+
+                        // =====================================
+                        // VAT INFORMATION
+                        // =====================================
+
+                        if (!vatRegistered)
+                        {
+                            col.Item()
+                                .Text(
+                                    L(
+                                        "No VAT has been charged.",
+                                        "Ingen moms har debiterats.",
+                                        "لم تتم إضافة ضريبة القيمة المضافة."))
+                                .FontSize(10)
+                                .FontColor(
+                                    Colors.Grey.Darken1);
+                        }
+
+
+                        // =====================================
+                        // SAVED PROMOTION AND DISCOUNT DETAILS
+                        // =====================================
+
+                        if (data.IsPromotionApplied ||
+                            data.OriginalPackagePrice > data.PackagePrice ||
+                            data.OriginalSetupFee > data.SetupFee)
+                        {
+                            col.Item()
+                                .Background(Colors.Green.Lighten5)
+                                .Padding(12)
+                                .Column(discountCol =>
+                                {
+                                    discountCol.Spacing(5);
+                                    discountCol.Item().Text(L(
+                                        "Discount details", "Rabattuppgifter", "تفاصيل الخصم")).Bold();
+
+                                    void ShowSaving(string label, decimal? original, decimal current, int? percentage = null)
+                                    {
+                                        if (!original.HasValue || original.Value <= current)
+                                            return;
+
+                                        var percentText = percentage.HasValue && percentage.Value > 0
+                                            ? $" ({percentage.Value}%)" : "";
+                                        discountCol.Item().Text($"{label}: {Money(original.Value)} → {Money(current)}");
+                                        discountCol.Item().Text(
+                                            $"{L("Savings", "Besparing", "التوفير")}: {Money(original.Value - current)}{percentText}");
+                                    }
+
+                                    var packageLabel = paymentMode switch
+                                    {
+                                        "Monthly" or "NoSetup" => L("Monthly subscription", "Månadsabonnemang", "الاشتراك الشهري"),
+                                        "Annual" => L("Annual subscription", "Årsabonnemang", "الاشتراك السنوي"),
+                                        _ => L("Package price", "Paketpris", "سعر الباقة")
+                                    };
+                                    ShowSaving(packageLabel, data.OriginalPackagePrice, data.PackagePrice, data.DiscountPercentage);
+                                    ShowSaving(L("Setup fee", "Startavgift", "رسوم التأسيس"),
+                                        data.OriginalSetupFee, data.SetupFee, data.SetupDiscountPercentage);
+                                    ShowSaving(L("First payment", "Första betalningen", "الدفعة الأولى"),
+                                        data.OriginalFirstPaymentAmount, selectedAmount);
+                                    if (data.TotalCommitmentAmount.HasValue)
+                                        ShowSaving(L("Total commitment value", "Totalt avtalsvärde", "إجمالي قيمة الالتزام"),
+                                            data.OriginalTotalCommitmentAmount, data.TotalCommitmentAmount.Value);
+
+                                    if (data.IsPromotionApplied && data.PromotionStartsAtUtc.HasValue)
+                                        discountCol.Item().Text($"{L("Offer start (UTC)", "Erbjudandets start (UTC)", "بداية العرض (UTC)")}: {data.PromotionStartsAtUtc.Value:yyyy-MM-dd HH:mm}");
+                                    if (data.IsPromotionApplied && data.PromotionEndsAtUtc.HasValue)
+                                        discountCol.Item().Text($"{L("Offer end (UTC)", "Erbjudandets slut (UTC)", "نهاية العرض (UTC)")}: {data.PromotionEndsAtUtc.Value:yyyy-MM-dd HH:mm}");
+
+                                    discountCol.Item().Text(vatRegistered && !pricesIncludeVat
+                                        ? L("Discount amounts exclude VAT.", "Rabattbeloppen är exklusive moms.", "مبالغ الخصم لا تشمل الضريبة.")
+                                        : vatRegistered
+                                            ? L("Discount amounts include VAT.", "Rabattbeloppen är inklusive moms.", "مبالغ الخصم تشمل الضريبة.")
+                                            : L("No VAT charged on these amounts.", "Ingen moms debiteras på dessa belopp.", "لا تضاف ضريبة إلى هذه المبالغ.")).FontSize(9);
+                                });
+                        }
+
+
+                        // =====================================
+                        // SUBSCRIPTION TERMS
+                        // =====================================
+
+                        if (paymentMode != "OneTime")
+                        {
+                            col.Item()
+                                .Background(
+                                    Colors.Blue.Lighten5)
+                                .Padding(14)
+                                .Column(terms =>
+                                {
+                                    terms.Spacing(6);
+
+
+                                    terms.Item()
+                                        .Text(
+                                            L(
+                                                "Subscription terms",
+                                                "Abonnemangsvillkor",
+                                                "شروط الاشتراك"))
+                                        .Bold()
+                                        .FontSize(13);
+
+
+                                    if (paymentMode == "Monthly" ||
+                                        paymentMode == "NoSetup")
+                                    {
+                                        terms.Item()
+                                            .Text(
+                                                $"{L("Monthly subscription", "Månadsabonnemang", "الاشتراك الشهري")}: " +
+                                                Money(data.MonthlyPrice));
+                                    }
+
+
+                                    if (paymentMode == "Annual")
+                                    {
+                                        terms.Item()
+                                            .Text(
+                                                $"{L("Annual subscription", "Årsabonnemang", "الاشتراك السنوي")}: " +
+                                                Money(data.AnnualPrice));
+                                    }
+
+
+                                    terms.Item()
+                                        .Text(
+                                            $"{L("Setup fee", "Startavgift", "رسوم التأسيس")}: " +
+                                            Money(data.SetupFee));
+
+
+                                    var commitmentText =
+                                        data.CommitmentMonths > 0
+                                            ? $"{data.CommitmentMonths} " +
+                                              L(
+                                                  "months",
+                                                  "månader",
+                                                  "شهر")
+                                            : L(
+                                                "No fixed commitment",
+                                                "Ingen bindningstid",
+                                                "بدون مدة التزام");
+
+
+                                    terms.Item()
+                                        .Text(
+                                            $"{L("Commitment", "Bindningstid", "مدة الالتزام")}: " +
+                                            commitmentText);
+
+
+                                    if (data.TotalCommitmentAmount.HasValue)
+                                    {
+                                        terms.Item()
+                                            .Text(
+                                                $"{L("Total commitment value", "Totalt avtalsvärde", "إجمالي قيمة الالتزام")}: " +
+                                                Money(
+                                                    data.TotalCommitmentAmount.Value))
+                                            .Bold();
+
+
+                                        terms.Item()
+                                            .Text(
+                                                L(
+                                                    "The total commitment value is not an additional amount payable on this draft.",
+                                                    "Det totala avtalsvärdet är inte ett extra belopp att betala enligt detta utkast.",
+                                                    "إجمالي قيمة الالتزام ليس مبلغًا إضافيًا مستحقًا في هذه المسودة."))
+                                            .FontSize(9);
+                                    }
+
+
+                                    if (data.FreeTrialDays > 0)
+                                    {
+                                        terms.Item()
+                                            .Text(
+                                                $"{L("Free trial", "Gratis provperiod", "التجربة المجانية")}: " +
+                                                $"{data.FreeTrialDays} " +
+                                                L(
+                                                    "days",
+                                                    "dagar",
+                                                    "يوم"));
+
+
+                                        terms.Item()
+                                            .Text(
+                                                L(
+                                                    "Amounts are shown before any free trial adjustment. The billing start date has not been determined.",
+                                                    "Beloppen visas före eventuell justering för provperioden. Faktureringens startdatum är inte fastställt.",
+                                                    "المبالغ معروضة قبل احتساب التجربة المجانية، ولم يتم تحديد تاريخ بدء الفوترة."))
+                                            .FontSize(9);
+                                    }
+                                });
+                        }
+
+
+                        // =====================================
+                        // PAYMENT INFORMATION
+                        // =====================================
+
+                        col.Item()
+                            .Border(1)
+                            .BorderColor(
+                                Colors.Grey.Lighten2)
+                            .Padding(14)
+                            .Column(payment =>
+                            {
+                                payment.Spacing(5);
+
+
+                                payment.Item()
+                                    .Text(
+                                        L(
+                                            "Payment information",
+                                            "Betalningsinformation",
+                                            "معلومات الدفع"))
+                                    .Bold();
+
+
+                                payment.Item()
+                                    .Text(
+                                        L(
+                                            "This document is a draft. Do not make a payment until an official invoice has been issued.",
+                                            "Detta dokument är ett utkast. Betala inte förrän en slutlig faktura har utfärdats.",
+                                            "هذا المستند مسودة. لا تقم بالدفع حتى يتم إصدار فاتورة نهائية."))
+                                    .FontSize(10);
+
+
+                                if (!string.IsNullOrWhiteSpace(
+                                        bankgiro))
+                                {
+                                    payment.Item()
+                                        .Text(
+                                            $"Bankgiro: {bankgiro}");
+                                }
+
+
+                                if (!string.IsNullOrWhiteSpace(
+                                        swish))
+                                {
+                                    payment.Item()
+                                        .Text(
+                                            $"Swish: {swish}");
+                                }
+
+
+                                if (!string.IsNullOrWhiteSpace(
+                                        iban))
+                                {
+                                    payment.Item()
+                                        .Text(
+                                            $"IBAN: {iban}");
+                                }
+
+
+                                if (!string.IsNullOrWhiteSpace(
+                                        bic))
+                                {
+                                    payment.Item()
+                                        .Text(
+                                            $"BIC: {bic}");
+                                }
+                            });
+                    });
+
+
+                // =============================================
+                // FOOTER
+                // =============================================
+
+                page.Footer()
+                    .Column(footer =>
+                    {
+                        footer.Item()
+                            .AlignCenter()
+                            .Text(
+                                $"© {companyName} • " +
+                                L(
+                                    "Thank you for choosing us",
+                                    "Tack för att du väljer oss",
+                                    "شكرًا لاختيارك خدماتنا"))
+                            .FontSize(10)
+                            .FontColor(
+                                Colors.Grey.Darken1);
+
+
+                        footer.Item()
+                            .AlignCenter()
+                            .Text(text =>
+                            {
+                                text.Span(
+                                    L(
+                                        "Page ",
+                                        "Sida ",
+                                        "صفحة "));
+
+                                text.CurrentPageNumber();
+
+                                text.Span(" / ");
+
+                                text.TotalPages();
+                            });
+                    });
+            });
+        })
+        .GeneratePdf();
 
 
         return File(
             pdf,
             "application/pdf",
-            $"{invoiceNumber}.pdf");
+            $"{draftNumber}-{culture}.pdf");
+    }
+
+
+    // =========================================================
+    // SERVICE TRANSLATION
+    // =========================================================
+
+    private static string TranslateService(
+        string serviceType,
+        string culture)
+    {
+        return culture switch
+        {
+            "sv" => serviceType switch
+            {
+                "Website" => "Hemsida",
+
+                "Restaurant" => "Restaurangsystem",
+
+                "Booking" => "Bokningssystem",
+
+                "Webshop" => "Webbutik",
+
+                _ => serviceType
+            },
+
+            "ar" => serviceType switch
+            {
+                "Website" => "موقع إلكتروني",
+
+                "Restaurant" => "نظام المطاعم",
+
+                "Booking" => "نظام الحجوزات",
+
+                "Webshop" => "متجر إلكتروني",
+
+                _ => serviceType
+            },
+
+            _ => serviceType switch
+            {
+                "Website" => "Website",
+
+                "Restaurant" => "Restaurant system",
+
+                "Booking" => "Booking system",
+
+                "Webshop" => "Online store",
+
+                _ => serviceType
+            }
+        };
+    }
+
+
+    // =========================================================
+    // PAYMENT MODE TRANSLATION
+    // =========================================================
+
+    private static string TranslatePaymentMode(
+        string paymentMode,
+        string culture)
+    {
+        return culture switch
+        {
+            "sv" => paymentMode switch
+            {
+                "OneTime" => "Engångsbetalning",
+
+                "Monthly" =>
+                    "Månadsbetalning med startavgift",
+
+                "NoSetup" =>
+                    "Månadsbetalning utan startavgift",
+
+                "Annual" => "Årsabonnemang",
+
+                _ => paymentMode
+            },
+
+            "ar" => paymentMode switch
+            {
+                "OneTime" => "دفعة واحدة",
+
+                "Monthly" =>
+                    "اشتراك شهري مع رسوم تأسيس",
+
+                "NoSetup" =>
+                    "اشتراك شهري بدون رسوم تأسيس",
+
+                "Annual" => "اشتراك سنوي",
+
+                _ => paymentMode
+            },
+
+            _ => paymentMode switch
+            {
+                "OneTime" => "One-time payment",
+
+                "Monthly" =>
+                    "Monthly with setup fee",
+
+                "NoSetup" =>
+                    "Monthly without setup fee",
+
+                "Annual" => "Annual subscription",
+
+                _ => paymentMode
+            }
+        };
     }
 
 
@@ -616,26 +1418,19 @@ public class InvoicesController : ControllerBase
         {
             return status switch
             {
-                "Pending" =>
-                    "Väntar",
+                "Pending" => "Väntar",
 
-                "In Review" =>
-                    "Under granskning",
+                "In Review" => "Under granskning",
 
-                "Approved" =>
-                    "Godkänd",
+                "Approved" => "Godkänd",
 
-                "In Progress" =>
-                    "Pågår",
+                "In Progress" => "Pågår",
 
-                "Completed" =>
-                    "Slutförd",
+                "Completed" => "Slutförd",
 
-                "Rejected" =>
-                    "Avslagen",
+                "Rejected" => "Avslagen",
 
-                _ =>
-                    status
+                _ => status
             };
         }
 
@@ -644,26 +1439,19 @@ public class InvoicesController : ControllerBase
         {
             return status switch
             {
-                "Pending" =>
-                    "بانتظار المراجعة",
+                "Pending" => "بانتظار المراجعة",
 
-                "In Review" =>
-                    "قيد المراجعة",
+                "In Review" => "قيد المراجعة",
 
-                "Approved" =>
-                    "تمت الموافقة",
+                "Approved" => "تمت الموافقة",
 
-                "In Progress" =>
-                    "قيد التنفيذ",
+                "In Progress" => "قيد التنفيذ",
 
-                "Completed" =>
-                    "مكتمل",
+                "Completed" => "مكتمل",
 
-                "Rejected" =>
-                    "مرفوض",
+                "Rejected" => "مرفوض",
 
-                _ =>
-                    status
+                _ => status
             };
         }
 
@@ -677,218 +1465,17 @@ public class InvoicesController : ControllerBase
     // =========================================================
 
     private static string NormalizeCulture(
-        string culture)
+        string? culture)
     {
-        culture =
-            culture
-                .Trim()
-                .ToLowerInvariant();
-
-
-        return culture switch
+        return culture?
+            .Trim()
+            .ToLowerInvariant() switch
         {
             "sv" => "sv",
 
             "ar" => "ar",
 
             _ => "en"
-        };
-    }
-
-
-    // =========================================================
-    // INVOICE TEXT
-    // =========================================================
-
-    private static InvoiceText GetInvoiceText(
-        string culture)
-    {
-        return culture switch
-        {
-            "sv" =>
-                new InvoiceText
-                {
-                    CompanySubtitle =
-                        "Professionella lösningar för webbutiker",
-
-                    Invoice =
-                        "FAKTURA",
-
-                    BillTo =
-                        "Faktureras till",
-
-                    InvoiceDetails =
-                        "Fakturauppgifter",
-
-                    Date =
-                        "Datum",
-
-                    RequestId =
-                        "Förfrågnings-ID",
-
-                    Status =
-                        "Status",
-
-                    Description =
-                        "Beskrivning",
-
-                    Package =
-                        "Paket",
-
-                    Quantity =
-                        "Antal",
-
-                    Price =
-                        "Pris",
-
-                    Subtotal =
-                        "Delsumma",
-
-                    Vat =
-                        "Moms 25%",
-
-                    Total =
-                        "Totalt",
-
-                    Discount =
-                        "Rabatt",
-
-                    YouSaved =
-                        "Du sparade",
-
-                    PaymentInformation =
-                        "Betalningsinformation",
-
-                    PaymentInformationText =
-                        "Betalningsuppgifter kan läggas till här senare, till exempel Bankgiro, Swish, Stripe eller manuell fakturabetalning.",
-
-                    ThankYou =
-                        "Tack för att du väljer oss"
-                },
-
-
-            "ar" =>
-                new InvoiceText
-                {
-                    CompanySubtitle =
-                        "حلول احترافية للمتاجر الإلكترونية",
-
-                    Invoice =
-                        "فاتورة",
-
-                    BillTo =
-                        "الفاتورة إلى",
-
-                    InvoiceDetails =
-                        "تفاصيل الفاتورة",
-
-                    Date =
-                        "التاريخ",
-
-                    RequestId =
-                        "رقم الطلب",
-
-                    Status =
-                        "الحالة",
-
-                    Description =
-                        "الوصف",
-
-                    Package =
-                        "الباقة",
-
-                    Quantity =
-                        "الكمية",
-
-                    Price =
-                        "السعر",
-
-                    Subtotal =
-                        "المجموع الفرعي",
-
-                    Vat =
-                        "ضريبة القيمة المضافة 25%",
-
-                    Total =
-                        "الإجمالي",
-
-                    Discount =
-                        "الخصم",
-
-                    YouSaved =
-                        "وفرت",
-
-                    PaymentInformation =
-                        "معلومات الدفع",
-
-                    PaymentInformationText =
-                        "يمكن إضافة معلومات الدفع هنا لاحقاً، مثل Bankgiro أو Swish أو Stripe أو الدفع اليدوي عبر الفاتورة.",
-
-                    ThankYou =
-                        "شكراً لاختيارك EasySystems"
-                },
-
-
-            _ =>
-                new InvoiceText
-                {
-                    CompanySubtitle =
-                        "Professional Online Store Solutions",
-
-                    Invoice =
-                        "INVOICE",
-
-                    BillTo =
-                        "Bill To",
-
-                    InvoiceDetails =
-                        "Invoice Details",
-
-                    Date =
-                        "Date",
-
-                    RequestId =
-                        "Request ID",
-
-                    Status =
-                        "Status",
-
-                    Description =
-                        "Description",
-
-                    Package =
-                        "Package",
-
-                    Quantity =
-                        "Qty",
-
-                    Price =
-                        "Price",
-
-                    Subtotal =
-                        "Subtotal",
-
-                    Vat =
-                        "VAT 25%",
-
-                    Total =
-                        "Total",
-
-                    Discount =
-                        "Discount",
-
-                    YouSaved =
-                        "You saved",
-
-                    PaymentInformation =
-                        "Payment Information",
-
-                    PaymentInformationText =
-                        "Payment details can be added here later, for example Bankgiro, Swish, Stripe, or manual invoice payment.",
-
-                    ThankYou =
-                        "Thank you for your business"
-                }
         };
     }
 
@@ -901,17 +1488,13 @@ public class InvoicesController : ControllerBase
         IContainer container)
     {
         return container
-
             .Background(
                 Colors.Blue.Medium)
 
             .DefaultTextStyle(
-                x =>
-                    x
-                        .FontColor(
-                            Colors.White)
-
-                        .Bold())
+                x => x
+                    .FontColor(Colors.White)
+                    .Bold())
 
             .Padding(8);
     }
@@ -921,7 +1504,6 @@ public class InvoicesController : ControllerBase
         IContainer container)
     {
         return container
-
             .BorderBottom(1)
 
             .BorderColor(
@@ -932,47 +1514,20 @@ public class InvoicesController : ControllerBase
 
 
     // =========================================================
-    // TRANSLATION MODEL
+    // INVOICE LINE MODEL
     // =========================================================
 
-    private class InvoiceText
+    private class InvoiceLine
     {
-        public string CompanySubtitle { get; set; } = "";
-
-        public string Invoice { get; set; } = "";
-
-        public string BillTo { get; set; } = "";
-
-        public string InvoiceDetails { get; set; } = "";
-
-        public string Date { get; set; } = "";
-
-        public string RequestId { get; set; } = "";
-
-        public string Status { get; set; } = "";
-
         public string Description { get; set; } = "";
 
-        public string Package { get; set; } = "";
+        public string PackageName { get; set; } = "";
 
-        public string Quantity { get; set; } = "";
+        public int Quantity { get; set; } = 1;
 
-        public string Price { get; set; } = "";
+        public decimal UnitPrice { get; set; }
 
-        public string Subtotal { get; set; } = "";
-
-        public string Vat { get; set; } = "";
-
-        public string Total { get; set; } = "";
-
-        public string Discount { get; set; } = "";
-
-        public string YouSaved { get; set; } = "";
-
-        public string PaymentInformation { get; set; } = "";
-
-        public string PaymentInformationText { get; set; } = "";
-
-        public string ThankYou { get; set; } = "";
+        public decimal Total =>
+            Quantity * UnitPrice;
     }
 }

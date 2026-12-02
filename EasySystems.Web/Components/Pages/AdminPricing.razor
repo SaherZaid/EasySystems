@@ -81,12 +81,25 @@
         </div>
 
         <div>
-            <span>@packages.Count(x => x.ShowDiscount)</span>
+            <span>@packages.Count(x => HasActiveOffer(x))</span>
             <p>@T["AdminPricing.Stats.Offers"]</p>
         </div>
 
     </section>
 
+
+    <div class="pricing-editor-grid">
+        <label>
+            @T["Services.Type"]
+            <select @bind="serviceFilter">
+                <option value="">@T["Services.All"]</option>
+                @foreach (var service in ServiceTypes)
+                {
+                    <option value="@service">@ServiceLabel(service)</option>
+                }
+            </select>
+        </label>
+    </div>
 
     @if (isLoading)
     {
@@ -94,7 +107,7 @@
             @T["AdminPricing.Loading"]
         </div>
     }
-    else if (!packages.Any())
+    else if (!FilteredPackages.Any())
     {
         <div class="admin-message">
             @T["AdminPricing.Empty"]
@@ -104,7 +117,7 @@
     {
         <section class="pricing-admin-list">
 
-            @foreach (var package in packages.OrderBy(x => x.SortOrder))
+            @foreach (var package in FilteredPackages.OrderBy(x => x.SortOrder))
             {
                 <article class="pricing-admin-card">
 
@@ -135,7 +148,7 @@
                                 }
 
 
-                                @if (package.ShowDiscount)
+                                @if (HasActiveOffer(package))
                                 {
                                     <span class="pricing-status-badge offer">
                                         @T["AdminPricing.Offer"]
@@ -146,7 +159,7 @@
 
 
                             <p>
-                                @package.Description
+                                @ServiceLabel(package.ServiceType) — @package.Description
                             </p>
 
                         </div>
@@ -219,6 +232,50 @@
                     </div>
 
 
+                    <div class="pricing-admin-summary">
+                        @if (package.AllowMonthlyPayment)
+                        {
+                            <div><span>@T["Billing.SetupFee"]</span><strong>@package.SetupFee.ToString("N0") @package.Currency</strong></div>
+                            <div><span>@T["Billing.MonthlyPrice"]</span><strong>@package.MonthlyPrice.ToString("N0") @package.Currency</strong></div>
+                        }
+                        @if (package.AllowNoSetupFee)
+                        {
+                            <div><span>@T["Billing.MonthlyPriceWithoutSetup"]</span><strong>@package.MonthlyPriceWithoutSetup.ToString("N0") @package.Currency</strong></div>
+                            <div><span>@T["Billing.CommitmentMonths"]</span><strong>@package.CommitmentMonths</strong></div>
+                        }
+                        @if (package.AllowAnnualPayment)
+                        {
+                            <div><span>@T["Billing.AnnualPrice"]</span><strong>@package.AnnualPrice.ToString("N0") @package.Currency</strong></div>
+                        }
+                        <div><span>@T["Billing.TrialDays"]</span><strong>@package.FreeTrialDays</strong></div>
+                    </div>
+
+                    @if (package.IsPromotionEnabled || HasConfiguredOffer(package))
+                    {
+                        <div class="pricing-admin-summary">
+                            <div><span>@T["Promotion.Title"]</span><strong>@T[HasActiveOffer(package) ? "Promotion.Active" : "Promotion.Inactive"]</strong></div>
+                            @if (package.PromotionalPrice.HasValue)
+                            {
+                                <div><span>@T["Promotion.PromotionalPrice"]</span><strong>@package.PromotionalPrice.Value.ToString("0.##") @package.Currency</strong></div>
+                            }
+                            @if (package.PromotionalSetupFee.HasValue)
+                            {
+                                <div><span>@T["Promotion.PromotionalSetupFee"]</span><strong>@package.PromotionalSetupFee.Value.ToString("0.##") @package.Currency</strong></div>
+                            }
+                            @if (package.PromotionalMonthlyPrice.HasValue)
+                            {
+                                <div><span>@T["Promotion.PromotionalMonthlyPrice"]</span><strong>@package.PromotionalMonthlyPrice.Value.ToString("0.##") @package.Currency</strong></div>
+                            }
+                            @if (package.PromotionalMonthlyPriceWithoutSetup.HasValue)
+                            {
+                                <div><span>@T["Promotion.PromotionalMonthlyPriceWithoutSetup"]</span><strong>@package.PromotionalMonthlyPriceWithoutSetup.Value.ToString("0.##") @package.Currency</strong></div>
+                            }
+                            @if (package.PromotionalAnnualPrice.HasValue)
+                            {
+                                <div><span>@T["Promotion.PromotionalAnnualPrice"]</span><strong>@package.PromotionalAnnualPrice.Value.ToString("0.##") @package.Currency</strong></div>
+                            }
+                        </div>
+                    }
                     <div class="pricing-feature-section">
 
                         <div class="pricing-feature-header">
@@ -405,7 +462,10 @@
 
 
         <div class="pricing-modal-body">
-
+            @if (!string.IsNullOrWhiteSpace(message))
+            {
+                <div class="admin-message">@message</div>
+            }
 
             <div class="pricing-language-block">
 
@@ -572,6 +632,104 @@
 
             </div>
 
+
+            <div class="pricing-language-block">
+                <h3>@T["Billing.FlexiblePricing"]</h3>
+                <div class="pricing-editor-grid">
+                    <label class="full">
+                        @T["Services.Type"]
+                        <select @bind="editingPackage.ServiceType">
+                            @foreach (var service in ServiceTypes)
+                            {
+                                <option value="@service">@ServiceLabel(service)</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        @T["Billing.SetupFee"]
+                        <input type="number" min="0" step="0.01" @bind="editingPackage.SetupFee" />
+                    </label>
+                    <label>
+                        @T["Billing.MonthlyPriceWithSetup"]
+                        <input type="number" min="0" step="0.01" @bind="editingPackage.MonthlyPrice" />
+                    </label>
+                    <label>
+                        @T["Billing.MonthlyPriceWithoutSetup"]
+                        <input type="number" min="0" step="0.01" @bind="editingPackage.MonthlyPriceWithoutSetup" />
+                    </label>
+                    <label>
+                        @T["Billing.AnnualExcludingSetup"]
+                        <input type="number" min="0" step="0.01" @bind="editingPackage.AnnualPrice" />
+                    </label>
+                    <label>
+                        @T["Billing.CommitmentWithoutSetup"]
+                        <input type="number" min="0" step="1" @bind="editingPackage.CommitmentMonths" />
+                    </label>
+                    <label>
+                        @T["Billing.TrialDays"]
+                        <input type="number" min="0" step="1" @bind="editingPackage.FreeTrialDays" />
+                    </label>
+                </div>
+                <div class="pricing-switch-grid">
+                    <label class="pricing-switch">
+                        <input type="checkbox" @bind="editingPackage.AllowMonthlyPayment" />
+                        <span></span>
+                        @T["PaymentMode.Monthly"]
+                    </label>
+                    <label class="pricing-switch">
+                        <input type="checkbox" @bind="editingPackage.AllowNoSetupFee" />
+                        <span></span>
+                        @T["PaymentMode.NoSetup"]
+                    </label>
+                    <label class="pricing-switch">
+                        <input type="checkbox" @bind="editingPackage.AllowAnnualPayment" />
+                        <span></span>
+                        @T["PaymentMode.Annual"]
+                    </label>
+                </div>
+            </div>
+
+            <div class="pricing-language-block">
+                <h3>@T["Promotion.Title"]</h3>
+                <p>@T["Promotion.Help"]</p>
+                <div class="pricing-switch-grid">
+                    <label class="pricing-switch">
+                        <input type="checkbox" @bind="editingPackage.IsPromotionEnabled" />
+                        <span></span>
+                        @T["Promotion.Enabled"]
+                    </label>
+                </div>
+                <div class="pricing-editor-grid">
+                    <label>
+                        @T["Promotion.PromotionalPrice"]
+                        <input type="number" min="0" step="0.01" @bind="editingPackage.PromotionalPrice" />
+                    </label>
+                    <label>
+                        @T["Promotion.PromotionalSetupFee"]
+                        <input type="number" min="0" step="0.01" @bind="editingPackage.PromotionalSetupFee" />
+                    </label>
+                    <label>
+                        @T["Promotion.PromotionalMonthlyPrice"]
+                        <input type="number" min="0" step="0.01" @bind="editingPackage.PromotionalMonthlyPrice" />
+                    </label>
+                    <label>
+                        @T["Promotion.PromotionalMonthlyPriceWithoutSetup"]
+                        <input type="number" min="0" step="0.01" @bind="editingPackage.PromotionalMonthlyPriceWithoutSetup" />
+                    </label>
+                    <label>
+                        @T["Promotion.PromotionalAnnualPrice"]
+                        <input type="number" min="0" step="0.01" @bind="editingPackage.PromotionalAnnualPrice" />
+                    </label>
+                    <label>
+                        @T["Promotion.PromotionStartsAtUtc"]
+                        <input type="datetime-local" @bind="editingPackage.PromotionStartsAtUtc" @bind:format="yyyy-MM-ddTHH:mm" />
+                    </label>
+                    <label>
+                        @T["Promotion.PromotionEndsAtUtc"]
+                        <input type="datetime-local" @bind="editingPackage.PromotionEndsAtUtc" @bind:format="yyyy-MM-ddTHH:mm" />
+                    </label>
+                </div>
+            </div>
 
             <div class="pricing-switch-grid">
 
@@ -849,6 +1007,20 @@
 
 @code {
 
+    private string serviceFilter = "";
+    private static readonly string[] ServiceTypes = { "Website", "Restaurant", "Booking", "Webshop" };
+    private IEnumerable<PricingPackageVm> FilteredPackages => packages.Where(p =>
+        string.IsNullOrEmpty(serviceFilter) || p.ServiceType == serviceFilter);
+
+    private string ServiceLabel(string service) => service switch
+    {
+        "Website" => T["Services.Website"],
+        "Restaurant" => T["Services.Restaurant"],
+        "Booking" => T["Services.Booking"],
+        "Webshop" => T["Services.Webshop"],
+        _ => service
+    };
+
     private bool isLoading = true;
 
     private bool savingPackage;
@@ -981,6 +1153,24 @@
                     DescriptionAr = package.DescriptionAr,
 
                     Price = package.Price,
+                    ServiceType = package.ServiceType,
+                    SetupFee = package.SetupFee,
+                    MonthlyPrice = package.MonthlyPrice,
+                    MonthlyPriceWithoutSetup = package.MonthlyPriceWithoutSetup,
+                    AnnualPrice = package.AnnualPrice,
+                     PromotionalPrice = package.PromotionalPrice,
+                     PromotionalSetupFee = package.PromotionalSetupFee,
+                     PromotionalMonthlyPrice = package.PromotionalMonthlyPrice,
+                     PromotionalMonthlyPriceWithoutSetup = package.PromotionalMonthlyPriceWithoutSetup,
+                     PromotionalAnnualPrice = package.PromotionalAnnualPrice,
+                     IsPromotionEnabled = package.IsPromotionEnabled,
+                     PromotionStartsAtUtc = package.PromotionStartsAtUtc,
+                     PromotionEndsAtUtc = package.PromotionEndsAtUtc,
+                    CommitmentMonths = package.CommitmentMonths,
+                    AllowMonthlyPayment = package.AllowMonthlyPayment,
+                    AllowNoSetupFee = package.AllowNoSetupFee,
+                    AllowAnnualPayment = package.AllowAnnualPayment,
+                    FreeTrialDays = package.FreeTrialDays,
 
                     OriginalPrice = package.OriginalPrice,
 
@@ -1032,6 +1222,7 @@
                     Id = 0,
 
                     Currency = "kr",
+                    ServiceType = string.IsNullOrEmpty(serviceFilter) ? "Webshop" : serviceFilter,
 
                     IsVisible = true,
 
@@ -1071,6 +1262,38 @@
             return;
         }
 
+
+        if (!ServiceTypes.Contains(editingPackage.ServiceType) ||
+            editingPackage.Price < 0 || editingPackage.OriginalPrice < 0 ||
+            editingPackage.SetupFee < 0 || editingPackage.MonthlyPrice < 0 ||
+            editingPackage.MonthlyPriceWithoutSetup < 0 || editingPackage.AnnualPrice < 0 ||
+            editingPackage.CommitmentMonths < 0 || editingPackage.FreeTrialDays < 0 ||
+            (editingPackage.AllowMonthlyPayment && editingPackage.MonthlyPrice <= 0) ||
+            (editingPackage.AllowNoSetupFee && (editingPackage.MonthlyPriceWithoutSetup <= 0 || editingPackage.CommitmentMonths <= 0)) ||
+            (editingPackage.AllowAnnualPayment && editingPackage.AnnualPrice <= 0))
+        {
+            message = T["Billing.InvalidValues"];
+            return;
+        }
+
+        var offers = new (decimal Standard, decimal? Offer, bool Enabled, bool AllowZero)[]
+        {
+            (editingPackage.Price, editingPackage.PromotionalPrice, editingPackage.Price > 0, false),
+            (editingPackage.SetupFee, editingPackage.PromotionalSetupFee, editingPackage.AllowMonthlyPayment || editingPackage.AllowAnnualPayment, true),
+            (editingPackage.MonthlyPrice, editingPackage.PromotionalMonthlyPrice, editingPackage.AllowMonthlyPayment, false),
+            (editingPackage.MonthlyPriceWithoutSetup, editingPackage.PromotionalMonthlyPriceWithoutSetup, editingPackage.AllowNoSetupFee, false),
+            (editingPackage.AnnualPrice, editingPackage.PromotionalAnnualPrice, editingPackage.AllowAnnualPayment, false)
+        };
+        if (offers.Any(o => o.Offer.HasValue && (!o.Enabled || o.Offer.Value < 0 ||
+            (!o.AllowZero && o.Offer.Value == 0) || o.Offer.Value >= o.Standard ||
+            decimal.Round(o.Offer.Value, 2) != o.Offer.Value)) ||
+            (editingPackage.IsPromotionEnabled && !HasConfiguredOffer(editingPackage)) ||
+            (editingPackage.PromotionStartsAtUtc.HasValue && editingPackage.PromotionEndsAtUtc.HasValue &&
+             editingPackage.PromotionEndsAtUtc.Value <= editingPackage.PromotionStartsAtUtc.Value))
+        {
+            message = T["Promotion.Invalid"];
+            return;
+        }
 
         savingPackage =
             true;
@@ -1119,6 +1342,24 @@
                 editingPackage.DescriptionAr,
 
                 editingPackage.Price,
+                editingPackage.ServiceType,
+                editingPackage.SetupFee,
+                editingPackage.MonthlyPrice,
+                editingPackage.MonthlyPriceWithoutSetup,
+                editingPackage.AnnualPrice,
+                 editingPackage.PromotionalPrice,
+                 editingPackage.PromotionalSetupFee,
+                 editingPackage.PromotionalMonthlyPrice,
+                 editingPackage.PromotionalMonthlyPriceWithoutSetup,
+                 editingPackage.PromotionalAnnualPrice,
+                 editingPackage.IsPromotionEnabled,
+                 PromotionStartsAtUtc = AsUtc(editingPackage.PromotionStartsAtUtc),
+                 PromotionEndsAtUtc = AsUtc(editingPackage.PromotionEndsAtUtc),
+                editingPackage.CommitmentMonths,
+                editingPackage.AllowMonthlyPayment,
+                editingPackage.AllowNoSetupFee,
+                editingPackage.AllowAnnualPayment,
+                editingPackage.FreeTrialDays,
                 editingPackage.OriginalPrice,
                 editingPackage.Currency,
 
@@ -1483,6 +1724,23 @@
     }
 
 
+    private static DateTime? AsUtc(DateTime? value) => value.HasValue
+        ? DateTime.SpecifyKind(value.Value, DateTimeKind.Utc) : null;
+
+    private static bool HasConfiguredOffer(PricingPackageVm p) =>
+        p.PromotionalPrice.HasValue || p.PromotionalSetupFee.HasValue ||
+        p.PromotionalMonthlyPrice.HasValue || p.PromotionalMonthlyPriceWithoutSetup.HasValue ||
+        p.PromotionalAnnualPrice.HasValue;
+
+    private static bool HasActiveOffer(PricingPackageVm p)
+    {
+        var now = DateTime.UtcNow;
+        return (p.IsPromotionEnabled && HasConfiguredOffer(p) &&
+            (!p.PromotionStartsAtUtc.HasValue || now >= p.PromotionStartsAtUtc.Value) &&
+            (!p.PromotionEndsAtUtc.HasValue || now < p.PromotionEndsAtUtc.Value)) ||
+            (p.Price > 0 && p.OriginalPrice > p.Price && p.ShowDiscount);
+    }
+
     private int GetDiscountPercentage(
         PricingPackageVm package)
     {
@@ -1524,6 +1782,25 @@
         public string DescriptionAr { get; set; } = "";
 
         public decimal Price { get; set; }
+
+        public string ServiceType { get; set; } = "Webshop";
+        public decimal SetupFee { get; set; } = 0;
+        public decimal MonthlyPrice { get; set; } = 0;
+        public decimal MonthlyPriceWithoutSetup { get; set; } = 0;
+        public decimal AnnualPrice { get; set; } = 0;
+        public decimal? PromotionalPrice { get; set; }
+        public decimal? PromotionalSetupFee { get; set; }
+        public decimal? PromotionalMonthlyPrice { get; set; }
+        public decimal? PromotionalMonthlyPriceWithoutSetup { get; set; }
+        public decimal? PromotionalAnnualPrice { get; set; }
+        public bool IsPromotionEnabled { get; set; }
+        public DateTime? PromotionStartsAtUtc { get; set; }
+        public DateTime? PromotionEndsAtUtc { get; set; }
+        public int CommitmentMonths { get; set; } = 12;
+        public bool AllowMonthlyPayment { get; set; } = false;
+        public bool AllowNoSetupFee { get; set; } = false;
+        public bool AllowAnnualPayment { get; set; } = false;
+        public int FreeTrialDays { get; set; } = 0;
 
         public decimal? OriginalPrice { get; set; }
 

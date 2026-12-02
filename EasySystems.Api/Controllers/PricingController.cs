@@ -1,4 +1,6 @@
-﻿using EasySystems.Domain.Entities;
+﻿
+using EasySystems.Domain.Entities;
+using EasySystems.Domain.Services;
 using EasySystems.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,30 +21,41 @@ public class PricingController : ControllerBase
 
 
     // =========================================================
-    // PUBLIC
-    // Returns the package in the requested language:
-    //
-    // /api/Pricing?lang=en
-    // /api/Pricing?lang=sv
-    // /api/Pricing?lang=ar
+    // PUBLIC PACKAGES
     // =========================================================
 
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> GetPackages(
-        [FromQuery] string lang = "en")
+        [FromQuery] string lang = "en",
+        [FromQuery] string? serviceType = null)
     {
         lang = NormalizeLanguage(lang);
 
-        var packages = await _dbContext.PricingPackages
-            .Where(x => x.IsVisible)
+        var query = _dbContext.PricingPackages
+            .AsNoTracking()
+            .Where(x => x.IsVisible);
+
+        if (!string.IsNullOrWhiteSpace(serviceType))
+        {
+            serviceType = serviceType.Trim();
+
+            query = query.Where(
+                x => x.ServiceType == serviceType);
+        }
+
+        var now = DateTime.UtcNow;
+        var entities = await query
+            .Include(x => x.Features)
             .OrderBy(x => x.SortOrder)
+            .ToListAsync();
+
+        var packages = entities
             .Select(x => new
             {
                 x.Id,
+                x.ServiceType,
 
-                // The frontend still receives "Name",
-                // but its value changes depending on language.
                 Name =
                     lang == "ar"
                         ? (!string.IsNullOrWhiteSpace(x.NameAr)
@@ -65,14 +78,46 @@ public class PricingController : ControllerBase
                                 : x.Description)
                             : x.Description,
 
+
+                // Standard pricing
+
                 x.Price,
                 x.OriginalPrice,
                 x.Currency,
 
-                x.IsFeatured,
 
+                // Flexible pricing
+
+                x.SetupFee,
+                x.MonthlyPrice,
+                x.MonthlyPriceWithoutSetup,
+                x.AnnualPrice,
+
+                // Server-calculated quotes for each available payment mode.
+                IsPromotionActive = PricingCalculator.IsPromotionActive(x, now),
+                PaymentOptions = PricingCalculator.GetAvailablePaymentModes(x)
+                    .Select(mode => PricingCalculator.Calculate(x, mode, now))
+                    .ToList(),
+
+
+                // Payment options
+
+                x.AllowMonthlyPayment,
+                x.AllowNoSetupFee,
+                x.AllowAnnualPayment,
+
+                x.CommitmentMonths,
+                x.FreeTrialDays,
+
+
+                // Visibility and offers
+
+                x.IsFeatured,
                 x.ShowOriginalPrice,
                 x.ShowDiscount,
+
+
+                // Badge
 
                 BadgeText =
                     lang == "ar"
@@ -87,6 +132,9 @@ public class PricingController : ControllerBase
 
                 x.ShowBadge,
 
+
+                // Button
+
                 ButtonText =
                     lang == "ar"
                         ? (!string.IsNullOrWhiteSpace(x.ButtonTextAr)
@@ -99,6 +147,9 @@ public class PricingController : ControllerBase
                             : x.ButtonText,
 
                 x.SortOrder,
+
+
+                // Features
 
                 Features = x.Features
                     .Where(f => f.IsVisible)
@@ -147,15 +198,14 @@ public class PricingController : ControllerBase
                     })
                     .ToList()
             })
-            .ToListAsync();
+            .ToList();
 
         return Ok(packages);
     }
 
 
     // =========================================================
-    // ADMIN
-    // Returns ALL language fields.
+    // ADMIN PACKAGES
     // =========================================================
 
     [Authorize(Roles = "Admin,SuperAdmin")]
@@ -163,26 +213,68 @@ public class PricingController : ControllerBase
     public async Task<IActionResult> GetAdminPackages()
     {
         var packages = await _dbContext.PricingPackages
+            .AsNoTracking()
             .OrderBy(x => x.SortOrder)
             .Select(x => new
             {
                 x.Id,
+                x.ServiceType,
+
 
                 // English
+
                 x.Name,
                 x.Description,
 
+
                 // Swedish
+
                 x.NameSv,
                 x.DescriptionSv,
 
+
                 // Arabic
+
                 x.NameAr,
                 x.DescriptionAr,
+
+
+                // Standard pricing
 
                 x.Price,
                 x.OriginalPrice,
                 x.Currency,
+
+
+                // Flexible pricing
+
+                x.SetupFee,
+                x.MonthlyPrice,
+                x.MonthlyPriceWithoutSetup,
+                x.AnnualPrice,
+
+                // Promotion settings (raw admin values)
+                x.PromotionalPrice,
+                x.PromotionalSetupFee,
+                x.PromotionalMonthlyPrice,
+                x.PromotionalMonthlyPriceWithoutSetup,
+                x.PromotionalAnnualPrice,
+                x.IsPromotionEnabled,
+                x.PromotionStartsAtUtc,
+                x.PromotionEndsAtUtc,
+
+
+                // Payment options
+
+                x.AllowMonthlyPayment,
+                x.AllowNoSetupFee,
+                x.AllowAnnualPayment,
+
+                x.CommitmentMonths,
+                x.FreeTrialDays,
+
+
+                // Visibility
 
                 x.IsVisible,
                 x.IsFeatured,
@@ -190,19 +282,25 @@ public class PricingController : ControllerBase
                 x.ShowOriginalPrice,
                 x.ShowDiscount,
 
+
                 // Badge
+
                 x.BadgeText,
                 x.BadgeTextSv,
                 x.BadgeTextAr,
-
                 x.ShowBadge,
 
+
                 // Button
+
                 x.ButtonText,
                 x.ButtonTextSv,
                 x.ButtonTextAr,
 
                 x.SortOrder,
+
+
+                // Features
 
                 Features = x.Features
                     .OrderBy(f => f.SortOrder)
@@ -210,7 +308,6 @@ public class PricingController : ControllerBase
                     {
                         f.Id,
 
-                        // Feature text
                         f.Text,
                         f.TextSv,
                         f.TextAr,
@@ -218,15 +315,12 @@ public class PricingController : ControllerBase
                         f.IsVisible,
                         f.SortOrder,
 
-                        // Comparison English
                         f.CompareLabel,
                         f.CompareValue,
 
-                        // Comparison Swedish
                         f.CompareLabelSv,
                         f.CompareValueSv,
 
-                        // Comparison Arabic
                         f.CompareLabelAr,
                         f.CompareValueAr,
 
@@ -257,81 +351,24 @@ public class PricingController : ControllerBase
             return NotFound("Package not found.");
 
 
-        // English
-        package.Name = request.Name;
-        package.Description = request.Description;
+        var validationError = ValidatePackage(request);
+
+        if (validationError is not null)
+        {
+            return BadRequest(new
+            {
+                message = validationError
+            });
+        }
 
 
-        // Swedish
-        package.NameSv = request.NameSv;
-        package.DescriptionSv = request.DescriptionSv;
-
-
-        // Arabic
-        package.NameAr = request.NameAr;
-        package.DescriptionAr = request.DescriptionAr;
-
-
-        // Price
-        package.Price = request.Price;
-        package.OriginalPrice = request.OriginalPrice;
-
-        package.Currency = request.Currency;
-
-
-        // Visibility
-        package.IsVisible = request.IsVisible;
-        package.IsFeatured = request.IsFeatured;
-
-
-        // Offer
-        package.ShowOriginalPrice =
-            request.ShowOriginalPrice;
-
-        package.ShowDiscount =
-            request.ShowDiscount;
-
-
-        // Badge - English
-        package.BadgeText =
-            request.BadgeText;
-
-        // Badge - Swedish
-        package.BadgeTextSv =
-            request.BadgeTextSv;
-
-        // Badge - Arabic
-        package.BadgeTextAr =
-            request.BadgeTextAr;
-
-        package.ShowBadge =
-            request.ShowBadge;
-
-
-        // Button - English
-        package.ButtonText =
-            request.ButtonText;
-
-        // Button - Swedish
-        package.ButtonTextSv =
-            request.ButtonTextSv;
-
-        // Button - Arabic
-        package.ButtonTextAr =
-            request.ButtonTextAr;
-
-
-        package.SortOrder =
-            request.SortOrder;
-
+        ApplyPackageValues(package, request);
 
         await _dbContext.SaveChangesAsync();
 
-
         return Ok(new
         {
-            message =
-                "Package updated successfully."
+            message = "Package updated successfully."
         });
     }
 
@@ -345,66 +382,28 @@ public class PricingController : ControllerBase
     public async Task<IActionResult> CreatePackage(
         CreatePricingPackageRequest request)
     {
-        var package = new PricingPackage
+        var validationError = ValidatePackage(request);
+
+        if (validationError is not null)
         {
-            // English
-            Name = request.Name,
-            Description = request.Description,
-
-            // Swedish
-            NameSv = request.NameSv,
-            DescriptionSv = request.DescriptionSv,
-
-            // Arabic
-            NameAr = request.NameAr,
-            DescriptionAr = request.DescriptionAr,
+            return BadRequest(new
+            {
+                message = validationError
+            });
+        }
 
 
-            Price = request.Price,
-            OriginalPrice = request.OriginalPrice,
+        var package = new PricingPackage();
 
-            Currency = request.Currency,
-
-
-            IsVisible = request.IsVisible,
-            IsFeatured = request.IsFeatured,
-
-
-            ShowOriginalPrice =
-                request.ShowOriginalPrice,
-
-            ShowDiscount =
-                request.ShowDiscount,
-
-
-            // Badge
-            BadgeText = request.BadgeText,
-            BadgeTextSv = request.BadgeTextSv,
-            BadgeTextAr = request.BadgeTextAr,
-
-            ShowBadge = request.ShowBadge,
-
-
-            // Button
-            ButtonText = request.ButtonText,
-            ButtonTextSv = request.ButtonTextSv,
-            ButtonTextAr = request.ButtonTextAr,
-
-
-            SortOrder = request.SortOrder
-        };
-
+        ApplyPackageValues(package, request);
 
         _dbContext.PricingPackages.Add(package);
 
         await _dbContext.SaveChangesAsync();
 
-
         return Ok(new
         {
-            message =
-                "Package created successfully.",
-
+            message = "Package created successfully.",
             package.Id
         });
     }
@@ -427,15 +426,28 @@ public class PricingController : ControllerBase
             return NotFound("Package not found.");
 
 
+        // Protect existing customer requests.
+
+        var hasRequests = await _dbContext.StoreRequests
+            .AnyAsync(x => x.PricingPackageId == id);
+
+        if (hasRequests)
+        {
+            return Conflict(new
+            {
+                message =
+                    "This package is linked to existing customer requests. Hide it instead of deleting it."
+            });
+        }
+
+
         _dbContext.PricingPackages.Remove(package);
 
         await _dbContext.SaveChangesAsync();
 
-
         return Ok(new
         {
-            message =
-                "Package deleted successfully."
+            message = "Package deleted successfully."
         });
     }
 
@@ -458,67 +470,46 @@ public class PricingController : ControllerBase
             return NotFound("Package not found.");
 
 
-        var feature =
-            new PricingPackageFeature
+        if (string.IsNullOrWhiteSpace(request.Text))
+        {
+            return BadRequest(new
             {
-                PricingPackageId =
-                    packageId,
+                message = "Feature text is required."
+            });
+        }
 
 
-                // Feature text
-                Text = request.Text,
-                TextSv = request.TextSv,
-                TextAr = request.TextAr,
+        var feature = new PricingPackageFeature
+        {
+            PricingPackageId = packageId,
+
+            Text = request.Text,
+            TextSv = request.TextSv,
+            TextAr = request.TextAr,
+
+            IsVisible = request.IsVisible,
+            SortOrder = request.SortOrder,
+
+            CompareLabel = request.CompareLabel,
+            CompareValue = request.CompareValue,
+
+            CompareLabelSv = request.CompareLabelSv,
+            CompareValueSv = request.CompareValueSv,
+
+            CompareLabelAr = request.CompareLabelAr,
+            CompareValueAr = request.CompareValueAr,
+
+            ShowInComparison = request.ShowInComparison
+        };
 
 
-                IsVisible =
-                    request.IsVisible,
-
-                SortOrder =
-                    request.SortOrder,
-
-
-                // Comparison English
-                CompareLabel =
-                    request.CompareLabel,
-
-                CompareValue =
-                    request.CompareValue,
-
-
-                // Comparison Swedish
-                CompareLabelSv =
-                    request.CompareLabelSv,
-
-                CompareValueSv =
-                    request.CompareValueSv,
-
-
-                // Comparison Arabic
-                CompareLabelAr =
-                    request.CompareLabelAr,
-
-                CompareValueAr =
-                    request.CompareValueAr,
-
-
-                ShowInComparison =
-                    request.ShowInComparison
-            };
-
-
-        _dbContext.PricingPackageFeatures
-            .Add(feature);
-
+        _dbContext.PricingPackageFeatures.Add(feature);
 
         await _dbContext.SaveChangesAsync();
 
-
         return Ok(new
         {
-            message =
-                "Feature added successfully.",
-
+            message = "Feature added successfully.",
             feature.Id
         });
     }
@@ -543,59 +534,39 @@ public class PricingController : ControllerBase
             return NotFound("Feature not found.");
 
 
-        // Text
-        feature.Text =
-            request.Text;
-
-        feature.TextSv =
-            request.TextSv;
-
-        feature.TextAr =
-            request.TextAr;
+        if (string.IsNullOrWhiteSpace(request.Text))
+        {
+            return BadRequest(new
+            {
+                message = "Feature text is required."
+            });
+        }
 
 
-        feature.IsVisible =
-            request.IsVisible;
+        feature.Text = request.Text;
+        feature.TextSv = request.TextSv;
+        feature.TextAr = request.TextAr;
 
-        feature.SortOrder =
-            request.SortOrder;
+        feature.IsVisible = request.IsVisible;
+        feature.SortOrder = request.SortOrder;
 
+        feature.CompareLabel = request.CompareLabel;
+        feature.CompareValue = request.CompareValue;
 
-        // Comparison English
-        feature.CompareLabel =
-            request.CompareLabel;
+        feature.CompareLabelSv = request.CompareLabelSv;
+        feature.CompareValueSv = request.CompareValueSv;
 
-        feature.CompareValue =
-            request.CompareValue;
+        feature.CompareLabelAr = request.CompareLabelAr;
+        feature.CompareValueAr = request.CompareValueAr;
 
-
-        // Comparison Swedish
-        feature.CompareLabelSv =
-            request.CompareLabelSv;
-
-        feature.CompareValueSv =
-            request.CompareValueSv;
-
-
-        // Comparison Arabic
-        feature.CompareLabelAr =
-            request.CompareLabelAr;
-
-        feature.CompareValueAr =
-            request.CompareValueAr;
-
-
-        feature.ShowInComparison =
-            request.ShowInComparison;
+        feature.ShowInComparison = request.ShowInComparison;
 
 
         await _dbContext.SaveChangesAsync();
 
-
         return Ok(new
         {
-            message =
-                "Feature updated successfully."
+            message = "Feature updated successfully."
         });
     }
 
@@ -618,18 +589,250 @@ public class PricingController : ControllerBase
             return NotFound("Feature not found.");
 
 
-        _dbContext.PricingPackageFeatures
-            .Remove(feature);
-
+        _dbContext.PricingPackageFeatures.Remove(feature);
 
         await _dbContext.SaveChangesAsync();
 
-
         return Ok(new
         {
-            message =
-                "Feature deleted successfully."
+            message = "Feature deleted successfully."
         });
+    }
+
+
+    // =========================================================
+    // APPLY PACKAGE VALUES
+    // =========================================================
+
+    private static void ApplyPackageValues(
+        PricingPackage package,
+        PricingPackageRequest request)
+    {
+        // Service
+
+        package.ServiceType = request.ServiceType.Trim();
+
+
+        // English
+
+        package.Name = request.Name.Trim();
+        package.Description = request.Description;
+
+
+        // Swedish
+
+        package.NameSv = request.NameSv;
+        package.DescriptionSv = request.DescriptionSv;
+
+
+        // Arabic
+
+        package.NameAr = request.NameAr;
+        package.DescriptionAr = request.DescriptionAr;
+
+
+        // Standard pricing
+
+        package.Price = request.Price;
+        package.OriginalPrice = request.OriginalPrice;
+        package.Currency = request.Currency.Trim();
+
+
+        // Flexible pricing
+
+        package.SetupFee = request.SetupFee;
+        package.MonthlyPrice = request.MonthlyPrice;
+
+        package.MonthlyPriceWithoutSetup =
+            request.MonthlyPriceWithoutSetup;
+
+        package.AnnualPrice = request.AnnualPrice;
+
+        // Promotion settings
+        package.PromotionalPrice = request.PromotionalPrice;
+        package.PromotionalSetupFee = request.PromotionalSetupFee;
+        package.PromotionalMonthlyPrice = request.PromotionalMonthlyPrice;
+        package.PromotionalMonthlyPriceWithoutSetup = request.PromotionalMonthlyPriceWithoutSetup;
+        package.PromotionalAnnualPrice = request.PromotionalAnnualPrice;
+        package.IsPromotionEnabled = request.IsPromotionEnabled;
+        package.PromotionStartsAtUtc = request.PromotionStartsAtUtc;
+        package.PromotionEndsAtUtc = request.PromotionEndsAtUtc;
+
+
+
+        // Payment options
+
+        package.AllowMonthlyPayment =
+            request.AllowMonthlyPayment;
+
+        package.AllowNoSetupFee =
+            request.AllowNoSetupFee;
+
+        package.AllowAnnualPayment =
+            request.AllowAnnualPayment;
+
+
+        // Commitment and trial
+
+        package.CommitmentMonths =
+            request.CommitmentMonths;
+
+        package.FreeTrialDays =
+            request.FreeTrialDays;
+
+
+        // Visibility
+
+        package.IsVisible = request.IsVisible;
+        package.IsFeatured = request.IsFeatured;
+
+
+        // Offers
+
+        package.ShowOriginalPrice =
+            request.ShowOriginalPrice;
+
+        package.ShowDiscount =
+            request.ShowDiscount;
+
+
+        // Badge
+
+        package.BadgeText = request.BadgeText;
+        package.BadgeTextSv = request.BadgeTextSv;
+        package.BadgeTextAr = request.BadgeTextAr;
+        package.ShowBadge = request.ShowBadge;
+
+
+        // Button
+
+        package.ButtonText = request.ButtonText;
+        package.ButtonTextSv = request.ButtonTextSv;
+        package.ButtonTextAr = request.ButtonTextAr;
+
+
+        // Sorting
+
+        package.SortOrder = request.SortOrder;
+    }
+
+
+    // =========================================================
+    // VALIDATION
+    // =========================================================
+
+    private static string? ValidatePackage(
+        PricingPackageRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name))
+            return "Package name is required.";
+
+
+        if (string.IsNullOrWhiteSpace(request.ServiceType))
+            return "Service type is required.";
+
+
+        if (request.ServiceType.Trim().Length > 50)
+            return "Service type is too long.";
+
+
+        if (string.IsNullOrWhiteSpace(request.Currency))
+            return "Currency is required.";
+
+
+        if (request.Price < 0 ||
+            request.OriginalPrice.GetValueOrDefault() < 0 ||
+            request.SetupFee < 0 ||
+            request.MonthlyPrice < 0 ||
+            request.MonthlyPriceWithoutSetup < 0 ||
+            request.AnnualPrice < 0)
+        {
+            return "Prices cannot be negative.";
+        }
+
+
+        if (request.CommitmentMonths < 0)
+            return "Commitment months cannot be negative.";
+
+
+        if (request.FreeTrialDays < 0)
+            return "Free trial days cannot be negative.";
+
+
+        if (request.AllowMonthlyPayment &&
+            request.MonthlyPrice <= 0)
+        {
+            return "Enter a valid monthly price.";
+        }
+
+
+        if (request.AllowNoSetupFee &&
+            request.MonthlyPriceWithoutSetup <= 0)
+        {
+            return "Enter a valid monthly price without setup fee.";
+        }
+
+
+        if (request.AllowAnnualPayment &&
+            request.AnnualPrice <= 0)
+        {
+            return "Enter a valid annual price.";
+        }
+
+
+        if (request.AllowNoSetupFee &&
+            request.AllowMonthlyPayment &&
+            request.MonthlyPriceWithoutSetup <
+            request.MonthlyPrice)
+        {
+            return "The monthly price without setup fee cannot be lower than the standard monthly price.";
+        }
+
+
+        if (request.AllowNoSetupFee && request.CommitmentMonths <= 0)
+            return "Enter a positive commitment period for the no-setup option.";
+
+        if (request.OriginalPrice.HasValue &&
+            (request.Price <= 0 || request.OriginalPrice.Value <= request.Price))
+            return "The original one-time price must be higher than the current one-time price.";
+
+        // Zero is allowed for promotional setup fees only. Paid modes
+        // remain positive for compatibility with request and invoice validation.
+        var offers = new (string Name, decimal Standard, decimal? Offer, bool Enabled, bool AllowZero)[]
+        {
+            ("one-time", request.Price, request.PromotionalPrice, request.Price > 0, false),
+            ("setup", request.SetupFee, request.PromotionalSetupFee, request.AllowMonthlyPayment || request.AllowAnnualPayment, true),
+            ("monthly", request.MonthlyPrice, request.PromotionalMonthlyPrice, request.AllowMonthlyPayment, false),
+            ("monthly without setup", request.MonthlyPriceWithoutSetup, request.PromotionalMonthlyPriceWithoutSetup, request.AllowNoSetupFee, false),
+            ("annual", request.AnnualPrice, request.PromotionalAnnualPrice, request.AllowAnnualPayment, false)
+        };
+
+        foreach (var offer in offers)
+        {
+            if (!offer.Offer.HasValue)
+                continue;
+
+            var amount = offer.Offer.Value;
+            if (!offer.Enabled || amount < 0 ||
+                (!offer.AllowZero && amount == 0) || amount >= offer.Standard ||
+                decimal.Round(amount, 2) != amount)
+                return $"Invalid promotional {offer.Name} price.";
+        }
+
+        if (request.PromotionStartsAtUtc.HasValue &&
+            request.PromotionStartsAtUtc.Value.Kind != DateTimeKind.Utc ||
+            request.PromotionEndsAtUtc.HasValue &&
+            request.PromotionEndsAtUtc.Value.Kind != DateTimeKind.Utc)
+            return "Promotion dates must be supplied in UTC (ISO 8601 with Z).";
+
+        if (request.PromotionStartsAtUtc.HasValue && request.PromotionEndsAtUtc.HasValue &&
+            request.PromotionEndsAtUtc.Value <= request.PromotionStartsAtUtc.Value)
+            return "The promotion end must be after its start.";
+
+        if (request.IsPromotionEnabled && !offers.Any(x => x.Offer.HasValue))
+            return "Enter at least one promotional price.";
+
+        return null;
     }
 
 
@@ -643,10 +846,9 @@ public class PricingController : ControllerBase
         if (string.IsNullOrWhiteSpace(language))
             return "en";
 
-        language =
-            language
-                .Trim()
-                .ToLowerInvariant();
+        language = language
+            .Trim()
+            .ToLowerInvariant();
 
         return language switch
         {
@@ -658,28 +860,39 @@ public class PricingController : ControllerBase
 
 
     // =========================================================
-    // PACKAGE DTOs
+    // SHARED PACKAGE DTO
     // =========================================================
 
-    public class UpdatePricingPackageRequest
+    public class PricingPackageRequest
     {
+        // Service
+
+        public string ServiceType { get; set; } =
+            "Webshop";
+
+
         // English
+
         public string Name { get; set; } = "";
 
         public string Description { get; set; } = "";
 
 
         // Swedish
+
         public string NameSv { get; set; } = "";
 
         public string DescriptionSv { get; set; } = "";
 
 
         // Arabic
+
         public string NameAr { get; set; } = "";
 
         public string DescriptionAr { get; set; } = "";
 
+
+        // Standard pricing
 
         public decimal Price { get; set; }
 
@@ -688,10 +901,52 @@ public class PricingController : ControllerBase
         public string Currency { get; set; } = "kr";
 
 
-        public bool IsVisible { get; set; }
+        // Flexible pricing
+
+        public decimal SetupFee { get; set; }
+
+        public decimal MonthlyPrice { get; set; }
+
+        public decimal MonthlyPriceWithoutSetup { get; set; }
+
+        public decimal AnnualPrice { get; set; }
+
+        // Promotion settings
+        public decimal? PromotionalPrice { get; set; }
+        public decimal? PromotionalSetupFee { get; set; }
+        public decimal? PromotionalMonthlyPrice { get; set; }
+        public decimal? PromotionalMonthlyPriceWithoutSetup { get; set; }
+        public decimal? PromotionalAnnualPrice { get; set; }
+        public bool IsPromotionEnabled { get; set; }
+        public DateTime? PromotionStartsAtUtc { get; set; }
+        public DateTime? PromotionEndsAtUtc { get; set; }
+
+
+
+        // Payment options
+
+        public bool AllowMonthlyPayment { get; set; }
+
+        public bool AllowNoSetupFee { get; set; }
+
+        public bool AllowAnnualPayment { get; set; }
+
+
+        // Commitment and trial
+
+        public int CommitmentMonths { get; set; } = 12;
+
+        public int FreeTrialDays { get; set; }
+
+
+        // Visibility
+
+        public bool IsVisible { get; set; } = true;
 
         public bool IsFeatured { get; set; }
 
+
+        // Offers
 
         public bool ShowOriginalPrice { get; set; }
 
@@ -699,6 +954,7 @@ public class PricingController : ControllerBase
 
 
         // Badge
+
         public string BadgeText { get; set; } = "";
 
         public string BadgeTextSv { get; set; } = "";
@@ -709,94 +965,56 @@ public class PricingController : ControllerBase
 
 
         // Button
-        public string ButtonText { get; set; } = "";
+
+        public string ButtonText { get; set; } =
+            "Choose Package";
 
         public string ButtonTextSv { get; set; } = "";
 
         public string ButtonTextAr { get; set; } = "";
 
 
-        public int SortOrder { get; set; }
-    }
-
-
-    public class CreatePricingPackageRequest
-    {
-        // English
-        public string Name { get; set; } = "";
-
-        public string Description { get; set; } = "";
-
-
-        // Swedish
-        public string NameSv { get; set; } = "";
-
-        public string DescriptionSv { get; set; } = "";
-
-
-        // Arabic
-        public string NameAr { get; set; } = "";
-
-        public string DescriptionAr { get; set; } = "";
-
-
-        public decimal Price { get; set; }
-
-        public decimal? OriginalPrice { get; set; }
-
-        public string Currency { get; set; } = "kr";
-
-
-        public bool IsVisible { get; set; } = true;
-
-        public bool IsFeatured { get; set; }
-
-
-        public bool ShowOriginalPrice { get; set; }
-
-        public bool ShowDiscount { get; set; }
-
-
-        // Badge
-        public string BadgeText { get; set; } = "";
-
-        public string BadgeTextSv { get; set; } = "";
-
-        public string BadgeTextAr { get; set; } = "";
-
-        public bool ShowBadge { get; set; }
-
-
-        // Button
-        public string ButtonText { get; set; } =
-            "Choose Package";
-
-        public string ButtonTextSv { get; set; } =
-            "";
-
-        public string ButtonTextAr { get; set; } =
-            "";
-
+        // Sorting
 
         public int SortOrder { get; set; }
     }
 
 
     // =========================================================
-    // FEATURE DTOs
+    // CREATE PACKAGE DTO
+    // =========================================================
+
+    public class CreatePricingPackageRequest
+        : PricingPackageRequest
+    {
+    }
+
+
+    // =========================================================
+    // UPDATE PACKAGE DTO
+    // =========================================================
+
+    public class UpdatePricingPackageRequest
+        : PricingPackageRequest
+    {
+        public UpdatePricingPackageRequest()
+        {
+            IsVisible = false;
+            ButtonText = "";
+        }
+    }
+
+
+    // =========================================================
+    // CREATE FEATURE DTO
     // =========================================================
 
     public class CreatePricingFeatureRequest
     {
-        // English
         public string Text { get; set; } = "";
 
-
-        // Swedish
         public string TextSv { get; set; } = "";
 
-
-        // Arabic
         public string TextAr { get; set; } = "";
 
 
@@ -806,39 +1024,40 @@ public class PricingController : ControllerBase
 
 
         // Comparison English
+
         public string CompareLabel { get; set; } = "";
 
         public string CompareValue { get; set; } = "";
 
 
         // Comparison Swedish
+
         public string CompareLabelSv { get; set; } = "";
 
         public string CompareValueSv { get; set; } = "";
 
 
         // Comparison Arabic
+
         public string CompareLabelAr { get; set; } = "";
 
         public string CompareValueAr { get; set; } = "";
 
 
-        public bool ShowInComparison { get; set; } =
-            true;
+        public bool ShowInComparison { get; set; } = true;
     }
 
 
+    // =========================================================
+    // UPDATE FEATURE DTO
+    // =========================================================
+
     public class UpdatePricingFeatureRequest
     {
-        // English
         public string Text { get; set; } = "";
 
-
-        // Swedish
         public string TextSv { get; set; } = "";
 
-
-        // Arabic
         public string TextAr { get; set; } = "";
 
 
@@ -848,18 +1067,21 @@ public class PricingController : ControllerBase
 
 
         // Comparison English
+
         public string CompareLabel { get; set; } = "";
 
         public string CompareValue { get; set; } = "";
 
 
         // Comparison Swedish
+
         public string CompareLabelSv { get; set; } = "";
 
         public string CompareValueSv { get; set; } = "";
 
 
         // Comparison Arabic
+
         public string CompareLabelAr { get; set; } = "";
 
         public string CompareValueAr { get; set; } = "";

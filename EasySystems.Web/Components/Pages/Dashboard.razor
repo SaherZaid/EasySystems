@@ -1,4 +1,5 @@
-﻿@page "/dashboard"
+﻿
+@page "/dashboard"
 @rendermode InteractiveServer
 
 @using System.Globalization
@@ -30,8 +31,7 @@
 
         </div>
 
-
-        <NavLink href="/create-store"
+        <NavLink href="/pricing"
                  class="dashboard-cta">
 
             @T["Dashboard.CreateRequest"]
@@ -52,54 +52,29 @@
     <section class="dashboard-stats">
 
         <div>
-
-            <span>
-                @requests.Count
-            </span>
-
-            <p>
-                @T["Dashboard.Stats.Total"]
-            </p>
-
+            <span>@requests.Count</span>
+            <p>@T["Dashboard.Stats.Total"]</p>
         </div>
 
-
         <div>
-
             <span>
                 @requests.Count(x => x.Status == "Pending")
             </span>
-
-            <p>
-                @T["Dashboard.Status.Pending"]
-            </p>
-
+            <p>@T["Dashboard.Status.Pending"]</p>
         </div>
 
-
         <div>
-
             <span>
                 @requests.Count(x => x.Status == "In Progress")
             </span>
-
-            <p>
-                @T["Dashboard.Status.InProgress"]
-            </p>
-
+            <p>@T["Dashboard.Status.InProgress"]</p>
         </div>
 
-
         <div>
-
             <span>
                 @requests.Count(x => x.Status == "Completed")
             </span>
-
-            <p>
-                @T["Dashboard.Status.Completed"]
-            </p>
-
+            <p>@T["Dashboard.Status.Completed"]</p>
         </div>
 
     </section>
@@ -132,7 +107,7 @@
                         @T["Dashboard.Empty.Text"]
                     </p>
 
-                    <NavLink href="/create-store"
+                    <NavLink href="/pricing"
                              class="dashboard-cta">
 
                         @T["Dashboard.Empty.Button"]
@@ -143,9 +118,66 @@
             }
             else
             {
-                @foreach (var request in requests)
+                <div class="dashboard-request-filters">
+
+                    <select @bind="selectedService">
+
+                        <option value="">
+                            @T["Services.All"]
+                        </option>
+
+                        @foreach (var service in serviceTypes)
+                        {
+                            <option value="@service">
+                                @GetServiceText(service)
+                            </option>
+                        }
+
+                    </select>
+
+
+                    <select @bind="selectedStatus">
+
+                        <option value="">
+                            @T["AdminRequests.Filter.AllStatuses"]
+                        </option>
+
+                        @foreach (var status in allStatuses)
+                        {
+                            <option value="@status">
+                                @GetTranslatedStatus(status)
+                            </option>
+                        }
+
+                    </select>
+
+
+                    <button type="button"
+                            class="dashboard-refresh-btn"
+                            disabled="@isLoading"
+                            @onclick="LoadMyRequests">
+
+                        @T["Common.Refresh"]
+
+                    </button>
+
+                </div>
+
+
+                @if (!FilteredRequests.Any())
                 {
-                    <article class="project-card-pro">
+                    <div class="admin-message">
+
+                        @T["Dashboard.NoMatchingRequests"]
+
+                    </div>
+                }
+
+
+                @foreach (var request in FilteredRequests)
+                {
+                    <article class="project-card-pro"
+                             @key="request.Id">
 
                         <div class="project-card-top">
 
@@ -163,6 +195,10 @@
                                     @request.BusinessType
                                 </p>
 
+                                <span class="dashboard-service-chip">
+                                    @GetServiceText(request.ServiceType)
+                                </span>
+
                             </div>
 
 
@@ -172,6 +208,392 @@
 
                         </div>
 
+
+                        @* ======================================
+                           PACKAGE AND PRICING SUMMARY
+                           ====================================== *@
+
+                        <div class="dashboard-pricing-summary">
+
+                            <div class="dashboard-price-header">
+
+                                <div>
+
+                                    <span class="dashboard-price-label">
+
+                                        @T["AdminRequests.SelectedPackage"]
+
+                                    </span>
+
+                                    <strong>
+                                        @GetTranslatedPackageName(request)
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="dashboard-price-main">
+
+                                    @if (request.OriginalPackagePrice.HasValue &&
+                                         request.OriginalPackagePrice.Value >
+                                         request.PackagePrice)
+                                    {
+                                        <del>
+                                            @FormatMoney(
+                                                request.OriginalPackagePrice.Value,
+                                                request.PackageCurrency)
+                                        </del>
+                                    }
+
+                                    <strong>
+
+                                        @FormatMoney(
+                                            request.PackagePrice,
+                                            request.PackageCurrency)
+
+                                        <small>
+                                            @GetPriceSuffix(request.PaymentMode)
+                                        </small>
+
+                                    </strong>
+
+                                    @if (request.DiscountPercentage.HasValue &&
+                                         request.DiscountPercentage.Value > 0)
+                                    {
+                                        <span class="dashboard-discount">
+
+                                            -@request.DiscountPercentage.Value%
+
+                                        </span>
+                                    }
+
+                                    @if (request.PaymentMode == "OneTime" && request.OriginalPackagePrice.HasValue && request.OriginalPackagePrice.Value > request.PackagePrice)
+                                    {
+                                        <small class="dashboard-saving">@T["AdminRequests.Saved"]: @FormatMoney(request.OriginalPackagePrice.Value - request.PackagePrice, request.PackageCurrency)</small>
+                                    }
+                                </div>
+
+                            </div>
+
+
+                            <div class="dashboard-payment-mode">
+
+                                @GetPaymentModeText(request.PaymentMode)
+                                @if (request.IsPromotionApplied)
+                                {
+                                    <span class="dashboard-discount">@T["AdminRequests.OfferApplied"]</span>
+                                }
+
+
+                            </div>
+
+
+                            <button type="button"
+                                    class="dashboard-details-toggle"
+                                    aria-expanded="@(expandedRequests.Contains(request.Id) ? "true" : "false")"
+                                    @onclick="() => ToggleDetails(request.Id)">
+
+                                @if (expandedRequests.Contains(request.Id))
+                                {
+                                    @T["Dashboard.HidePricingDetails"]
+
+                                    <span>−</span>
+                                }
+                                else
+                                {
+                                    @T["Dashboard.ViewPricingDetails"]
+
+                                    <span>+</span>
+                                }
+
+                            </button>
+
+
+                            @if (expandedRequests.Contains(request.Id))
+                            {
+                                <div class="dashboard-pricing-details">
+
+                                    <div class="dashboard-detail-row">
+
+                                        <span>
+
+                                            @T["Services.Type"]
+
+                                        </span>
+
+                                        <strong>
+                                            @GetServiceText(request.ServiceType)
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div class="dashboard-detail-row">
+
+                                        <span>
+
+                                            @T["PaymentMode.Label"]
+
+                                        </span>
+
+                                        <strong>
+                                            @GetPaymentModeText(request.PaymentMode)
+                                        </strong>
+
+                                    </div>
+
+
+                                    @if (request.PaymentMode != "OneTime")
+                                    {
+                                        <div class="dashboard-detail-row">
+
+                                            <span>
+
+                                                @T["Billing.SetupFee"]
+
+                                            </span>
+
+                                            <strong>
+                                                @if (request.OriginalSetupFee.HasValue && request.OriginalSetupFee.Value > request.SetupFee)
+                                                {
+                                                    <del class="dashboard-original-amount">@FormatMoney(request.OriginalSetupFee.Value, request.PackageCurrency)</del>
+                                                }
+
+
+                                                @FormatMoney(
+                                                    request.SetupFee,
+                                                    request.PackageCurrency)
+
+                                            
+                                                @if ((request.SetupDiscountAmount) > 0)
+                                                {
+                                                    <small class="dashboard-saving">@T["AdminRequests.Saved"]: @FormatMoney(request.SetupDiscountAmount, request.PackageCurrency)</small>
+                                                }
+                                                @if (request.SetupDiscountPercentage.HasValue && request.SetupDiscountPercentage.Value > 0)
+                                                {
+                                                    <small class="dashboard-saving">-@request.SetupDiscountPercentage.Value%</small>
+                                                }
+</strong>
+
+                                        </div>
+                                    }
+
+
+                                    @if (request.PaymentMode == "Monthly" ||
+                                         request.PaymentMode == "NoSetup")
+                                    {
+                                        <div class="dashboard-detail-row">
+
+                                            <span>
+
+                                                @T["Billing.MonthlyPrice"]
+
+                                            </span>
+
+                                            <strong>
+                                                @if (request.OriginalMonthlyPrice.HasValue && request.OriginalMonthlyPrice.Value > request.MonthlyPrice)
+                                                {
+                                                    <del class="dashboard-original-amount">@FormatMoney(request.OriginalMonthlyPrice.Value, request.PackageCurrency)</del>
+                                                }
+
+
+                                                @FormatMoney(
+                                                    request.MonthlyPrice,
+                                                    request.PackageCurrency)
+
+                                                @GetPriceSuffix("Monthly")
+
+                                            
+                                                @if ((request.PackageDiscountAmount) > 0)
+                                                {
+                                                    <small class="dashboard-saving">@T["AdminRequests.Saved"]: @FormatMoney(request.PackageDiscountAmount, request.PackageCurrency)</small>
+                                                }
+</strong>
+
+                                        </div>
+                                    }
+
+
+                                    @if (request.PaymentMode == "Annual")
+                                    {
+                                        <div class="dashboard-detail-row">
+
+                                            <span>
+
+                                                @T["Billing.AnnualPrice"]
+
+                                            </span>
+
+                                            <strong>
+                                                @if (request.OriginalAnnualPrice.HasValue && request.OriginalAnnualPrice.Value > request.AnnualPrice)
+                                                {
+                                                    <del class="dashboard-original-amount">@FormatMoney(request.OriginalAnnualPrice.Value, request.PackageCurrency)</del>
+                                                }
+
+
+                                                @FormatMoney(
+                                                    request.AnnualPrice,
+                                                    request.PackageCurrency)
+
+                                                @GetPriceSuffix("Annual")
+
+                                            
+                                                @if ((request.PackageDiscountAmount) > 0)
+                                                {
+                                                    <small class="dashboard-saving">@T["AdminRequests.Saved"]: @FormatMoney(request.PackageDiscountAmount, request.PackageCurrency)</small>
+                                                }
+</strong>
+
+                                        </div>
+                                    }
+
+
+                                    @if (request.PaymentMode != "OneTime")
+                                    {
+                                        <div class="dashboard-detail-row">
+
+                                            <span>
+
+                                                @T["Billing.Commitment"]
+
+                                            </span>
+
+                                            <strong>
+
+                                                @GetCommitmentText(
+                                                    request.CommitmentMonths)
+
+                                            </strong>
+
+                                        </div>
+                                    }
+
+
+                                    @if (request.FreeTrialDays > 0 &&
+                                         request.PaymentMode != "OneTime")
+                                    {
+                                        <div class="dashboard-detail-row">
+
+                                            <span>
+
+                                                @T["Billing.FreeTrial"]
+
+                                            </span>
+
+                                            <strong>
+
+                                                @request.FreeTrialDays
+
+                                                @T["Billing.Days"]
+
+                                            </strong>
+
+                                        </div>
+                                    }
+
+
+                                    <div class="dashboard-detail-row dashboard-first-payment">
+
+                                        <span>
+
+                                            @T["Billing.EstimatedFirstPayment"]
+
+                                        </span>
+
+                                        <strong>
+                                                @if (request.OriginalFirstPaymentAmount.HasValue && request.OriginalFirstPaymentAmount.Value > GetFirstPayment(request))
+                                                {
+                                                    <del class="dashboard-original-amount">@FormatMoney(request.OriginalFirstPaymentAmount.Value, request.PackageCurrency)</del>
+                                                }
+
+
+                                            @FormatMoney(
+                                                GetFirstPayment(request),
+                                                request.PackageCurrency)
+
+                                        
+                                                @if ((request.FirstPaymentDiscountAmount) > 0)
+                                                {
+                                                    <small class="dashboard-saving">@T["AdminRequests.Saved"]: @FormatMoney(request.FirstPaymentDiscountAmount, request.PackageCurrency)</small>
+                                                }
+</strong>
+
+                                    </div>
+
+
+                                    @if (request.TotalCommitmentAmount.HasValue)
+                                    {
+                                        <div class="dashboard-detail-row">
+
+                                            <span>
+
+                                                @T["Billing.TotalCommitment"]
+
+                                            </span>
+
+                                            <strong>
+                                                @if (request.OriginalTotalCommitmentAmount.HasValue && request.OriginalTotalCommitmentAmount.Value > request.TotalCommitmentAmount.Value)
+                                                {
+                                                    <del class="dashboard-original-amount">@FormatMoney(request.OriginalTotalCommitmentAmount.Value, request.PackageCurrency)</del>
+                                                }
+
+
+                                                @FormatMoney(
+                                                    request.TotalCommitmentAmount.Value,
+                                                    request.PackageCurrency)
+
+                                            
+                                                @if ((request.TotalCommitmentDiscountAmount ?? 0m) > 0)
+                                                {
+                                                    <small class="dashboard-saving">@T["AdminRequests.Saved"]: @FormatMoney(request.TotalCommitmentDiscountAmount ?? 0m, request.PackageCurrency)</small>
+                                                }
+</strong>
+
+                                        </div>
+                                    }
+
+
+                                    @if (request.IsPromotionApplied && request.PromotionStartsAtUtc.HasValue)
+                                    {
+                                        <div class="dashboard-detail-row">
+                                            <span>@T["Promotion.PromotionStartsAtUtc"]</span>
+                                            <strong>@request.PromotionStartsAtUtc.Value.ToString("yyyy-MM-dd HH:mm")</strong>
+                                        </div>
+                                    }
+                                    @if (request.IsPromotionApplied && request.PromotionEndsAtUtc.HasValue)
+                                    {
+                                        <div class="dashboard-detail-row">
+                                            <span>@T["Promotion.PromotionEndsAtUtc"]</span>
+                                            <strong>@request.PromotionEndsAtUtc.Value.ToString("yyyy-MM-dd HH:mm")</strong>
+                                        </div>
+                                    }
+
+                                    @if (request.FreeTrialDays > 0 &&
+                                         request.PaymentMode != "OneTime")
+                                    {
+                                        <p class="dashboard-payment-notice">
+
+                                            @T["Dashboard.TrialAdjustmentNotice"]
+
+                                        </p>
+                                    }
+
+
+                                    <p class="dashboard-payment-notice">
+
+                                        @T["Dashboard.PaymentNotice"]
+
+                                    </p>
+
+                                </div>
+                            }
+
+                        </div>
+
+
+                        @* ======================================
+                           PROJECT PROGRESS
+                           ====================================== *@
 
                         <div class="progress-timeline">
 
@@ -190,6 +612,16 @@
                             }
 
                         </div>
+
+
+                        @if (request.Status == "Rejected")
+                        {
+                            <div class="dashboard-rejected-notice">
+
+                                @T["Dashboard.RejectedContactNotice"]
+
+                            </div>
+                        }
 
 
                         <div class="project-footer-pro">
@@ -263,15 +695,271 @@
 </div>
 
 
+<style>
+
+    .dashboard-request-filters {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-request-filters select {
+        flex: 1;
+        min-width: 140px;
+        padding: 11px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        background: #fff;
+        color: #334155;
+        font: inherit;
+        font-size: 13px;
+    }
+
+    .dashboard-refresh-btn {
+        padding: 11px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        background: #fff;
+        color: #334155;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .dashboard-refresh-btn:hover {
+        background: #f8fafc;
+    }
+
+    .dashboard-refresh-btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .dashboard-service-chip {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 8px;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .dashboard-pricing-summary {
+        margin: 20px 0;
+        padding: 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #f8fafc;
+    }
+
+    .dashboard-price-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    .dashboard-price-header > div:first-child {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .dashboard-price-label {
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .dashboard-price-header strong {
+        color: #0f172a;
+    }
+
+    .dashboard-price-main {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+    }
+
+    .dashboard-price-main > strong {
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .dashboard-price-main small {
+        font-size: 12px;
+        font-weight: 500;
+        color: #64748b;
+    }
+
+    .dashboard-price-main del {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    .dashboard-discount {
+        background: #dcfce7;
+        color: #15803d;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .dashboard-payment-mode {
+        color: #475569;
+        font-size: 12px;
+        margin-top: 12px;
+    }
+
+    .dashboard-details-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        margin-top: 14px;
+        padding: 12px 0 0;
+        border: 0;
+        border-top: 1px solid #e2e8f0;
+        background: transparent;
+        color: #2563eb;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: start;
+    }
+
+    .dashboard-details-toggle span {
+        font-size: 19px;
+    }
+
+    .dashboard-pricing-details {
+        margin-top: 12px;
+    }
+
+    .dashboard-detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 11px 0;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 13px;
+    }
+
+    .dashboard-detail-row > span {
+        color: #64748b;
+    }
+
+    .dashboard-detail-row > strong {
+        color: #0f172a;
+        text-align: end;
+    }
+
+    .dashboard-original-amount, .dashboard-saving {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .dashboard-original-amount { color: #64748b; }
+    .dashboard-saving { color: #15803d; }
+
+    .dashboard-first-payment {
+        background: #eff6ff;
+        border: 0;
+        border-radius: 8px;
+        margin-top: 10px;
+        padding: 13px;
+    }
+
+    .dashboard-first-payment strong {
+        color: #1d4ed8;
+        font-size: 16px;
+    }
+
+    .dashboard-payment-notice {
+        font-size: 11px;
+        line-height: 1.7;
+        color: #64748b;
+        margin: 12px 0 0;
+    }
+
+    .dashboard-rejected-notice {
+        margin-top: 14px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    @@media (max-width: 600px) {
+
+        .dashboard-request-filters select {
+            min-width: 110px;
+        }
+
+        .dashboard-price-header {
+            flex-wrap: wrap;
+        }
+
+        .dashboard-price-main {
+            align-items: flex-start;
+        }
+
+        .dashboard-price-main > strong {
+            font-size: 20px;
+        }
+
+        .dashboard-detail-row {
+            font-size: 12px;
+        }
+
+        .dashboard-pricing-summary {
+            padding: 12px;
+        }
+
+    }
+
+</style>
+
+
 @code {
 
     private string message = "";
 
     private bool isLoading = true;
 
+    private string selectedService = "";
+
+    private string selectedStatus = "";
+
 
     private List<MyStoreRequestViewModel> requests =
         new();
+
+
+    private readonly HashSet<int> expandedRequests =
+        new();
+
+
+    private readonly string[] serviceTypes =
+    {
+        "Website",
+        "Restaurant",
+        "Booking",
+        "Webshop"
+    };
 
 
     private readonly string[] statusSteps =
@@ -284,11 +972,46 @@
     };
 
 
+    private readonly string[] allStatuses =
+    {
+        "Pending",
+        "In Review",
+        "Approved",
+        "In Progress",
+        "Completed",
+        "Rejected"
+    };
+
+
+    // =========================================================
+    // FILTERED REQUESTS
+    // =========================================================
+
+    private IEnumerable<MyStoreRequestViewModel> FilteredRequests =>
+        requests
+            .Where(x =>
+                (
+                    string.IsNullOrWhiteSpace(selectedService) ||
+                    x.ServiceType == selectedService
+                )
+                &&
+                (
+                    string.IsNullOrWhiteSpace(selectedStatus) ||
+                    x.Status == selectedStatus
+                ))
+            .OrderByDescending(x => x.CreatedAtUtc);
+
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
+
     protected override async Task OnAfterRenderAsync(
         bool firstRender)
     {
         if (!firstRender)
             return;
+
 
         await LoadMyRequests();
 
@@ -296,58 +1019,105 @@
     }
 
 
+    // =========================================================
+    // LOAD CUSTOMER REQUESTS
+    // =========================================================
+
     private async Task LoadMyRequests()
     {
-        var token =
-            await JS.InvokeAsync<string>(
-                "localStorage.getItem",
-                "authToken");
+        isLoading = true;
 
-
-        if (string.IsNullOrWhiteSpace(token))
-        {
-            Nav.NavigateTo("/login");
-
-            return;
-        }
-
-
-        using var req =
-            new HttpRequestMessage(
-                HttpMethod.Get,
-                "https://localhost:7066/api/StoreRequests/my");
-
-
-        req.Headers.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue(
-                "Bearer",
-                token);
+        message = "";
 
 
         try
         {
-            var response =
+            var token =
+                await JS.InvokeAsync<string>(
+                    "localStorage.getItem",
+                    "authToken");
+
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                Nav.NavigateTo("/login");
+
+                return;
+            }
+
+
+            using var req =
+                new HttpRequestMessage(
+                    HttpMethod.Get,
+                    "https://localhost:7066/api/StoreRequests/my");
+
+
+            req.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue(
+                    "Bearer",
+                    token);
+
+
+            using var response =
                 await Http.SendAsync(req);
 
 
-            if (response.IsSuccessStatusCode)
+            if (response.StatusCode ==
+                System.Net.HttpStatusCode.Unauthorized)
             {
-                var result =
-                    await response.Content
-                        .ReadFromJsonAsync<List<MyStoreRequestViewModel>>();
+                Nav.NavigateTo("/login");
 
-
-                requests =
-                    result ?? new();
-
-
-                message = "";
+                return;
             }
-            else
+
+
+            if (!response.IsSuccessStatusCode)
             {
                 message =
                     T["Dashboard.Error.Load"];
+
+                return;
             }
+
+
+            var result =
+                await response.Content
+                    .ReadFromJsonAsync<List<MyStoreRequestViewModel>>();
+
+
+            requests =
+                result ?? new();
+
+
+            foreach (var request in requests)
+            {
+                if (string.IsNullOrWhiteSpace(
+                        request.ServiceType))
+                {
+                    request.ServiceType = "Webshop";
+                }
+
+
+                if (string.IsNullOrWhiteSpace(
+                        request.PaymentMode))
+                {
+                    request.PaymentMode = "OneTime";
+                }
+
+
+                if (string.IsNullOrWhiteSpace(
+                        request.PackageCurrency))
+                {
+                    request.PackageCurrency = "kr";
+                }
+            }
+
+
+            expandedRequests.RemoveWhere(
+                id => !requests.Any(x => x.Id == id));
+
+
+            message = "";
         }
         catch
         {
@@ -360,6 +1130,169 @@
         }
     }
 
+
+    // =========================================================
+    // EXPAND / COLLAPSE PRICING DETAILS
+    // =========================================================
+
+    private void ToggleDetails(int requestId)
+    {
+        if (!expandedRequests.Add(requestId))
+        {
+            expandedRequests.Remove(requestId);
+        }
+    }
+
+
+    // =========================================================
+    // LOCALIZATION
+    // =========================================================
+
+
+
+    // =========================================================
+    // SERVICE TYPE
+    // =========================================================
+
+    private string GetServiceText(
+        string serviceType)
+    {
+        return serviceType switch
+        {
+            "Website" =>
+                T["Services.Website"],
+
+            "Restaurant" =>
+                T["Services.Restaurant"],
+
+            "Booking" =>
+                T["Services.Booking"],
+
+            "Webshop" =>
+                T["Services.Webshop"],
+
+            _ => serviceType
+        };
+    }
+
+
+    // =========================================================
+    // PAYMENT MODE
+    // =========================================================
+
+    private string GetPaymentModeText(
+        string paymentMode)
+    {
+        return paymentMode switch
+        {
+            "Monthly" =>
+                T["PaymentMode.Monthly"],
+
+            "NoSetup" =>
+                T["PaymentMode.NoSetup"],
+
+            "Annual" =>
+                T["PaymentMode.Annual"],
+
+            "OneTime" =>
+                T["PaymentMode.OneTime"],
+
+            _ => paymentMode
+        };
+    }
+
+
+    // =========================================================
+    // PRICE SUFFIX
+    // =========================================================
+
+    private string GetPriceSuffix(
+        string paymentMode)
+    {
+        return paymentMode switch
+        {
+            "Monthly" or "NoSetup" =>
+                T["Billing.PerMonth"],
+
+            "Annual" =>
+                T["Billing.PerYear"],
+
+            _ => ""
+        };
+    }
+
+
+    // =========================================================
+    // COMMITMENT PERIOD
+    // =========================================================
+
+    private string GetCommitmentText(
+        int months)
+    {
+        if (months <= 0)
+        {
+            return T["Billing.NoCommitment"];
+        }
+
+
+        return $"{months} " +
+            (months == 1 ? T["Billing.Month"] : T["Billing.Months"]);
+    }
+
+
+    // =========================================================
+    // MONEY FORMAT
+    // =========================================================
+
+    private string FormatMoney(
+        decimal amount,
+        string currency)
+    {
+        var culture =
+            new CultureInfo("sv-SE");
+
+
+        var format =
+            amount == decimal.Truncate(amount)
+                ? "N0"
+                : "N2";
+
+
+        var currencyText =
+            string.IsNullOrWhiteSpace(currency)
+                ? "kr"
+                : currency;
+
+
+        return
+            $"{amount.ToString(format, culture)} {currencyText}";
+    }
+
+
+    // =========================================================
+    // FIRST PAYMENT
+    // =========================================================
+
+    private decimal GetFirstPayment(
+        MyStoreRequestViewModel request)
+    {
+        // Support older one-time requests.
+
+        if (request.PaymentMode == "OneTime" &&
+            request.FirstPaymentAmount == 0 &&
+            request.PackagePrice > 0)
+        {
+            return request.PackagePrice;
+        }
+
+
+        return request.FirstPaymentAmount;
+    }
+
+
+    // =========================================================
+    // TRANSLATED PACKAGE NAME
+    // =========================================================
 
     private string GetTranslatedPackageName(
         MyStoreRequestViewModel request)
@@ -381,6 +1314,10 @@
         return request.PackageName;
     }
 
+
+    // =========================================================
+    // TRANSLATED STATUS
+    // =========================================================
 
     private string GetTranslatedStatus(
         string status)
@@ -411,6 +1348,10 @@
     }
 
 
+    // =========================================================
+    // PROJECT PROGRESS
+    // =========================================================
+
     private bool IsStepActive(
         string currentStatus,
         string step)
@@ -436,6 +1377,10 @@
             currentIndex >= 0;
     }
 
+
+    // =========================================================
+    // STATUS CSS
+    // =========================================================
 
     private string GetStatusClass(
         string status)
@@ -465,8 +1410,13 @@
         };
     }
 
+
+    // =========================================================
+    // DATE FORMAT
+    // =========================================================
+
     private string FormatProjectDate(
-    DateTime utcDate)
+        DateTime utcDate)
     {
         var localDate =
             utcDate.ToLocalTime();
@@ -476,6 +1426,7 @@
         {
             var arabicCulture =
                 new CultureInfo("ar-SA");
+
 
             arabicCulture.DateTimeFormat.Calendar =
                 new GregorianCalendar();
@@ -492,6 +1443,7 @@
             var swedishCulture =
                 new CultureInfo("sv-SE");
 
+
             return localDate.ToString(
                 "d MMMM yyyy 'kl.' HH:mm",
                 swedishCulture);
@@ -501,23 +1453,34 @@
         var englishCulture =
             new CultureInfo("en-US");
 
+
         return localDate.ToString(
             "MMMM d, yyyy 'at' h:mm tt",
             englishCulture);
     }
 
 
+    // =========================================================
+    // CUSTOMER REQUEST VIEW MODEL
+    // =========================================================
+
     public class MyStoreRequestViewModel
     {
         public int Id { get; set; }
+
+
+        // Business information
 
         public string StoreName { get; set; } = "";
 
         public string BusinessType { get; set; } = "";
 
+        public string ServiceType { get; set; } = "Webshop";
+
+
+        // Package information
 
         public int? PricingPackageId { get; set; }
-
 
         public string PackageName { get; set; } = "";
 
@@ -525,6 +1488,8 @@
 
         public string PackageNameAr { get; set; } = "";
 
+
+        // Pricing snapshot
 
         public decimal PackagePrice { get; set; }
 
@@ -534,6 +1499,51 @@
 
         public string PackageCurrency { get; set; } = "kr";
 
+
+        // Payment mode
+
+        public string PaymentMode { get; set; } = "OneTime";
+
+
+        // Flexible pricing
+
+        public decimal SetupFee { get; set; }
+
+        public decimal MonthlyPrice { get; set; }
+
+        public decimal AnnualPrice { get; set; }
+
+
+        // Commitment and free trial
+
+        public int CommitmentMonths { get; set; }
+
+        public int FreeTrialDays { get; set; }
+
+
+        // Payment summary
+
+        public decimal FirstPaymentAmount { get; set; }
+
+        public decimal? TotalCommitmentAmount { get; set; }
+
+        // Saved promotional pricing snapshot
+        public decimal? OriginalSetupFee { get; set; }
+        public decimal? OriginalMonthlyPrice { get; set; }
+        public decimal? OriginalAnnualPrice { get; set; }
+        public bool IsPromotionApplied { get; set; }
+        public DateTime? PromotionStartsAtUtc { get; set; }
+        public DateTime? PromotionEndsAtUtc { get; set; }
+        public decimal PackageDiscountAmount { get; set; }
+        public decimal SetupDiscountAmount { get; set; }
+        public int? SetupDiscountPercentage { get; set; }
+        public decimal FirstPaymentDiscountAmount { get; set; }
+        public decimal? OriginalFirstPaymentAmount { get; set; }
+        public decimal? OriginalTotalCommitmentAmount { get; set; }
+        public decimal? TotalCommitmentDiscountAmount { get; set; }
+
+
+        // Request status
 
         public string Status { get; set; } = "";
 

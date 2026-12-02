@@ -8,7 +8,7 @@ public class StoreRequest
 
 
     // =========================================================
-    // STORE INFORMATION
+    // BUSINESS INFORMATION
     // =========================================================
 
     public string StoreName { get; set; } = "";
@@ -17,19 +17,25 @@ public class StoreRequest
 
 
     // =========================================================
+    // SERVICE TYPE
+    // =========================================================
+
+    public string ServiceType { get; set; } = "Webshop";
+
+
+    // =========================================================
     // PACKAGE
     // =========================================================
 
-    // الربط الحقيقي مع الباقة.
-    // Nullable عشان الطلبات القديمة ما تنكسر.
     public int? PricingPackageId { get; set; }
 
-
-    // Snapshot للاسم الإنجليزي وقت إنشاء الطلب.
     public string PackageName { get; set; } = "";
 
 
-    // Snapshot للسعر وقت إنشاء الطلب.
+    // =========================================================
+    // PRICE SNAPSHOT
+    // =========================================================
+
     public decimal PackagePrice { get; set; }
 
     public decimal? OriginalPackagePrice { get; set; }
@@ -37,6 +43,78 @@ public class StoreRequest
     public int? DiscountPercentage { get; set; }
 
     public string PackageCurrency { get; set; } = "kr";
+
+
+    // =========================================================
+    // PAYMENT MODE
+    // =========================================================
+
+    public string PaymentMode { get; set; } = "OneTime";
+
+
+    // =========================================================
+    // FLEXIBLE PRICING SNAPSHOT
+    // =========================================================
+
+    public decimal SetupFee { get; set; } = 0;
+
+    public decimal MonthlyPrice { get; set; } = 0;
+
+    public decimal AnnualPrice { get; set; } = 0;
+
+
+    // =========================================================
+    // ORIGINAL PRICING SNAPSHOT
+    // =========================================================
+
+    public decimal? OriginalSetupFee { get; set; }
+
+    public decimal? OriginalMonthlyPrice { get; set; }
+
+    public decimal? OriginalAnnualPrice { get; set; }
+
+
+    // =========================================================
+    // PROMOTION SNAPSHOT
+    // =========================================================
+
+    public bool IsPromotionApplied { get; set; } = false;
+
+    public DateTime? PromotionStartsAtUtc { get; set; }
+
+    public DateTime? PromotionEndsAtUtc { get; set; }
+
+    public decimal PackageDiscountAmount { get; set; } = 0;
+
+    public decimal SetupDiscountAmount { get; set; } = 0;
+
+    public int? SetupDiscountPercentage { get; set; }
+
+    public decimal FirstPaymentDiscountAmount { get; set; } = 0;
+
+    public decimal? OriginalFirstPaymentAmount { get; set; }
+
+    public decimal? OriginalTotalCommitmentAmount { get; set; }
+
+    public decimal? TotalCommitmentDiscountAmount { get; set; }
+
+
+    // =========================================================
+    // COMMITMENT AND FREE TRIAL
+    // =========================================================
+
+    public int CommitmentMonths { get; set; } = 0;
+
+    public int FreeTrialDays { get; set; } = 0;
+
+
+    // =========================================================
+    // PAYMENT SUMMARY
+    // =========================================================
+
+    public decimal FirstPaymentAmount { get; set; } = 0;
+
+    public decimal? TotalCommitmentAmount { get; set; }
 
 
     // =========================================================
