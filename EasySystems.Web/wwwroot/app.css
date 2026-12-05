@@ -8588,3 +8588,32 @@ html:lang(ar) textarea {
         gap: 16px !important;
     }
 }
+
+/* =========================================
+   ARABIC NAVBAR FIX
+========================================= */
+
+@media (min-width: 993px) {
+
+    .app-language-root[dir="rtl"] .site-header .brand {
+        margin-right: 0;
+        margin-left: 42px;
+    }
+
+    .app-language-root[dir="rtl"] .site-header .main-nav {
+        margin-right: 0;
+        margin-left: auto;
+    }
+
+    .app-language-root[dir="rtl"] .site-header .header-actions {
+        margin-left: 0;
+        margin-right: 28px;
+    }
+}
+
+/* Arabic pricing badge fix */
+
+.app-language-root[dir="rtl"] .price-card .popular-badge {
+    right: auto;
+    left: 18px;
+}
